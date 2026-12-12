@@ -19,6 +19,10 @@ function formatRetrievedAt(iso: string): string {
   }
 }
 
+function formatSqFt(value: number): string {
+  return new Intl.NumberFormat("en-US").format(value);
+}
+
 export default function Home() {
   const [address, setAddress] = useState("");
   const [loading, setLoading] = useState(false);
@@ -68,11 +72,11 @@ export default function Home() {
         className="text-3xl font-semibold tracking-tight text-foreground sm:text-4xl"
         style={{ fontFamily: "var(--font-display), Georgia, serif" }}
       >
-        Flood zone check
+        Property check
       </h1>
       <p className="mt-3 max-w-lg text-base text-muted">
-        Enter a US street address to see its FEMA flood zone and whether it sits
-        in a Special Flood Hazard Area.
+        Enter a US street address to see FEMA flood zone data and Florida DOR
+        parcel details when available.
       </p>
 
       <form onSubmit={onSubmit} className="mt-8 space-y-4">
@@ -102,7 +106,7 @@ export default function Home() {
 
       {loading && (
         <p className="animate-pulse-soft mt-6 text-sm text-muted">
-          Looking up address and flood hazard data…
+          Looking up address, flood hazard, and parcel data…
         </p>
       )}
 
@@ -140,31 +144,116 @@ export default function Home() {
                 <dd className="mt-0.5 font-medium">{result.lon.toFixed(6)}</dd>
               </div>
             </div>
-            <div>
-              <dt className="text-muted">Flood zone</dt>
-              <dd className="mt-0.5 text-base font-semibold tracking-wide">
-                {result.floodZone}
-              </dd>
-            </div>
-            <div>
-              <dt className="text-muted">Special Flood Hazard Area</dt>
-              <dd
-                className={`mt-0.5 font-semibold ${
-                  result.inSpecialFloodHazardArea ? "text-danger" : "text-ok"
-                }`}
-              >
-                {result.inSpecialFloodHazardArea ? "Yes" : "No"}
-              </dd>
-            </div>
+
             <div className="border-t border-border pt-3">
-              <dt className="text-muted">Source</dt>
-              <dd className="mt-0.5 font-medium">{result.source}</dd>
+              <h3 className="mb-2 text-sm font-semibold text-foreground">
+                Flood hazard
+              </h3>
+              <div className="space-y-3">
+                <div>
+                  <dt className="text-muted">Flood zone</dt>
+                  <dd className="mt-0.5 text-base font-semibold tracking-wide">
+                    {result.floodZone}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-muted">Special Flood Hazard Area</dt>
+                  <dd
+                    className={`mt-0.5 font-semibold ${
+                      result.inSpecialFloodHazardArea
+                        ? "text-danger"
+                        : "text-ok"
+                    }`}
+                  >
+                    {result.inSpecialFloodHazardArea ? "Yes" : "No"}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-muted">Source</dt>
+                  <dd className="mt-0.5 font-medium">{result.source}</dd>
+                </div>
+                <div>
+                  <dt className="text-muted">Retrieved</dt>
+                  <dd className="mt-0.5 font-medium">
+                    {formatRetrievedAt(result.retrievedAt)}
+                  </dd>
+                </div>
+              </div>
             </div>
-            <div>
-              <dt className="text-muted">Retrieved</dt>
-              <dd className="mt-0.5 font-medium">
-                {formatRetrievedAt(result.retrievedAt)}
-              </dd>
+
+            <div className="border-t border-border pt-3">
+              <h3 className="mb-2 text-sm font-semibold text-foreground">
+                Parcel
+              </h3>
+              {result.parcel ? (
+                <div className="space-y-3">
+                  <div>
+                    <dt className="text-muted">Parcel ID</dt>
+                    <dd className="mt-0.5 font-semibold tracking-wide">
+                      {result.parcel.parcelId}
+                    </dd>
+                  </div>
+                  {result.parcel.ownerName && (
+                    <div>
+                      <dt className="text-muted">Owner</dt>
+                      <dd className="mt-0.5 font-medium">
+                        {result.parcel.ownerName}
+                      </dd>
+                    </div>
+                  )}
+                  {(result.parcel.physicalAddress || result.parcel.city) && (
+                    <div>
+                      <dt className="text-muted">Site address</dt>
+                      <dd className="mt-0.5 font-medium">
+                        {[result.parcel.physicalAddress, result.parcel.city]
+                          .filter(Boolean)
+                          .join(", ")}
+                      </dd>
+                    </div>
+                  )}
+                  {result.parcel.county && (
+                    <div>
+                      <dt className="text-muted">County</dt>
+                      <dd className="mt-0.5 font-medium">
+                        {result.parcel.county}
+                      </dd>
+                    </div>
+                  )}
+                  {result.parcel.landSqFt != null && (
+                    <div>
+                      <dt className="text-muted">Land area</dt>
+                      <dd className="mt-0.5 font-medium">
+                        {formatSqFt(result.parcel.landSqFt)} sq ft
+                      </dd>
+                    </div>
+                  )}
+                  {result.parcel.dorUseCode && (
+                    <div>
+                      <dt className="text-muted">DOR use code</dt>
+                      <dd className="mt-0.5 font-medium">
+                        {result.parcel.dorUseCode}
+                      </dd>
+                    </div>
+                  )}
+                  <div>
+                    <dt className="text-muted">Source</dt>
+                    <dd className="mt-0.5 font-medium">
+                      {result.parcel.source}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-muted">Retrieved</dt>
+                    <dd className="mt-0.5 font-medium">
+                      {formatRetrievedAt(result.parcel.retrievedAt)}
+                    </dd>
+                  </div>
+                </div>
+              ) : (
+                <p className="text-sm text-muted">
+                  {result.parcelError ??
+                    "No Florida parcel record was found for this location."}
+                </p>
+              )}
             </div>
           </dl>
         </article>

@@ -19,7 +19,7 @@ export const metadata: Metadata = {
 };
 
 const DISCLAIMER =
-  "Informational only, not legal, financial or insurance advice. Uses FEMA National Flood Hazard Layer data; not endorsed by FEMA. Verify with a licensed professional.";
+  "Informational only, not legal, financial or insurance advice. Uses FEMA National Flood Hazard Layer and Florida DOR statewide cadastral data; not endorsed by FEMA or the Florida Department of Revenue. Verify with a licensed professional.";
 
 export default function RootLayout({
   children,

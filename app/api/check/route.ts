@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { geocodeAddress, GeocodeError } from "@/lib/geocode";
 import { lookupFloodHazard, FemaError } from "@/lib/fema";
+import { lookupParcel, ParcelError, type ParcelResult } from "@/lib/parcel";
 
 export type CheckSuccess = {
   address: string;
@@ -10,6 +11,8 @@ export type CheckSuccess = {
   inSpecialFloodHazardArea: boolean;
   source: "FEMA National Flood Hazard Layer";
   retrievedAt: string;
+  parcel: ParcelResult | null;
+  parcelError: string | null;
 };
 
 export type CheckError = {
@@ -46,6 +49,19 @@ export async function POST(request: Request) {
     const geo = await geocodeAddress(address);
     const flood = await lookupFloodHazard(geo.lat, geo.lon);
 
+    let parcel: ParcelResult | null = null;
+    let parcelError: string | null = null;
+    try {
+      parcel = await lookupParcel(geo.lat, geo.lon);
+    } catch (error) {
+      if (error instanceof ParcelError) {
+        parcelError = error.message;
+      } else {
+        parcelError =
+          "Parcel data could not be retrieved for this location.";
+      }
+    }
+
     const result: CheckSuccess = {
       address: geo.address,
       lat: geo.lat,
@@ -54,6 +70,8 @@ export async function POST(request: Request) {
       inSpecialFloodHazardArea: flood.inSpecialFloodHazardArea,
       source: flood.source,
       retrievedAt: flood.retrievedAt,
+      parcel,
+      parcelError,
     };
 
     return NextResponse.json(result);
