@@ -1,0 +1,174 @@
+"use client";
+
+import { FormEvent, useState } from "react";
+import type { CheckError, CheckSuccess } from "./api/check/route";
+
+type ResultState = CheckSuccess | null;
+
+function formatRetrievedAt(iso: string): string {
+  try {
+    return (
+      new Intl.DateTimeFormat("en-US", {
+        dateStyle: "medium",
+        timeStyle: "short",
+        timeZone: "UTC",
+      }).format(new Date(iso)) + " UTC"
+    );
+  } catch {
+    return iso;
+  }
+}
+
+export default function Home() {
+  const [address, setAddress] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [result, setResult] = useState<ResultState>(null);
+
+  async function onSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setLoading(true);
+    setError(null);
+    setResult(null);
+
+    try {
+      const response = await fetch("/api/check", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ address }),
+      });
+
+      const data = (await response.json()) as CheckSuccess | CheckError;
+
+      if (!response.ok || "error" in data) {
+        setError(
+          "error" in data
+            ? data.error
+            : "Something went wrong while checking this address.",
+        );
+        return;
+      }
+
+      setResult(data);
+    } catch {
+      setError(
+        "We couldn't complete the check. Please check your connection and try again.",
+      );
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  return (
+    <div className="animate-fade-up">
+      <p className="mb-2 text-sm font-medium tracking-wide text-accent">
+        Florida Property Due Diligence
+      </p>
+      <h1
+        className="text-3xl font-semibold tracking-tight text-foreground sm:text-4xl"
+        style={{ fontFamily: "var(--font-display), Georgia, serif" }}
+      >
+        Flood zone check
+      </h1>
+      <p className="mt-3 max-w-lg text-base text-muted">
+        Enter a US street address to see its FEMA flood zone and whether it sits
+        in a Special Flood Hazard Area.
+      </p>
+
+      <form onSubmit={onSubmit} className="mt-8 space-y-4">
+        <label className="block">
+          <span className="mb-1.5 block text-sm font-medium text-foreground">
+            Address
+          </span>
+          <input
+            type="text"
+            name="address"
+            value={address}
+            onChange={(e) => setAddress(e.target.value)}
+            placeholder="e.g. 1600 E Sunrise Blvd, Fort Lauderdale, FL"
+            autoComplete="street-address"
+            required
+            className="w-full rounded-md border border-border bg-panel px-3.5 py-2.5 text-foreground outline-none transition focus:border-accent focus:ring-2 focus:ring-accent/25"
+          />
+        </label>
+        <button
+          type="submit"
+          disabled={loading || !address.trim()}
+          className="rounded-md bg-accent px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-60"
+        >
+          {loading ? "Checking…" : "Check"}
+        </button>
+      </form>
+
+      {loading && (
+        <p className="animate-pulse-soft mt-6 text-sm text-muted">
+          Looking up address and flood hazard data…
+        </p>
+      )}
+
+      {error && (
+        <div
+          className="animate-fade-up mt-6 rounded-md border border-danger/30 bg-panel px-4 py-3 text-sm text-danger"
+          role="alert"
+        >
+          {error}
+        </div>
+      )}
+
+      {result && (
+        <article className="animate-fade-up mt-6 rounded-md border border-border bg-panel p-5 shadow-sm">
+          <h2
+            className="text-lg font-semibold text-foreground"
+            style={{ fontFamily: "var(--font-display), Georgia, serif" }}
+          >
+            Result
+          </h2>
+          <dl className="mt-4 space-y-3 text-sm">
+            <div>
+              <dt className="text-muted">Matched address</dt>
+              <dd className="mt-0.5 font-medium text-foreground">
+                {result.address}
+              </dd>
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <dt className="text-muted">Latitude</dt>
+                <dd className="mt-0.5 font-medium">{result.lat.toFixed(6)}</dd>
+              </div>
+              <div>
+                <dt className="text-muted">Longitude</dt>
+                <dd className="mt-0.5 font-medium">{result.lon.toFixed(6)}</dd>
+              </div>
+            </div>
+            <div>
+              <dt className="text-muted">Flood zone</dt>
+              <dd className="mt-0.5 text-base font-semibold tracking-wide">
+                {result.floodZone}
+              </dd>
+            </div>
+            <div>
+              <dt className="text-muted">Special Flood Hazard Area</dt>
+              <dd
+                className={`mt-0.5 font-semibold ${
+                  result.inSpecialFloodHazardArea ? "text-danger" : "text-ok"
+                }`}
+              >
+                {result.inSpecialFloodHazardArea ? "Yes" : "No"}
+              </dd>
+            </div>
+            <div className="border-t border-border pt-3">
+              <dt className="text-muted">Source</dt>
+              <dd className="mt-0.5 font-medium">{result.source}</dd>
+            </div>
+            <div>
+              <dt className="text-muted">Retrieved</dt>
+              <dd className="mt-0.5 font-medium">
+                {formatRetrievedAt(result.retrievedAt)}
+              </dd>
+            </div>
+          </dl>
+        </article>
+      )}
+    </div>
+  );
+}
