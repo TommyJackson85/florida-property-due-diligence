@@ -29,6 +29,11 @@ import {
   SurgeError,
   type SurgeResult,
 } from "@/lib/surge";
+import {
+  lookupLandUse,
+  LandUseError,
+  type LandUseResult,
+} from "@/lib/landuse";
 
 const MAX_ADDRESS_LENGTH = 200;
 
@@ -56,6 +61,8 @@ export type CheckSuccess = {
   ccclError: string | null;
   surge: SurgeResult | null;
   surgeError: string | null;
+  landUse: LandUseResult | null;
+  landUseError: string | null;
 };
 
 export type CheckError = {
@@ -132,6 +139,7 @@ export async function POST(request: Request) {
       wetlandsResult,
       ccclResult,
       surgeResult,
+      landUseResult,
     ] = await Promise.all([
       softLookup(
         () => lookupParcel(geo.lat, geo.lon),
@@ -174,6 +182,11 @@ export async function POST(request: Request) {
         (error): error is SurgeError => error instanceof SurgeError,
         "Storm surge zone data could not be retrieved for this location.",
       ),
+      softLookup(
+        () => lookupLandUse(geo.lat, geo.lon),
+        (error): error is LandUseError => error instanceof LandUseError,
+        "Land use / land cover data could not be retrieved for this location.",
+      ),
     ]);
 
     const result: CheckSuccess = {
@@ -200,6 +213,8 @@ export async function POST(request: Request) {
       ccclError: ccclResult.error,
       surge: surgeResult.value,
       surgeError: surgeResult.error,
+      landUse: landUseResult.value,
+      landUseError: landUseResult.error,
     };
 
     return NextResponse.json(result);

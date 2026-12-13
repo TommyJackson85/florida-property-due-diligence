@@ -9,6 +9,7 @@ import { lookupSinkhole } from "./sinkhole";
 import { lookupWetlands } from "./wetlands";
 import { lookupCccl } from "./cccl";
 import { lookupStormSurge } from "./surge";
+import { lookupLandUse } from "./landuse";
 
 const KNOWN_FLORIDA_ADDRESS = "100 SE 2nd St, Miami, FL";
 
@@ -112,6 +113,16 @@ describe("address property check", () => {
     expect(surge.county).toBe("Miami-Dade");
     expect(surge.source).toBe("FDEM / RPC Storm Surge Zones (SLOSH MOM)");
     expect(Number.isNaN(Date.parse(surge.retrievedAt))).toBe(false);
+
+    const landUse = await lookupLandUse(geo.lat, geo.lon);
+
+    expect(landUse.fluccsCode).toBeTruthy();
+    expect(landUse.description?.length).toBeGreaterThan(0);
+    expect(landUse.level1Description?.toLowerCase()).toContain("urban");
+    expect(landUse.source).toBe(
+      "FDEP Statewide Land Use / Land Cover (FLUCCS)",
+    );
+    expect(Number.isNaN(Date.parse(landUse.retrievedAt))).toBe(false);
   });
 
   it("returns a clear error for an invalid address", async () => {
