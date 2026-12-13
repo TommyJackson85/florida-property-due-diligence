@@ -233,6 +233,19 @@ export function buildRiskSummary(result: CheckSuccess): RiskSummaryItem[] {
     });
   }
 
+  if (result.impaired) {
+    items.push({
+      id: "impaired",
+      label: "Impaired waters",
+      detail: result.impaired.inImpairedWater
+        ? result.impaired.waterbodyName ?? "In an impaired WBID"
+        : result.impaired.nearbyCount > 0
+          ? `${result.impaired.nearbyCount} nearby`
+          : "None nearby",
+      tone: result.impaired.inImpairedWater ? "attention" : "neutral",
+    });
+  }
+
   return items;
 }
 
@@ -287,6 +300,8 @@ export function sectionDefaultOpen(
       return (result.hazwaste?.nearbyCount ?? 0) > 0;
     case "icr":
       return Boolean(result.icr?.inInstitutionalControl);
+    case "impaired":
+      return Boolean(result.impaired?.inImpairedWater);
     case "landuse":
     case "parcel":
     default:
