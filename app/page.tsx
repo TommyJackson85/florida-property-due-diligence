@@ -81,9 +81,9 @@ export default function Home() {
         Property check
       </h1>
       <p className="mt-3 max-w-lg text-base text-muted">
-        Enter a US street address to see flood, parcel, evacuation, wind design,
-        contamination, sinkhole / subsidence, and wetlands context when
-        available.
+        Enter a US street address to see flood, parcel, evacuation, wind,
+        contamination, sinkhole, wetlands, and coastal construction control
+        line context when available.
       </p>
 
       <form onSubmit={onSubmit} className="mt-8 space-y-4">
@@ -114,7 +114,7 @@ export default function Home() {
       {loading && (
         <p className="animate-pulse-soft mt-6 text-sm text-muted">
           Looking up address, flood, parcel, evacuation, wind, contamination,
-          sinkhole, and wetlands data…
+          sinkhole, wetlands, and CCCL data…
         </p>
       )}
 
@@ -744,6 +744,70 @@ export default function Home() {
                 <p className="text-sm text-muted">
                   {result.wetlandsError ??
                     "Wetlands data is unavailable for this location."}
+                </p>
+              )}
+            </div>
+
+            <div className="border-t border-border pt-3">
+              <h3 className="mb-2 text-sm font-semibold text-foreground">
+                Coastal Construction Control Line
+              </h3>
+              {result.cccl ? (
+                <div className="space-y-3">
+                  <div>
+                    <dt className="text-muted">
+                      Within {result.cccl.searchRadiusMiles} mi of CCCL
+                    </dt>
+                    <dd
+                      className={`mt-0.5 font-semibold ${
+                        result.cccl.nearCccl ? "text-danger" : "text-ok"
+                      }`}
+                    >
+                      {result.cccl.nearCccl ? "Yes" : "No"}
+                    </dd>
+                  </div>
+                  {result.cccl.nearestDistanceMiles != null && (
+                    <div>
+                      <dt className="text-muted">Nearest CCCL distance</dt>
+                      <dd className="mt-0.5 font-semibold tracking-wide">
+                        {result.cccl.nearestDistanceMiles.toFixed(3)} mi
+                      </dd>
+                    </div>
+                  )}
+                  {result.cccl.county && (
+                    <div>
+                      <dt className="text-muted">CCCL county</dt>
+                      <dd className="mt-0.5 font-medium">{result.cccl.county}</dd>
+                    </div>
+                  )}
+                  {result.cccl.establishedYear && (
+                    <div>
+                      <dt className="text-muted">CCCL established</dt>
+                      <dd className="mt-0.5 font-medium">
+                        {result.cccl.establishedYear}
+                      </dd>
+                    </div>
+                  )}
+                  <p className="text-xs text-muted">
+                    The CCCL is a jurisdictional line (landward limit of FDEP
+                    coastal construction authority). Proximity is shown; seaward
+                    vs landward side is not determined here.
+                  </p>
+                  <div>
+                    <dt className="text-muted">Source</dt>
+                    <dd className="mt-0.5 font-medium">{result.cccl.source}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-muted">Retrieved</dt>
+                    <dd className="mt-0.5 font-medium">
+                      {formatRetrievedAt(result.cccl.retrievedAt)}
+                    </dd>
+                  </div>
+                </div>
+              ) : (
+                <p className="text-sm text-muted">
+                  {result.ccclError ??
+                    "Coastal construction control line data is unavailable for this location."}
                 </p>
               )}
             </div>

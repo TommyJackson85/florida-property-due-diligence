@@ -23,6 +23,7 @@ import {
   WetlandsError,
   type WetlandsResult,
 } from "@/lib/wetlands";
+import { lookupCccl, CcclError, type CcclResult } from "@/lib/cccl";
 
 const MAX_ADDRESS_LENGTH = 200;
 
@@ -46,6 +47,8 @@ export type CheckSuccess = {
   sinkholeError: string | null;
   wetlands: WetlandsResult | null;
   wetlandsError: string | null;
+  cccl: CcclResult | null;
+  ccclError: string | null;
 };
 
 export type CheckError = {
@@ -120,6 +123,7 @@ export async function POST(request: Request) {
       contaminationResult,
       sinkholeResult,
       wetlandsResult,
+      ccclResult,
     ] = await Promise.all([
       softLookup(
         () => lookupParcel(geo.lat, geo.lon),
@@ -152,6 +156,11 @@ export async function POST(request: Request) {
         (error): error is WetlandsError => error instanceof WetlandsError,
         "Wetlands data could not be retrieved for this location.",
       ),
+      softLookup(
+        () => lookupCccl(geo.lat, geo.lon),
+        (error): error is CcclError => error instanceof CcclError,
+        "Coastal construction control line data could not be retrieved for this location.",
+      ),
     ]);
 
     const result: CheckSuccess = {
@@ -174,6 +183,8 @@ export async function POST(request: Request) {
       sinkholeError: sinkholeResult.error,
       wetlands: wetlandsResult.value,
       wetlandsError: wetlandsResult.error,
+      cccl: ccclResult.value,
+      ccclError: ccclResult.error,
     };
 
     return NextResponse.json(result);
