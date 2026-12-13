@@ -336,6 +336,36 @@ export function buildRiskSummary(result: CheckSuccess): RiskSummaryItem[] {
     });
   }
 
+  if (result.bmap) {
+    const hot =
+      result.bmap.inBmap ||
+      result.bmap.inSpringsPriorityFocusArea ||
+      result.bmap.inAlternativeRestorationPlan ||
+      result.bmap.nearbyBmapCount > 0 ||
+      result.bmap.nearbySpringsPfaCount > 0 ||
+      result.bmap.nearbyAlternativePlanCount > 0;
+    items.push({
+      id: "bmap",
+      label: "BMAP / restoration",
+      detail: result.bmap.inBmap
+        ? result.bmap.bmapName
+          ? `In ${result.bmap.bmapName}`
+          : "In BMAP"
+        : result.bmap.inAlternativeRestorationPlan
+          ? result.bmap.alternativePlanName ?? "In restoration plan"
+          : result.bmap.inSpringsPriorityFocusArea
+            ? result.bmap.springsPfaName ?? "In springs PFA"
+            : result.bmap.nearbyAlternativePlanCount > 0
+              ? `${result.bmap.nearbyAlternativePlanCount} restoration plan${result.bmap.nearbyAlternativePlanCount === 1 ? "" : "s"} nearby`
+              : result.bmap.nearbyBmapCount > 0
+                ? `${result.bmap.nearbyBmapCount} BMAP${result.bmap.nearbyBmapCount === 1 ? "" : "s"} nearby`
+                : result.bmap.nearbySpringsPfaCount > 0
+                  ? `${result.bmap.nearbySpringsPfaCount} springs PFA nearby`
+                  : "None nearby",
+      tone: hot ? "attention" : "ok",
+    });
+  }
+
   return items;
 }
 
@@ -411,6 +441,15 @@ export function sectionDefaultOpen(
       );
     case "septic":
       return (result.septic?.nearbyCount ?? 0) > 0;
+    case "bmap":
+      return Boolean(
+        result.bmap?.inBmap ||
+          result.bmap?.inSpringsPriorityFocusArea ||
+          result.bmap?.inAlternativeRestorationPlan ||
+          (result.bmap?.nearbyBmapCount ?? 0) > 0 ||
+          (result.bmap?.nearbySpringsPfaCount ?? 0) > 0 ||
+          (result.bmap?.nearbyAlternativePlanCount ?? 0) > 0,
+      );
     case "landuse":
     case "parcel":
     default:
