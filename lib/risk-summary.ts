@@ -246,6 +246,22 @@ export function buildRiskSummary(result: CheckSuccess): RiskSummaryItem[] {
     });
   }
 
+  if (result.uic) {
+    const classI = result.uic.nearbyClassIFacilityCount;
+    const classV = result.uic.nearbyClassVFacilityCount;
+    items.push({
+      id: "uic",
+      label: "Injection wells",
+      detail:
+        classI > 0
+          ? `${classI} Class I facilit${classI === 1 ? "y" : "ies"} nearby`
+          : classV > 0
+            ? `${classV} Class V facilit${classV === 1 ? "y" : "ies"} nearby`
+            : "None nearby",
+      tone: classI > 0 || classV > 0 ? "attention" : "ok",
+    });
+  }
+
   return items;
 }
 
@@ -302,6 +318,8 @@ export function sectionDefaultOpen(
       return Boolean(result.icr?.inInstitutionalControl);
     case "impaired":
       return Boolean(result.impaired?.inImpairedWater);
+    case "uic":
+      return (result.uic?.nearbyClassIFacilityCount ?? 0) > 0;
     case "landuse":
     case "parcel":
     default:

@@ -18,6 +18,7 @@ import { lookupTanks } from "./tanks";
 import { lookupHazwaste } from "./hazwaste";
 import { lookupIcr } from "./icr";
 import { lookupImpairedWaters } from "./impaired";
+import { lookupUic } from "./uic";
 
 const KNOWN_FLORIDA_ADDRESS = "100 SE 2nd St, Miami, FL";
 
@@ -268,6 +269,24 @@ describe("address property check", () => {
     expect(impaired.nearest[0]?.distanceMiles).toBeLessThanOrEqual(1);
     expect(impaired.source).toBe("FDEP Impaired Waters");
     expect(Number.isNaN(Date.parse(impaired.retrievedAt))).toBe(false);
+
+    const uic = await lookupUic(geo.lat, geo.lon);
+
+    expect(uic.classVSearchRadiusMiles).toBe(0.5);
+    expect(uic.classISearchRadiusMiles).toBe(5);
+    expect(uic.nearbyClassVFacilityCount).toBeGreaterThan(0);
+    expect(uic.nearbyClassVWellCount).toBeGreaterThanOrEqual(
+      uic.nearbyClassVFacilityCount,
+    );
+    expect(uic.nearestClassV.length).toBeGreaterThan(0);
+    expect(uic.nearestClassV.length).toBeLessThanOrEqual(5);
+    expect(uic.nearestClassV[0]?.name.length).toBeGreaterThan(0);
+    expect(uic.nearestClassV[0]?.distanceMiles).toBeLessThanOrEqual(0.5);
+    expect(uic.nearbyClassIFacilityCount).toBeGreaterThan(0);
+    expect(uic.nearestClassI[0]?.name.toLowerCase()).toMatch(/wwtp|wastewater/);
+    expect(uic.nearestClassI[0]?.distanceMiles).toBeLessThanOrEqual(5);
+    expect(uic.source).toBe("FDEP Underground Injection Control");
+    expect(Number.isNaN(Date.parse(uic.retrievedAt))).toBe(false);
   });
 
   it("returns a clear error for an invalid address", async () => {
