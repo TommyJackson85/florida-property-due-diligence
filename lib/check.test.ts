@@ -13,6 +13,7 @@ import { lookupLandUse } from "./landuse";
 import { lookupSeaLevelRise } from "./slr";
 import { lookupConservation } from "./conservation";
 import { lookupOfw } from "./ofw";
+import { lookupErp } from "./erp";
 
 const KNOWN_FLORIDA_ADDRESS = "100 SE 2nd St, Miami, FL";
 
@@ -177,6 +178,19 @@ describe("address property check", () => {
     expect(ofw.nearest[0]?.distanceMiles).toBeLessThanOrEqual(1);
     expect(ofw.source).toBe("FDEP Outstanding Florida Waters");
     expect(Number.isNaN(Date.parse(ofw.retrievedAt))).toBe(false);
+
+    const erp = await lookupErp(geo.lat, geo.lon);
+
+    expect(erp.searchRadiusMiles).toBe(0.5);
+    expect(erp.nearbyCount).toBeGreaterThan(0);
+    expect(erp.nearest.length).toBeGreaterThan(0);
+    expect(erp.nearest.length).toBeLessThanOrEqual(5);
+    expect(erp.nearbyCount).toBeGreaterThanOrEqual(erp.nearest.length);
+    expect(erp.nearest[0]?.projectName.length).toBeGreaterThan(0);
+    expect(erp.nearest[0]?.distanceMiles).toBeLessThanOrEqual(0.5);
+    expect(typeof erp.nearConservationEasement).toBe("boolean");
+    expect(erp.source).toBe("FDEP Environmental Resource Permits");
+    expect(Number.isNaN(Date.parse(erp.retrievedAt))).toBe(false);
   });
 
   it("returns a clear error for an invalid address", async () => {

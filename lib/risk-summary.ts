@@ -176,6 +176,21 @@ export function buildRiskSummary(result: CheckSuccess): RiskSummaryItem[] {
     });
   }
 
+  if (result.erp) {
+    const hot =
+      result.erp.nearConservationEasement || result.erp.nearbyCount > 0;
+    items.push({
+      id: "erp",
+      label: "ERP permits",
+      detail: result.erp.nearConservationEasement
+        ? result.erp.easementName ?? "Near ERP conservation easement"
+        : result.erp.nearbyCount > 0
+          ? `${result.erp.nearbyCount} nearby`
+          : "None nearby",
+      tone: hot ? "attention" : "ok",
+    });
+  }
+
   return items;
 }
 
@@ -216,6 +231,11 @@ export function sectionDefaultOpen(
       );
     case "ofw":
       return Boolean(result.ofw?.inOutstandingFloridaWater);
+    case "erp":
+      return Boolean(
+        result.erp?.nearConservationEasement ||
+          (result.erp?.nearbyCount ?? 0) > 0,
+      );
     case "landuse":
     case "parcel":
     default:

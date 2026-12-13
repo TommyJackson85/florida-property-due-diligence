@@ -1427,6 +1427,128 @@ export default function Home() {
                 </p>
               )}
             </ResultSection>
+
+            <ResultSection
+              title="Environmental Resource Permits"
+              badge={
+                result.erp?.nearConservationEasement
+                  ? "ERP easement nearby"
+                  : result.erp
+                    ? `${result.erp.nearbyCount} nearby`
+                    : "Unavailable"
+              }
+              tone={
+                result.erp?.nearConservationEasement ||
+                (result.erp?.nearbyCount ?? 0) > 0
+                  ? "attention"
+                  : "ok"
+              }
+              defaultOpen={sectionDefaultOpen(result, "erp")}
+            >
+              {result.erp ? (
+                <>
+                  <div>
+                    <dt className="text-muted">
+                      ERP permits within {result.erp.searchRadiusMiles} mi
+                    </dt>
+                    <dd
+                      className={`mt-0.5 font-semibold ${
+                        result.erp.nearbyCount > 0 ? "text-danger" : "text-ok"
+                      }`}
+                    >
+                      {result.erp.nearbyCount}
+                    </dd>
+                  </div>
+                  {result.erp.nearest.length > 0 && (
+                    <div>
+                      <dt className="mb-1.5 text-muted">
+                        Nearest ERP records
+                        {result.erp.nearbyCount > result.erp.nearest.length
+                          ? ` (showing ${result.erp.nearest.length} of ${result.erp.nearbyCount})`
+                          : ""}
+                      </dt>
+                      <dd>
+                        <ul className="space-y-2">
+                          {result.erp.nearest.map((permit) => (
+                            <li
+                              key={`${permit.applicationNumber}-${permit.projectName}-${permit.distanceMiles}`}
+                              className="rounded-md border border-border/70 px-3 py-2"
+                            >
+                              <p className="font-medium text-foreground">
+                                {permit.projectName}
+                              </p>
+                              <p className="mt-0.5 text-muted">
+                                {permit.distanceMiles.toFixed(3)} mi
+                                {permit.agencyAction
+                                  ? ` · ${permit.agencyAction}`
+                                  : ""}
+                                {permit.permitType
+                                  ? ` · ${permit.permitType}`
+                                  : ""}
+                                {permit.applicationNumber
+                                  ? ` · ${permit.applicationNumber}`
+                                  : ""}
+                              </p>
+                              {permit.description && (
+                                <p className="mt-0.5 text-muted">
+                                  {permit.description}
+                                </p>
+                              )}
+                            </li>
+                          ))}
+                        </ul>
+                      </dd>
+                    </div>
+                  )}
+                  <div>
+                    <dt className="text-muted">
+                      ERP conservation easement within{" "}
+                      {result.erp.searchRadiusMiles} mi
+                    </dt>
+                    <dd
+                      className={`mt-0.5 font-semibold ${
+                        result.erp.nearConservationEasement
+                          ? "text-danger"
+                          : "text-ok"
+                      }`}
+                    >
+                      {result.erp.nearConservationEasement ? "Yes" : "No"}
+                    </dd>
+                  </div>
+                  {result.erp.easementName && (
+                    <div>
+                      <dt className="text-muted">Easement name</dt>
+                      <dd className="mt-0.5 font-medium">
+                        {result.erp.easementName}
+                      </dd>
+                    </div>
+                  )}
+                  {result.erp.easementType && (
+                    <div>
+                      <dt className="text-muted">Easement type</dt>
+                      <dd className="mt-0.5 font-medium">
+                        {result.erp.easementType}
+                      </dd>
+                    </div>
+                  )}
+                  <p className="text-xs text-muted">
+                    FDEP Environmental Resource Permits (from PA) and ERP
+                    conservation easement points — screening of mapped permit
+                    locations, not a complete permit file or jurisdictional
+                    determination.
+                  </p>
+                  <SourceRows
+                    source={result.erp.source}
+                    retrievedAt={result.erp.retrievedAt}
+                  />
+                </>
+              ) : (
+                <p className="text-sm text-muted">
+                  {result.erpError ??
+                    "Environmental Resource Permit data is unavailable for this location."}
+                </p>
+              )}
+            </ResultSection>
           </dl>
         </article>
       )}

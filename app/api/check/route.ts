@@ -41,6 +41,7 @@ import {
   type ConservationResult,
 } from "@/lib/conservation";
 import { lookupOfw, OfwError, type OfwResult } from "@/lib/ofw";
+import { lookupErp, ErpError, type ErpResult } from "@/lib/erp";
 
 const MAX_ADDRESS_LENGTH = 200;
 
@@ -76,6 +77,8 @@ export type CheckSuccess = {
   conservationError: string | null;
   ofw: OfwResult | null;
   ofwError: string | null;
+  erp: ErpResult | null;
+  erpError: string | null;
 };
 
 export type CheckError = {
@@ -156,6 +159,7 @@ export async function POST(request: Request) {
       seaLevelRiseResult,
       conservationResult,
       ofwResult,
+      erpResult,
     ] = await Promise.all([
       softLookup(
         () => lookupParcel(geo.lat, geo.lon),
@@ -219,6 +223,11 @@ export async function POST(request: Request) {
         (error): error is OfwError => error instanceof OfwError,
         "Outstanding Florida Waters data could not be retrieved for this location.",
       ),
+      softLookup(
+        () => lookupErp(geo.lat, geo.lon),
+        (error): error is ErpError => error instanceof ErpError,
+        "Environmental Resource Permit data could not be retrieved for this location.",
+      ),
     ]);
 
     const result: CheckSuccess = {
@@ -253,6 +262,8 @@ export async function POST(request: Request) {
       conservationError: conservationResult.error,
       ofw: ofwResult.value,
       ofwError: ofwResult.error,
+      erp: erpResult.value,
+      erpError: erpResult.error,
     };
 
     return NextResponse.json(result);
