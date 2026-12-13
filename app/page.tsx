@@ -1094,6 +1094,208 @@ export default function Home() {
                 </p>
               )}
             </ResultSection>
+
+            <ResultSection
+              title="Conservation / state lands"
+              badge={
+                result.conservation?.inConservationOwnedLand
+                  ? "In conservation land"
+                  : result.conservation?.inConservationEasement
+                    ? "In easement"
+                    : result.conservation?.inStateOwnedLand
+                      ? "State-owned"
+                      : result.conservation
+                        ? `${result.conservation.nearbyCount} nearby`
+                        : "Unavailable"
+              }
+              tone={
+                result.conservation?.inConservationOwnedLand ||
+                result.conservation?.inConservationEasement ||
+                result.conservation?.inStateOwnedLand
+                  ? "attention"
+                  : "neutral"
+              }
+              defaultOpen={sectionDefaultOpen(result, "conservation")}
+            >
+              {result.conservation ? (
+                <>
+                  <div>
+                    <dt className="text-muted">In conservation owned land</dt>
+                    <dd
+                      className={`mt-0.5 font-semibold ${
+                        result.conservation.inConservationOwnedLand
+                          ? "text-danger"
+                          : "text-ok"
+                      }`}
+                    >
+                      {result.conservation.inConservationOwnedLand
+                        ? "Yes"
+                        : "No"}
+                    </dd>
+                  </div>
+                  {result.conservation.conservationSiteName && (
+                    <div>
+                      <dt className="text-muted">Site / project</dt>
+                      <dd className="mt-0.5 font-semibold">
+                        {result.conservation.conservationSiteName}
+                      </dd>
+                    </div>
+                  )}
+                  {result.conservation.managingAgency && (
+                    <div>
+                      <dt className="text-muted">Managing agency</dt>
+                      <dd className="mt-0.5 font-medium">
+                        {result.conservation.managingAgency}
+                      </dd>
+                    </div>
+                  )}
+                  {result.conservation.ownerType && (
+                    <div>
+                      <dt className="text-muted">Owner type</dt>
+                      <dd className="mt-0.5 font-medium">
+                        {result.conservation.ownerType}
+                      </dd>
+                    </div>
+                  )}
+                  {result.conservation.acres != null && (
+                    <div>
+                      <dt className="text-muted">Mapped acres</dt>
+                      <dd className="mt-0.5 font-medium">
+                        {formatAcres(result.conservation.acres)}
+                      </dd>
+                    </div>
+                  )}
+                  {result.conservation.publicAccess && (
+                    <div>
+                      <dt className="text-muted">Public access</dt>
+                      <dd className="mt-0.5 font-medium">
+                        {result.conservation.publicAccess}
+                      </dd>
+                    </div>
+                  )}
+                  <div>
+                    <dt className="text-muted">In conservation easement</dt>
+                    <dd
+                      className={`mt-0.5 font-semibold ${
+                        result.conservation.inConservationEasement
+                          ? "text-danger"
+                          : "text-ok"
+                      }`}
+                    >
+                      {result.conservation.inConservationEasement
+                        ? "Yes"
+                        : "No"}
+                    </dd>
+                  </div>
+                  {result.conservation.easementName && (
+                    <div>
+                      <dt className="text-muted">Easement location</dt>
+                      <dd className="mt-0.5 font-medium">
+                        {result.conservation.easementName}
+                      </dd>
+                    </div>
+                  )}
+                  {result.conservation.easementAgency && (
+                    <div>
+                      <dt className="text-muted">Easement agency</dt>
+                      <dd className="mt-0.5 font-medium">
+                        {result.conservation.easementAgency}
+                      </dd>
+                    </div>
+                  )}
+                  <div>
+                    <dt className="text-muted">On state-owned land</dt>
+                    <dd
+                      className={`mt-0.5 font-semibold ${
+                        result.conservation.inStateOwnedLand
+                          ? "text-danger"
+                          : "text-ok"
+                      }`}
+                    >
+                      {result.conservation.inStateOwnedLand ? "Yes" : "No"}
+                    </dd>
+                  </div>
+                  {result.conservation.stateOwnedProjectName && (
+                    <div>
+                      <dt className="text-muted">State land project</dt>
+                      <dd className="mt-0.5 font-medium">
+                        {result.conservation.stateOwnedProjectName}
+                      </dd>
+                    </div>
+                  )}
+                  {result.conservation.stateOwnedManagingAgency && (
+                    <div>
+                      <dt className="text-muted">State land managing agency</dt>
+                      <dd className="mt-0.5 font-medium">
+                        {result.conservation.stateOwnedManagingAgency}
+                      </dd>
+                    </div>
+                  )}
+                  <div>
+                    <dt className="text-muted">
+                      Conservation owned lands within{" "}
+                      {result.conservation.searchRadiusMiles} mi
+                    </dt>
+                    <dd
+                      className={`mt-0.5 font-semibold ${
+                        result.conservation.nearbyCount > 0
+                          ? "text-danger"
+                          : "text-ok"
+                      }`}
+                    >
+                      {result.conservation.nearbyCount}
+                    </dd>
+                  </div>
+                  {result.conservation.nearest.length > 0 && (
+                    <div>
+                      <dt className="mb-1.5 text-muted">
+                        Nearest conservation lands
+                        {result.conservation.nearbyCount >
+                        result.conservation.nearest.length
+                          ? ` (showing ${result.conservation.nearest.length} of ${result.conservation.nearbyCount})`
+                          : ""}
+                      </dt>
+                      <dd>
+                        <ul className="space-y-2">
+                          {result.conservation.nearest.map((site) => (
+                            <li
+                              key={`${site.name}-${site.agency}-${site.distanceMiles}-${site.acres}`}
+                              className="rounded-md border border-border/70 px-3 py-2"
+                            >
+                              <p className="font-medium text-foreground">
+                                {site.name}
+                              </p>
+                              <p className="mt-0.5 text-muted">
+                                {site.distanceMiles.toFixed(3)} mi
+                                {site.agency ? ` · ${site.agency}` : ""}
+                                {site.ownerType ? ` · ${site.ownerType}` : ""}
+                                {site.acres != null
+                                  ? ` · ${formatAcres(site.acres)} acres`
+                                  : ""}
+                              </p>
+                            </li>
+                          ))}
+                        </ul>
+                      </dd>
+                    </div>
+                  )}
+                  <p className="text-xs text-muted">
+                    FDEP FL-SOLARIS / CLEAR conservation owned lands,
+                    conservation easements, and state-owned lands inventory —
+                    screening only, not a title or encumbrance search.
+                  </p>
+                  <SourceRows
+                    source={result.conservation.source}
+                    retrievedAt={result.conservation.retrievedAt}
+                  />
+                </>
+              ) : (
+                <p className="text-sm text-muted">
+                  {result.conservationError ??
+                    "Conservation / state lands data is unavailable for this location."}
+                </p>
+              )}
+            </ResultSection>
           </dl>
         </article>
       )}
