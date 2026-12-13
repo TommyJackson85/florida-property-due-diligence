@@ -15,6 +15,7 @@ import { lookupConservation } from "./conservation";
 import { lookupOfw } from "./ofw";
 import { lookupErp } from "./erp";
 import { lookupTanks } from "./tanks";
+import { lookupHazwaste } from "./hazwaste";
 
 const KNOWN_FLORIDA_ADDRESS = "100 SE 2nd St, Miami, FL";
 
@@ -211,6 +212,18 @@ describe("address property check", () => {
       "FDEP Storage Tank Contamination Monitoring (STCM)",
     );
     expect(Number.isNaN(Date.parse(tanks.retrievedAt))).toBe(false);
+
+    const hazwaste = await lookupHazwaste(geo.lat, geo.lon);
+
+    expect(hazwaste.searchRadiusMiles).toBe(0.5);
+    expect(hazwaste.nearbyCount).toBeGreaterThan(0);
+    expect(hazwaste.nearest.length).toBeGreaterThan(0);
+    expect(hazwaste.nearest.length).toBeLessThanOrEqual(5);
+    expect(hazwaste.nearbyCount).toBeGreaterThanOrEqual(hazwaste.nearest.length);
+    expect(hazwaste.nearest[0]?.name.length).toBeGreaterThan(0);
+    expect(hazwaste.nearest[0]?.distanceMiles).toBeLessThanOrEqual(0.5);
+    expect(hazwaste.source).toBe("FDEP CHAZ Hazardous Waste Facilities");
+    expect(Number.isNaN(Date.parse(hazwaste.retrievedAt))).toBe(false);
   });
 
   it("returns a clear error for an invalid address", async () => {

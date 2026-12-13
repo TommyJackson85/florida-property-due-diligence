@@ -81,6 +81,8 @@ describe("risk summary", () => {
       erpError: null,
       tanks: null,
       tanksError: null,
+      hazwaste: null,
+      hazwasteError: null,
     } as CheckSuccess;
 
     const items = buildRiskSummary(result);

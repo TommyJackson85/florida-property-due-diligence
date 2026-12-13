@@ -43,6 +43,11 @@ import {
 import { lookupOfw, OfwError, type OfwResult } from "@/lib/ofw";
 import { lookupErp, ErpError, type ErpResult } from "@/lib/erp";
 import { lookupTanks, TanksError, type TanksResult } from "@/lib/tanks";
+import {
+  lookupHazwaste,
+  HazwasteError,
+  type HazwasteResult,
+} from "@/lib/hazwaste";
 
 const MAX_ADDRESS_LENGTH = 200;
 
@@ -82,6 +87,8 @@ export type CheckSuccess = {
   erpError: string | null;
   tanks: TanksResult | null;
   tanksError: string | null;
+  hazwaste: HazwasteResult | null;
+  hazwasteError: string | null;
 };
 
 export type CheckError = {
@@ -164,6 +171,7 @@ export async function POST(request: Request) {
       ofwResult,
       erpResult,
       tanksResult,
+      hazwasteResult,
     ] = await Promise.all([
       softLookup(
         () => lookupParcel(geo.lat, geo.lon),
@@ -237,6 +245,11 @@ export async function POST(request: Request) {
         (error): error is TanksError => error instanceof TanksError,
         "Storage tank data could not be retrieved for this location.",
       ),
+      softLookup(
+        () => lookupHazwaste(geo.lat, geo.lon),
+        (error): error is HazwasteError => error instanceof HazwasteError,
+        "Hazardous waste data could not be retrieved for this location.",
+      ),
     ]);
 
     const result: CheckSuccess = {
@@ -275,6 +288,8 @@ export async function POST(request: Request) {
       erpError: erpResult.error,
       tanks: tanksResult.value,
       tanksError: tanksResult.error,
+      hazwaste: hazwasteResult.value,
+      hazwasteError: hazwasteResult.error,
     };
 
     return NextResponse.json(result);
