@@ -7,6 +7,7 @@ import { lookupWindDesign } from "./wind";
 import { lookupContamination } from "./contamination";
 import { lookupSinkhole } from "./sinkhole";
 import { lookupWetlands } from "./wetlands";
+import { lookupCccl } from "./cccl";
 
 const KNOWN_FLORIDA_ADDRESS = "100 SE 2nd St, Miami, FL";
 
@@ -93,6 +94,14 @@ describe("address property check", () => {
     expect(wetlands.nearest[0]?.distanceMiles).toBeLessThanOrEqual(0.5);
     expect(wetlands.source).toBe("USFWS National Wetlands Inventory");
     expect(Number.isNaN(Date.parse(wetlands.retrievedAt))).toBe(false);
+
+    const cccl = await lookupCccl(geo.lat, geo.lon);
+
+    expect(cccl.searchRadiusMiles).toBe(1);
+    expect(cccl.nearCccl).toBe(false);
+    expect(cccl.nearestDistanceMiles).toBeNull();
+    expect(cccl.source).toBe("FDEP Coastal Construction Control Line");
+    expect(Number.isNaN(Date.parse(cccl.retrievedAt))).toBe(false);
   });
 
   it("returns a clear error for an invalid address", async () => {
