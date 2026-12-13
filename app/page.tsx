@@ -1696,6 +1696,92 @@ export default function Home() {
                 </p>
               )}
             </ResultSection>
+
+            <ResultSection
+              title="Hazardous waste (CHAZ)"
+              badge={
+                result.hazwaste
+                  ? `${result.hazwaste.nearbyCount} nearby`
+                  : "Unavailable"
+              }
+              tone={
+                (result.hazwaste?.nearbyCount ?? 0) > 0 ? "attention" : "ok"
+              }
+              defaultOpen={sectionDefaultOpen(result, "hazwaste")}
+            >
+              {result.hazwaste ? (
+                <>
+                  <div>
+                    <dt className="text-muted">
+                      Hazardous waste facilities within{" "}
+                      {result.hazwaste.searchRadiusMiles} mi
+                    </dt>
+                    <dd
+                      className={`mt-0.5 font-semibold ${
+                        result.hazwaste.nearbyCount > 0
+                          ? "text-danger"
+                          : "text-ok"
+                      }`}
+                    >
+                      {result.hazwaste.nearbyCount}
+                    </dd>
+                  </div>
+                  {result.hazwaste.nearest.length > 0 && (
+                    <div>
+                      <dt className="mb-1.5 text-muted">
+                        Nearest CHAZ facilities
+                        {result.hazwaste.nearbyCount >
+                        result.hazwaste.nearest.length
+                          ? ` (showing ${result.hazwaste.nearest.length} of ${result.hazwaste.nearbyCount})`
+                          : ""}
+                      </dt>
+                      <dd>
+                        <ul className="space-y-2">
+                          {result.hazwaste.nearest.map((site) => (
+                            <li
+                              key={`${site.handlerId}-${site.name}-${site.distanceMiles}`}
+                              className="rounded-md border border-border/70 px-3 py-2"
+                            >
+                              <p className="font-medium text-foreground">
+                                {site.name}
+                              </p>
+                              <p className="mt-0.5 text-muted">
+                                {site.distanceMiles.toFixed(3)} mi
+                                {site.generatorStatus
+                                  ? ` · ${site.generatorStatus}`
+                                  : ""}
+                                {site.handlerId ? ` · ${site.handlerId}` : ""}
+                              </p>
+                              {(site.address || site.city) && (
+                                <p className="mt-0.5 text-muted">
+                                  {[site.address, site.city]
+                                    .filter(Boolean)
+                                    .join(", ")}
+                                </p>
+                              )}
+                            </li>
+                          ))}
+                        </ul>
+                      </dd>
+                    </div>
+                  )}
+                  <p className="text-xs text-muted">
+                    FDEP CHAZ hazardous-waste handlers (generators and related
+                    facilities) — screening of mapped RCRA/handler locations,
+                    not a waste-manifest or inspection file.
+                  </p>
+                  <SourceRows
+                    source={result.hazwaste.source}
+                    retrievedAt={result.hazwaste.retrievedAt}
+                  />
+                </>
+              ) : (
+                <p className="text-sm text-muted">
+                  {result.hazwasteError ??
+                    "Hazardous waste data is unavailable for this location."}
+                </p>
+              )}
+            </ResultSection>
           </dl>
         </article>
       )}

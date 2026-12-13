@@ -208,6 +208,18 @@ export function buildRiskSummary(result: CheckSuccess): RiskSummaryItem[] {
     });
   }
 
+  if (result.hazwaste) {
+    items.push({
+      id: "hazwaste",
+      label: "Hazardous waste",
+      detail:
+        result.hazwaste.nearbyCount > 0
+          ? `${result.hazwaste.nearbyCount} facilit${result.hazwaste.nearbyCount === 1 ? "y" : "ies"} nearby`
+          : "None nearby",
+      tone: result.hazwaste.nearbyCount > 0 ? "attention" : "ok",
+    });
+  }
+
   return items;
 }
 
@@ -258,6 +270,8 @@ export function sectionDefaultOpen(
         (result.tanks?.nearbyDischargeCount ?? 0) > 0 ||
           (result.tanks?.nearbyFacilityCount ?? 0) > 0,
       );
+    case "hazwaste":
+      return (result.hazwaste?.nearbyCount ?? 0) > 0;
     case "landuse":
     case "parcel":
     default:
