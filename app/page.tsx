@@ -2814,6 +2814,106 @@ export default function Home() {
                 </p>
               )}
             </ResultSection>
+
+            <ResultSection
+              title="Septic Systems"
+              badge={
+                result.septic
+                  ? `${result.septic.nearbyCount} nearby`
+                  : "Unavailable"
+              }
+              tone={(result.septic?.nearbyCount ?? 0) > 0 ? "attention" : "ok"}
+              defaultOpen={sectionDefaultOpen(result, "septic")}
+            >
+              {result.septic ? (
+                <>
+                  <div>
+                    <dt className="text-muted">
+                      Septic inventory points within{" "}
+                      {result.septic.searchRadiusMiles} mi
+                    </dt>
+                    <dd
+                      className={`mt-0.5 font-semibold ${
+                        result.septic.nearbyCount > 0
+                          ? "text-danger"
+                          : "text-ok"
+                      }`}
+                    >
+                      {result.septic.nearbyCount}
+                    </dd>
+                  </div>
+                  {result.septic.nearest.length > 0 && (
+                    <div>
+                      <dt className="mb-1.5 text-muted">
+                        Nearest septic inventory points
+                        {result.septic.nearbyCount > result.septic.nearest.length
+                          ? ` (showing ${result.septic.nearest.length} of ${result.septic.nearbyCount})`
+                          : ""}
+                      </dt>
+                      <dd>
+                        <ul className="space-y-2">
+                          {result.septic.nearest.map((site) => (
+                            <li
+                              key={`${site.parcelId ?? site.address ?? "site"}-${site.distanceMiles}`}
+                              className="rounded-md border border-border/70 px-3 py-2"
+                            >
+                              <p className="font-medium text-foreground">
+                                {site.address ??
+                                  site.parcelId ??
+                                  "Unnamed parcel"}
+                              </p>
+                              <p className="mt-0.5 text-muted">
+                                {site.distanceMiles.toFixed(3)} mi
+                                {site.wastewaterClassLabel
+                                  ? ` · ${site.wastewaterClassLabel}`
+                                  : ""}
+                                {site.inventoryYear
+                                  ? ` · ${site.inventoryYear}`
+                                  : ""}
+                              </p>
+                              {(site.city || site.zip) && (
+                                <p className="mt-0.5 text-muted">
+                                  {[site.city, site.zip]
+                                    .filter(Boolean)
+                                    .join(" ")}
+                                </p>
+                              )}
+                              {site.sourceName && (
+                                <p className="mt-0.5 text-muted">
+                                  {site.sourceName}
+                                  {site.sourceType
+                                    ? ` · ${site.sourceType}`
+                                    : ""}
+                                </p>
+                              )}
+                              {site.parcelId && site.address && (
+                                <p className="mt-0.5 text-muted">
+                                  Parcel {site.parcelId}
+                                </p>
+                              )}
+                            </li>
+                          ))}
+                        </ul>
+                      </dd>
+                    </div>
+                  )}
+                  <p className="text-xs text-muted">
+                    FDEP septic inventory points are modeled parcel estimates
+                    (often 2009–2016), not a permit, inspection, or current
+                    sewer-connection file. Screening only.
+                  </p>
+                  <SourceRows
+                    source={result.septic.source}
+                    retrievedAt={result.septic.retrievedAt}
+                  />
+                </>
+              ) : (
+                <p className="text-sm text-muted">
+                  {result.septicError ??
+                    "Septic system data is unavailable for this location."}
+                </p>
+              )}
+            </ResultSection>
           </dl>
         </article>
       )}

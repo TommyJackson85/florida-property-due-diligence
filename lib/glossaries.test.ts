@@ -95,6 +95,8 @@ describe("risk summary", () => {
       pwsError: null,
       aquatic: null,
       aquaticError: null,
+      septic: null,
+      septicError: null,
     } as CheckSuccess;
 
     const items = buildRiskSummary(result);

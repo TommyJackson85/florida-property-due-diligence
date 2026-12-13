@@ -324,6 +324,18 @@ export function buildRiskSummary(result: CheckSuccess): RiskSummaryItem[] {
     });
   }
 
+  if (result.septic) {
+    items.push({
+      id: "septic",
+      label: "Septic",
+      detail:
+        result.septic.nearbyCount > 0
+          ? `${result.septic.nearbyCount} nearby`
+          : "None nearby",
+      tone: result.septic.nearbyCount > 0 ? "attention" : "ok",
+    });
+  }
+
   return items;
 }
 
@@ -397,6 +409,8 @@ export function sectionDefaultOpen(
         result.aquatic?.inAquaticPreserve ||
           (result.aquatic?.nearbyPreserveCount ?? 0) > 0,
       );
+    case "septic":
+      return (result.septic?.nearbyCount ?? 0) > 0;
     case "landuse":
     case "parcel":
     default:
