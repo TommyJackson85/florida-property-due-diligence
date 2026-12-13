@@ -2914,6 +2914,286 @@ export default function Home() {
                 </p>
               )}
             </ResultSection>
+
+            <ResultSection
+              title="BMAP & Restoration Plans"
+              badge={
+                result.bmap?.inBmap
+                  ? "In BMAP"
+                  : result.bmap?.inAlternativeRestorationPlan
+                    ? "In restoration plan"
+                    : result.bmap?.inSpringsPriorityFocusArea
+                      ? "In springs PFA"
+                      : result.bmap
+                        ? `${
+                            result.bmap.nearbyBmapCount +
+                            result.bmap.nearbySpringsPfaCount +
+                            result.bmap.nearbyAlternativePlanCount
+                          } nearby`
+                        : "Unavailable"
+              }
+              tone={
+                result.bmap?.inBmap ||
+                result.bmap?.inSpringsPriorityFocusArea ||
+                result.bmap?.inAlternativeRestorationPlan ||
+                (result.bmap?.nearbyBmapCount ?? 0) > 0 ||
+                (result.bmap?.nearbySpringsPfaCount ?? 0) > 0 ||
+                (result.bmap?.nearbyAlternativePlanCount ?? 0) > 0
+                  ? "attention"
+                  : "ok"
+              }
+              defaultOpen={sectionDefaultOpen(result, "bmap")}
+            >
+              {result.bmap ? (
+                <>
+                  <div>
+                    <dt className="text-muted">In Basin Management Action Plan</dt>
+                    <dd
+                      className={`mt-0.5 font-semibold ${
+                        result.bmap.inBmap ? "text-danger" : "text-ok"
+                      }`}
+                    >
+                      {result.bmap.inBmap ? "Yes" : "No"}
+                    </dd>
+                  </div>
+                  {result.bmap.bmapName && (
+                    <div>
+                      <dt className="text-muted">BMAP</dt>
+                      <dd className="mt-0.5 font-semibold">
+                        {result.bmap.bmapName}
+                      </dd>
+                    </div>
+                  )}
+                  {result.bmap.bmapStatus && (
+                    <div>
+                      <dt className="text-muted">BMAP status</dt>
+                      <dd className="mt-0.5 font-medium">
+                        {result.bmap.bmapStatus}
+                      </dd>
+                    </div>
+                  )}
+                  {result.bmap.bmapParameters && (
+                    <div>
+                      <dt className="text-muted">BMAP parameters</dt>
+                      <dd className="mt-0.5 font-medium">
+                        {result.bmap.bmapParameters}
+                      </dd>
+                    </div>
+                  )}
+                  <div>
+                    <dt className="text-muted">
+                      BMAP areas within {result.bmap.searchRadiusMiles} mi
+                    </dt>
+                    <dd
+                      className={`mt-0.5 font-semibold ${
+                        result.bmap.nearbyBmapCount > 0
+                          ? "text-danger"
+                          : "text-ok"
+                      }`}
+                    >
+                      {result.bmap.nearbyBmapCount}
+                    </dd>
+                  </div>
+                  {result.bmap.nearestBmaps.length > 0 && (
+                    <div>
+                      <dt className="mb-1.5 text-muted">
+                        Nearest BMAP areas
+                        {result.bmap.nearbyBmapCount >
+                        result.bmap.nearestBmaps.length
+                          ? ` (showing ${result.bmap.nearestBmaps.length} of ${result.bmap.nearbyBmapCount})`
+                          : ""}
+                      </dt>
+                      <dd>
+                        <ul className="space-y-2">
+                          {result.bmap.nearestBmaps.map((area) => (
+                            <li
+                              key={`${area.name}-${area.distanceMiles}`}
+                              className="rounded-md border border-border/70 px-3 py-2"
+                            >
+                              <p className="font-medium text-foreground">
+                                {area.name}
+                              </p>
+                              <p className="mt-0.5 text-muted">
+                                {area.distanceMiles.toFixed(3)} mi
+                                {area.status ? ` · ${area.status}` : ""}
+                                {area.type ? ` · ${area.type}` : ""}
+                              </p>
+                              {area.parameters && (
+                                <p className="mt-0.5 text-muted">
+                                  {area.parameters}
+                                </p>
+                              )}
+                            </li>
+                          ))}
+                        </ul>
+                      </dd>
+                    </div>
+                  )}
+                  <div>
+                    <dt className="text-muted">
+                      In springs priority focus area
+                    </dt>
+                    <dd
+                      className={`mt-0.5 font-semibold ${
+                        result.bmap.inSpringsPriorityFocusArea
+                          ? "text-danger"
+                          : "text-ok"
+                      }`}
+                    >
+                      {result.bmap.inSpringsPriorityFocusArea ? "Yes" : "No"}
+                    </dd>
+                  </div>
+                  {result.bmap.springsPfaName && (
+                    <div>
+                      <dt className="text-muted">Springs PFA</dt>
+                      <dd className="mt-0.5 font-semibold">
+                        {result.bmap.springsPfaName}
+                      </dd>
+                    </div>
+                  )}
+                  <div>
+                    <dt className="text-muted">
+                      Springs PFAs within {result.bmap.searchRadiusMiles} mi
+                    </dt>
+                    <dd
+                      className={`mt-0.5 font-semibold ${
+                        result.bmap.nearbySpringsPfaCount > 0
+                          ? "text-danger"
+                          : "text-ok"
+                      }`}
+                    >
+                      {result.bmap.nearbySpringsPfaCount}
+                    </dd>
+                  </div>
+                  {result.bmap.nearestSpringsPfas.length > 0 && (
+                    <div>
+                      <dt className="mb-1.5 text-muted">
+                        Nearest springs priority focus areas
+                        {result.bmap.nearbySpringsPfaCount >
+                        result.bmap.nearestSpringsPfas.length
+                          ? ` (showing ${result.bmap.nearestSpringsPfas.length} of ${result.bmap.nearbySpringsPfaCount})`
+                          : ""}
+                      </dt>
+                      <dd>
+                        <ul className="space-y-2">
+                          {result.bmap.nearestSpringsPfas.map((area) => (
+                            <li
+                              key={`${area.name}-${area.distanceMiles}`}
+                              className="rounded-md border border-border/70 px-3 py-2"
+                            >
+                              <p className="font-medium text-foreground">
+                                {area.name}
+                              </p>
+                              <p className="mt-0.5 text-muted">
+                                {area.distanceMiles.toFixed(3)} mi
+                                {area.protection
+                                  ? ` · ${area.protection}`
+                                  : ""}
+                                {area.status ? ` · ${area.status}` : ""}
+                              </p>
+                            </li>
+                          ))}
+                        </ul>
+                      </dd>
+                    </div>
+                  )}
+                  <div>
+                    <dt className="text-muted">
+                      In alternative restoration plan
+                    </dt>
+                    <dd
+                      className={`mt-0.5 font-semibold ${
+                        result.bmap.inAlternativeRestorationPlan
+                          ? "text-danger"
+                          : "text-ok"
+                      }`}
+                    >
+                      {result.bmap.inAlternativeRestorationPlan ? "Yes" : "No"}
+                    </dd>
+                  </div>
+                  {result.bmap.alternativePlanName && (
+                    <div>
+                      <dt className="text-muted">Restoration plan</dt>
+                      <dd className="mt-0.5 font-semibold">
+                        {result.bmap.alternativePlanName}
+                      </dd>
+                    </div>
+                  )}
+                  <div>
+                    <dt className="text-muted">
+                      Alternative restoration plans within{" "}
+                      {result.bmap.searchRadiusMiles} mi
+                    </dt>
+                    <dd
+                      className={`mt-0.5 font-semibold ${
+                        result.bmap.nearbyAlternativePlanCount > 0
+                          ? "text-danger"
+                          : "text-ok"
+                      }`}
+                    >
+                      {result.bmap.nearbyAlternativePlanCount}
+                    </dd>
+                  </div>
+                  {result.bmap.nearestAlternativePlans.length > 0 && (
+                    <div>
+                      <dt className="mb-1.5 text-muted">
+                        Nearest alternative restoration plans
+                        {result.bmap.nearbyAlternativePlanCount >
+                        result.bmap.nearestAlternativePlans.length
+                          ? ` (showing ${result.bmap.nearestAlternativePlans.length} of ${result.bmap.nearbyAlternativePlanCount})`
+                          : ""}
+                      </dt>
+                      <dd>
+                        <ul className="space-y-2">
+                          {result.bmap.nearestAlternativePlans.map((plan) => (
+                            <li
+                              key={`${plan.name}-${plan.wbid ?? ""}-${plan.distanceMiles}`}
+                              className="rounded-md border border-border/70 px-3 py-2"
+                            >
+                              <p className="font-medium text-foreground">
+                                {plan.name}
+                              </p>
+                              <p className="mt-0.5 text-muted">
+                                {plan.distanceMiles.toFixed(3)} mi
+                                {plan.waterbody ? ` · ${plan.waterbody}` : ""}
+                                {plan.wbid ? ` · WBID ${plan.wbid}` : ""}
+                              </p>
+                              <p className="mt-0.5 text-muted">
+                                {[
+                                  plan.planType,
+                                  plan.parameter,
+                                  plan.adoptedYear
+                                    ? `adopted ${plan.adoptedYear}`
+                                    : null,
+                                ]
+                                  .filter(Boolean)
+                                  .join(" · ")}
+                              </p>
+                            </li>
+                          ))}
+                        </ul>
+                      </dd>
+                    </div>
+                  )}
+                  <p className="text-xs text-muted">
+                    BMAPs and alternative restoration plans set nutrient /
+                    pollutant reduction obligations for impaired waters.
+                    Springs priority focus areas flag heightened springs
+                    protection. This is a mapped-plan screen, not a project
+                    compliance determination.
+                  </p>
+                  <SourceRows
+                    source={result.bmap.source}
+                    retrievedAt={result.bmap.retrievedAt}
+                  />
+                </>
+              ) : (
+                <p className="text-sm text-muted">
+                  {result.bmapError ??
+                    "BMAP / restoration plan data is unavailable for this location."}
+                </p>
+              )}
+            </ResultSection>
           </dl>
         </article>
       )}

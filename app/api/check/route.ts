@@ -63,6 +63,7 @@ import {
   type AquaticResult,
 } from "@/lib/aquatic";
 import { lookupSeptic, SepticError, type SepticResult } from "@/lib/septic";
+import { lookupBmap, BmapError, type BmapResult } from "@/lib/bmap";
 
 const MAX_ADDRESS_LENGTH = 200;
 
@@ -118,6 +119,8 @@ export type CheckSuccess = {
   aquaticError: string | null;
   septic: SepticResult | null;
   septicError: string | null;
+  bmap: BmapResult | null;
+  bmapError: string | null;
 };
 
 export type CheckError = {
@@ -208,6 +211,7 @@ export async function POST(request: Request) {
       pwsResult,
       aquaticResult,
       septicResult,
+      bmapResult,
     ] = await Promise.all([
       softLookup(
         () => lookupParcel(geo.lat, geo.lon),
@@ -321,6 +325,11 @@ export async function POST(request: Request) {
         (error): error is SepticError => error instanceof SepticError,
         "Septic system data could not be retrieved for this location.",
       ),
+      softLookup(
+        () => lookupBmap(geo.lat, geo.lon),
+        (error): error is BmapError => error instanceof BmapError,
+        "BMAP / restoration plan data could not be retrieved for this location.",
+      ),
     ]);
 
     const result: CheckSuccess = {
@@ -375,6 +384,8 @@ export async function POST(request: Request) {
       aquaticError: aquaticResult.error,
       septic: septicResult.value,
       septicError: septicResult.error,
+      bmap: bmapResult.value,
+      bmapError: bmapResult.error,
     };
 
     return NextResponse.json(result);
