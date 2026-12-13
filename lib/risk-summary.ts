@@ -278,6 +278,33 @@ export function buildRiskSummary(result: CheckSuccess): RiskSummaryItem[] {
     });
   }
 
+  if (result.pws) {
+    const lead = result.pws.nearestLsli.reduce(
+      (sum, item) => sum + (item.leadCount ?? 0),
+      0,
+    );
+    const unknown = result.pws.nearestLsli.reduce(
+      (sum, item) => sum + (item.unknownCount ?? 0),
+      0,
+    );
+    items.push({
+      id: "pws",
+      label: "Public water",
+      detail:
+        lead > 0
+          ? `${lead.toLocaleString("en-US")} confirmed lead SL nearby`
+          : unknown > 0
+            ? "Unknown lead inventory nearby"
+            : result.pws.nearbyPlantCount > 0
+              ? `${result.pws.nearbyPlantCount} PWS plant${result.pws.nearbyPlantCount === 1 ? "" : "s"} nearby`
+              : "None nearby",
+      tone:
+        lead > 0 || unknown > 0 || result.pws.nearbyPlantCount > 0
+          ? "attention"
+          : "ok",
+    });
+  }
+
   return items;
 }
 
@@ -338,6 +365,14 @@ export function sectionDefaultOpen(
       return (result.uic?.nearbyClassIFacilityCount ?? 0) > 0;
     case "wafr":
       return (result.wafr?.nearbyWastewaterCount ?? 0) > 0;
+    case "pws":
+      return (
+        (result.pws?.nearestLsli.some(
+          (item) => (item.leadCount ?? 0) > 0 || (item.unknownCount ?? 0) > 0,
+        ) ??
+          false) ||
+        (result.pws?.nearbyPlantCount ?? 0) > 0
+      );
     case "landuse":
     case "parcel":
     default:

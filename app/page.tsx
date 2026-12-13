@@ -2386,6 +2386,222 @@ export default function Home() {
                 </p>
               )}
             </ResultSection>
+
+            <ResultSection
+              title="Public water supply"
+              badge={
+                result.pws?.nearestLsli.some((item) => (item.leadCount ?? 0) > 0)
+                  ? "Lead service lines nearby"
+                  : result.pws?.nearestLsli.some(
+                        (item) => (item.unknownCount ?? 0) > 0,
+                      )
+                    ? "Unknown lead inventory"
+                    : result.pws
+                      ? `${result.pws.nearbyPlantCount} plants nearby`
+                      : "Unavailable"
+              }
+              tone={
+                (result.pws?.nearbyPlantCount ?? 0) > 0 ||
+                (result.pws?.nearbyLsliCount ?? 0) > 0
+                  ? "attention"
+                  : "ok"
+              }
+              defaultOpen={sectionDefaultOpen(result, "pws")}
+            >
+              {result.pws ? (
+                <>
+                  <div>
+                    <dt className="text-muted">
+                      PWS plants within {result.pws.searchRadiusMiles} mi
+                    </dt>
+                    <dd
+                      className={`mt-0.5 font-semibold ${
+                        result.pws.nearbyPlantCount > 0
+                          ? "text-danger"
+                          : "text-ok"
+                      }`}
+                    >
+                      {result.pws.nearbyPlantCount}
+                    </dd>
+                  </div>
+                  {result.pws.nearestPlants.length > 0 && (
+                    <div>
+                      <dt className="mb-1.5 text-muted">
+                        Nearest plants
+                        {result.pws.nearbyPlantCount >
+                        result.pws.nearestPlants.length
+                          ? ` (showing ${result.pws.nearestPlants.length} of ${result.pws.nearbyPlantCount})`
+                          : ""}
+                      </dt>
+                      <dd>
+                        <ul className="space-y-2">
+                          {result.pws.nearestPlants.map((plant) => (
+                            <li
+                              key={`${plant.pwsId}-${plant.plantName}-${plant.distanceMiles}`}
+                              className="rounded-md border border-border/70 px-3 py-2"
+                            >
+                              <p className="font-medium text-foreground">
+                                {plant.name}
+                              </p>
+                              <p className="mt-0.5 text-muted">
+                                {plant.distanceMiles.toFixed(3)} mi
+                                {plant.plantName
+                                  ? ` · ${plant.plantName}`
+                                  : ""}
+                                {plant.pwsType ? ` · ${plant.pwsType}` : ""}
+                                {plant.status ? ` · ${plant.status}` : ""}
+                              </p>
+                              {(plant.city || plant.populationServed != null) && (
+                                <p className="mt-0.5 text-muted">
+                                  {[
+                                    plant.city,
+                                    plant.populationServed != null
+                                      ? `${plant.populationServed.toLocaleString("en-US")} served`
+                                      : null,
+                                  ]
+                                    .filter(Boolean)
+                                    .join(" · ")}
+                                </p>
+                              )}
+                            </li>
+                          ))}
+                        </ul>
+                      </dd>
+                    </div>
+                  )}
+                  <div>
+                    <dt className="text-muted">
+                      PWS wells within {result.pws.searchRadiusMiles} mi
+                    </dt>
+                    <dd
+                      className={`mt-0.5 font-semibold ${
+                        result.pws.nearbyWellCount > 0
+                          ? "text-danger"
+                          : "text-ok"
+                      }`}
+                    >
+                      {result.pws.nearbyWellCount}
+                      {result.pws.nearbyWellSystemCount > 0
+                        ? ` (${result.pws.nearbyWellSystemCount} system${result.pws.nearbyWellSystemCount === 1 ? "" : "s"})`
+                        : ""}
+                    </dd>
+                  </div>
+                  {result.pws.nearestWellSystems.length > 0 && (
+                    <div>
+                      <dt className="mb-1.5 text-muted">
+                        Nearest well systems
+                        {result.pws.nearbyWellSystemCount >
+                        result.pws.nearestWellSystems.length
+                          ? ` (showing ${result.pws.nearestWellSystems.length} of ${result.pws.nearbyWellSystemCount})`
+                          : ""}
+                      </dt>
+                      <dd>
+                        <ul className="space-y-2">
+                          {result.pws.nearestWellSystems.map((system) => (
+                            <li
+                              key={`${system.pwsId}-${system.name}-${system.distanceMiles}`}
+                              className="rounded-md border border-border/70 px-3 py-2"
+                            >
+                              <p className="font-medium text-foreground">
+                                {system.name}
+                              </p>
+                              <p className="mt-0.5 text-muted">
+                                {system.distanceMiles.toFixed(3)} mi
+                                {system.wellCount > 0
+                                  ? ` · ${system.wellCount} well${system.wellCount === 1 ? "" : "s"}`
+                                  : ""}
+                                {system.nearestWellName
+                                  ? ` · ${system.nearestWellName}`
+                                  : ""}
+                                {system.aquifer ? ` · ${system.aquifer}` : ""}
+                              </p>
+                            </li>
+                          ))}
+                        </ul>
+                      </dd>
+                    </div>
+                  )}
+                  <div>
+                    <dt className="text-muted">
+                      Lead service line inventories within{" "}
+                      {result.pws.searchRadiusMiles} mi
+                    </dt>
+                    <dd
+                      className={`mt-0.5 font-semibold ${
+                        result.pws.nearbyLsliCount > 0
+                          ? "text-danger"
+                          : "text-ok"
+                      }`}
+                    >
+                      {result.pws.nearbyLsliCount}
+                    </dd>
+                  </div>
+                  {result.pws.nearestLsli.length > 0 && (
+                    <div>
+                      <dt className="mb-1.5 text-muted">
+                        Nearest LSLI systems
+                        {result.pws.nearbyLsliCount >
+                        result.pws.nearestLsli.length
+                          ? ` (showing ${result.pws.nearestLsli.length} of ${result.pws.nearbyLsliCount})`
+                          : ""}
+                      </dt>
+                      <dd>
+                        <ul className="space-y-2">
+                          {result.pws.nearestLsli.map((system) => (
+                            <li
+                              key={`${system.pwsId}-${system.name}-${system.distanceMiles}`}
+                              className="rounded-md border border-border/70 px-3 py-2"
+                            >
+                              <p className="font-medium text-foreground">
+                                {system.name}
+                              </p>
+                              <p className="mt-0.5 text-muted">
+                                {system.distanceMiles.toFixed(3)} mi
+                                {system.leadCount != null
+                                  ? ` · ${system.leadCount.toLocaleString("en-US")} lead`
+                                  : ""}
+                                {system.galvanizedRequiringReplacement
+                                  ? ` · ${system.galvanizedRequiringReplacement.toLocaleString("en-US")} GRR`
+                                  : ""}
+                                {system.unknownCount != null
+                                  ? ` · ${system.unknownCount.toLocaleString("en-US")} unknown`
+                                  : ""}
+                                {system.nonLeadCount != null
+                                  ? ` · ${system.nonLeadCount.toLocaleString("en-US")} non-lead`
+                                  : ""}
+                              </p>
+                              {system.serviceConnections != null && (
+                                <p className="mt-0.5 text-muted">
+                                  {system.serviceConnections.toLocaleString(
+                                    "en-US",
+                                  )}{" "}
+                                  service connections
+                                </p>
+                              )}
+                            </li>
+                          ))}
+                        </ul>
+                      </dd>
+                    </div>
+                  )}
+                  <p className="text-xs text-muted">
+                    FDEP Public Water Supply — plants and wells exclude
+                    federally owned systems. LSLI points are placed at a plant
+                    location for each system, not at this parcel. Screening
+                    only, not a tap-sample or service-line file.
+                  </p>
+                  <SourceRows
+                    source={result.pws.source}
+                    retrievedAt={result.pws.retrievedAt}
+                  />
+                </>
+              ) : (
+                <p className="text-sm text-muted">
+                  {result.pwsError ??
+                    "Public water supply data is unavailable for this location."}
+                </p>
+              )}
+            </ResultSection>
           </dl>
         </article>
       )}
