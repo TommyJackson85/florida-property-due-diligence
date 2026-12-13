@@ -5,7 +5,8 @@ const STATE_OWNED_LAYER_ID = 0;
 const EASEMENT_LAYER_ID = 1;
 const CONSERVATION_OWNED_LAYER_ID = 2;
 
-const DEFAULT_TIMEOUT_MS = 15_000;
+/** Slightly above other layers: this lookup fans out to three PIP queries + nearby. */
+const DEFAULT_TIMEOUT_MS = 20_000;
 const SEARCH_RADIUS_MILES = 0.5;
 const MAX_NEARBY = 5;
 /** Degrees of simplification for distance ranking (~50m). */
