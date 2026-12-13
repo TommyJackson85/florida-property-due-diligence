@@ -19,6 +19,7 @@ import { lookupHazwaste } from "./hazwaste";
 import { lookupIcr } from "./icr";
 import { lookupImpairedWaters } from "./impaired";
 import { lookupUic } from "./uic";
+import { lookupWafr } from "./wafr";
 
 const KNOWN_FLORIDA_ADDRESS = "100 SE 2nd St, Miami, FL";
 
@@ -287,6 +288,25 @@ describe("address property check", () => {
     expect(uic.nearestClassI[0]?.distanceMiles).toBeLessThanOrEqual(5);
     expect(uic.source).toBe("FDEP Underground Injection Control");
     expect(Number.isNaN(Date.parse(uic.retrievedAt))).toBe(false);
+
+    const wafr = await lookupWafr(geo.lat, geo.lon);
+
+    expect(wafr.stormwaterSearchRadiusMiles).toBe(0.5);
+    expect(wafr.nearbyStormwaterCount).toBeGreaterThan(0);
+    expect(wafr.nearestStormwater.length).toBeGreaterThan(0);
+    expect(wafr.nearestStormwater.length).toBeLessThanOrEqual(5);
+    expect(wafr.nearbyStormwaterCount).toBeGreaterThanOrEqual(
+      wafr.nearestStormwater.length,
+    );
+    expect(wafr.nearestStormwater[0]?.name.length).toBeGreaterThan(0);
+    expect(wafr.nearestStormwater[0]?.distanceMiles).toBeLessThanOrEqual(0.5);
+    expect(wafr.wastewaterSearchRadiusMiles).toBe(2);
+    expect(wafr.nearbyWastewaterCount).toBeGreaterThan(0);
+    expect(wafr.nearestWastewater.length).toBeGreaterThan(0);
+    expect(wafr.nearestWastewater[0]?.name.length).toBeGreaterThan(0);
+    expect(wafr.nearestWastewater[0]?.distanceMiles).toBeLessThanOrEqual(2);
+    expect(wafr.source).toBe("FDEP Wastewater Facility Regulation (WAFR)");
+    expect(Number.isNaN(Date.parse(wafr.retrievedAt))).toBe(false);
   });
 
   it("returns a clear error for an invalid address", async () => {

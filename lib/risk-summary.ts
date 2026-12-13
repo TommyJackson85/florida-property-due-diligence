@@ -262,6 +262,22 @@ export function buildRiskSummary(result: CheckSuccess): RiskSummaryItem[] {
     });
   }
 
+  if (result.wafr) {
+    const wastewater = result.wafr.nearbyWastewaterCount;
+    const stormwater = result.wafr.nearbyStormwaterCount;
+    items.push({
+      id: "wafr",
+      label: "Wastewater",
+      detail:
+        wastewater > 0
+          ? `${wastewater} wastewater facilit${wastewater === 1 ? "y" : "ies"} nearby`
+          : stormwater > 0
+            ? `${stormwater} NPDES stormwater nearby`
+            : "None nearby",
+      tone: wastewater > 0 || stormwater > 0 ? "attention" : "ok",
+    });
+  }
+
   return items;
 }
 
@@ -320,6 +336,8 @@ export function sectionDefaultOpen(
       return Boolean(result.impaired?.inImpairedWater);
     case "uic":
       return (result.uic?.nearbyClassIFacilityCount ?? 0) > 0;
+    case "wafr":
+      return (result.wafr?.nearbyWastewaterCount ?? 0) > 0;
     case "landuse":
     case "parcel":
     default:
