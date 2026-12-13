@@ -76,7 +76,7 @@ export default function Home() {
       </h1>
       <p className="mt-3 max-w-lg text-base text-muted">
         Enter a US street address to see flood, parcel, evacuation, wind design,
-        and nearby FDEP cleanup / brownfield context when available.
+        contamination, and sinkhole / subsidence context when available.
       </p>
 
       <form onSubmit={onSubmit} className="mt-8 space-y-4">
@@ -106,8 +106,8 @@ export default function Home() {
 
       {loading && (
         <p className="animate-pulse-soft mt-6 text-sm text-muted">
-          Looking up address, flood, parcel, evacuation, wind, and contamination
-          data…
+          Looking up address, flood, parcel, evacuation, wind, contamination,
+          and sinkhole data…
         </p>
       )}
 
@@ -496,6 +496,126 @@ export default function Home() {
                 <p className="text-sm text-muted">
                   {result.contaminationError ??
                     "Contamination data is unavailable for this location."}
+                </p>
+              )}
+            </div>
+
+            <div className="border-t border-border pt-3">
+              <h3 className="mb-2 text-sm font-semibold text-foreground">
+                Sinkhole / subsidence
+              </h3>
+              {result.sinkhole ? (
+                <div className="space-y-3">
+                  <div>
+                    <dt className="text-muted">
+                      Reported incidents within{" "}
+                      {result.sinkhole.searchRadiusMiles} mi
+                    </dt>
+                    <dd
+                      className={`mt-0.5 font-semibold ${
+                        result.sinkhole.nearbyCount > 0
+                          ? "text-danger"
+                          : "text-ok"
+                      }`}
+                    >
+                      {result.sinkhole.nearbyCount}
+                    </dd>
+                  </div>
+                  {result.sinkhole.sinkholeTypeArea && (
+                    <div>
+                      <dt className="text-muted">FGS sinkhole type area</dt>
+                      <dd className="mt-0.5 font-semibold tracking-wide">
+                        {result.sinkhole.sinkholeTypeArea}
+                      </dd>
+                    </div>
+                  )}
+                  {result.sinkhole.sinkholeTypeSummary && (
+                    <div>
+                      <dt className="text-muted">Cover summary</dt>
+                      <dd className="mt-0.5 font-medium">
+                        {result.sinkhole.sinkholeTypeSummary}
+                      </dd>
+                    </div>
+                  )}
+                  {result.sinkhole.sinkholeTypeDetail && (
+                    <div>
+                      <dt className="text-muted">Area detail</dt>
+                      <dd className="mt-0.5 font-medium">
+                        {result.sinkhole.sinkholeTypeDetail}
+                      </dd>
+                    </div>
+                  )}
+                  {result.sinkhole.nearest.length > 0 && (
+                    <div>
+                      <dt className="mb-1.5 text-muted">Nearest reports</dt>
+                      <dd>
+                        <ul className="space-y-2">
+                          {result.sinkhole.nearest.map((incident) => (
+                            <li
+                              key={`${incident.referenceNumber}-${incident.distanceMiles}`}
+                              className="rounded-md border border-border/70 px-3 py-2"
+                            >
+                              <p className="font-medium text-foreground">
+                                {incident.referenceNumber}
+                              </p>
+                              <p className="mt-0.5 text-muted">
+                                {incident.distanceMiles.toFixed(3)} mi
+                                {incident.verifiedSinkhole
+                                  ? ` · verified sinkhole: ${incident.verifiedSinkhole}`
+                                  : ""}
+                                {incident.eventDate
+                                  ? ` · ${incident.eventDate}`
+                                  : ""}
+                              </p>
+                              {(incident.county || incident.city) && (
+                                <p className="mt-0.5 text-muted">
+                                  {[incident.city, incident.county]
+                                    .filter(Boolean)
+                                    .join(", ")}
+                                </p>
+                              )}
+                              {(incident.lengthFt != null ||
+                                incident.widthFt != null ||
+                                incident.depthFt != null) && (
+                                <p className="mt-0.5 text-muted">
+                                  {[
+                                    incident.lengthFt != null
+                                      ? `L ${incident.lengthFt} ft`
+                                      : null,
+                                    incident.widthFt != null
+                                      ? `W ${incident.widthFt} ft`
+                                      : null,
+                                    incident.depthFt != null
+                                      ? `D ${incident.depthFt} ft`
+                                      : null,
+                                  ]
+                                    .filter(Boolean)
+                                    .join(" · ")}
+                                </p>
+                              )}
+                            </li>
+                          ))}
+                        </ul>
+                      </dd>
+                    </div>
+                  )}
+                  <div>
+                    <dt className="text-muted">Source</dt>
+                    <dd className="mt-0.5 font-medium">
+                      {result.sinkhole.source}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-muted">Retrieved</dt>
+                    <dd className="mt-0.5 font-medium">
+                      {formatRetrievedAt(result.sinkhole.retrievedAt)}
+                    </dd>
+                  </div>
+                </div>
+              ) : (
+                <p className="text-sm text-muted">
+                  {result.sinkholeError ??
+                    "Sinkhole / subsidence data is unavailable for this location."}
                 </p>
               )}
             </div>
