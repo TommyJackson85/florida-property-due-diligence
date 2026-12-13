@@ -101,6 +101,8 @@ describe("risk summary", () => {
       bmapError: null,
       mitigation: null,
       mitigationError: null,
+      nnc: null,
+      nncError: null,
     } as CheckSuccess;
 
     const items = buildRiskSummary(result);
