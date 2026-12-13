@@ -17,7 +17,7 @@ Florida property due-diligence tool: enter an address, get FEMA flood zone data,
 9. Queries [FDEP Coastal Construction Control Lines](https://ca.dep.state.fl.us/arcgis/rest/services/OpenData/COASTAL_ENV_PERM/MapServer) for nearest CCCL proximity within 1 mile.
 10. Queries [FDEM / RPC Storm Surge Zones](https://services.arcgis.com/3wFbqsFPLeKqOlIK/ArcGIS/rest/services/Storm_Surge_Zones_FeatureLayer/FeatureServer) (SLOSH MOM category bands).
 11. Queries [FDEP Statewide Land Use / Land Cover](https://ca.dep.state.fl.us/arcgis/rest/services/OpenData/STATEWIDE_LU_2004_2013/MapServer) (FLUCCS) at the point.
-12. Shows a result card with source names and retrieval times.
+12. Shows a result card with an at-a-glance risk summary, collapsible detail sections, and plain-language notes for common flood / surge / FLUCCS codes.
 
 No API keys are required.
 

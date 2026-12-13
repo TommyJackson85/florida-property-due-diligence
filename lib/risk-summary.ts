@@ -1,0 +1,164 @@
+import type { CheckSuccess } from "@/app/api/check/route";
+
+export type RiskTone = "attention" | "ok" | "neutral";
+
+export type RiskSummaryItem = {
+  id: string;
+  label: string;
+  detail: string;
+  tone: RiskTone;
+};
+
+/**
+ * Build a short scan list of the highest-signal flags from a check result.
+ */
+export function buildRiskSummary(result: CheckSuccess): RiskSummaryItem[] {
+  const items: RiskSummaryItem[] = [
+    {
+      id: "flood",
+      label: "Flood SFHA",
+      detail: result.inSpecialFloodHazardArea
+        ? `Yes · zone ${result.floodZone}`
+        : `No · zone ${result.floodZone}`,
+      tone: result.inSpecialFloodHazardArea ? "attention" : "ok",
+    },
+  ];
+
+  if (result.evacuation) {
+    items.push({
+      id: "evac",
+      label: "Evacuation",
+      detail: result.evacuation.inEvacuationZone
+        ? `In zone${result.evacuation.zone ? ` ${result.evacuation.zone}` : ""}`
+        : "Not in a mapped zone",
+      tone: result.evacuation.inEvacuationZone ? "attention" : "ok",
+    });
+  }
+
+  if (result.surge) {
+    items.push({
+      id: "surge",
+      label: "Storm surge",
+      detail: result.surge.inStormSurgeZone
+        ? result.surge.categoryLabel ?? `Category ${result.surge.category}`
+        : "Not in a mapped surge zone",
+      tone: result.surge.inStormSurgeZone ? "attention" : "ok",
+    });
+  }
+
+  if (result.wind) {
+    const flags = [
+      result.wind.inHighVelocityHurricaneZone ? "HVHZ" : null,
+      result.wind.inWindBorneDebrisRegion ? "WBDR" : null,
+    ].filter(Boolean);
+    items.push({
+      id: "wind",
+      label: "Wind",
+      detail:
+        flags.length > 0
+          ? `${result.wind.riskCategoryIIWindMph} mph · ${flags.join(" · ")}`
+          : `${result.wind.riskCategoryIIWindMph} mph`,
+      tone: flags.length > 0 ? "attention" : "neutral",
+    });
+  }
+
+  if (result.contamination) {
+    const hot =
+      result.contamination.inBrownfieldSite ||
+      result.contamination.nearbyCount > 0;
+    items.push({
+      id: "contamination",
+      label: "Contamination",
+      detail: result.contamination.inBrownfieldSite
+        ? "In brownfield site"
+        : result.contamination.nearbyCount > 0
+          ? `${result.contamination.nearbyCount} cleanup site${result.contamination.nearbyCount === 1 ? "" : "s"} nearby`
+          : "No nearby cleanup sites",
+      tone: hot ? "attention" : "ok",
+    });
+  }
+
+  if (result.sinkhole) {
+    const hot = result.sinkhole.nearbyCount > 0;
+    items.push({
+      id: "sinkhole",
+      label: "Sinkhole",
+      detail:
+        result.sinkhole.nearbyCount > 0
+          ? `${result.sinkhole.nearbyCount} report${result.sinkhole.nearbyCount === 1 ? "" : "s"} nearby`
+          : result.sinkhole.sinkholeTypeArea
+            ? `No nearby reports · ${result.sinkhole.sinkholeTypeArea}`
+            : "No nearby reports",
+      tone: hot ? "attention" : "ok",
+    });
+  }
+
+  if (result.wetlands) {
+    items.push({
+      id: "wetlands",
+      label: "Wetlands",
+      detail: result.wetlands.inWetland
+        ? result.wetlands.wetlandType ?? "In mapped wetland"
+        : result.wetlands.nearbyCount > 0
+          ? `${result.wetlands.nearbyCount} nearby`
+          : "Not in a mapped wetland",
+      tone: result.wetlands.inWetland ? "attention" : "neutral",
+    });
+  }
+
+  if (result.cccl) {
+    items.push({
+      id: "cccl",
+      label: "CCCL",
+      detail: result.cccl.nearCccl
+        ? `${result.cccl.nearestDistanceMiles?.toFixed(2) ?? "?"} mi to line`
+        : "Not within 1 mi",
+      tone: result.cccl.nearCccl ? "attention" : "ok",
+    });
+  }
+
+  if (result.landUse?.description) {
+    items.push({
+      id: "landuse",
+      label: "Land use",
+      detail: result.landUse.description,
+      tone: "neutral",
+    });
+  }
+
+  return items;
+}
+
+export function sectionDefaultOpen(
+  result: CheckSuccess,
+  section: RiskSummaryItem["id"] | "parcel",
+): boolean {
+  switch (section) {
+    case "flood":
+      return result.inSpecialFloodHazardArea;
+    case "evac":
+      return Boolean(result.evacuation?.inEvacuationZone);
+    case "surge":
+      return Boolean(result.surge?.inStormSurgeZone);
+    case "wind":
+      return Boolean(
+        result.wind?.inHighVelocityHurricaneZone ||
+          result.wind?.inWindBorneDebrisRegion,
+      );
+    case "contamination":
+      return Boolean(
+        result.contamination?.inBrownfieldSite ||
+          (result.contamination?.nearbyCount ?? 0) > 0,
+      );
+    case "sinkhole":
+      return (result.sinkhole?.nearbyCount ?? 0) > 0;
+    case "wetlands":
+      return Boolean(result.wetlands?.inWetland);
+    case "cccl":
+      return Boolean(result.cccl?.nearCccl);
+    case "landuse":
+    case "parcel":
+    default:
+      return false;
+  }
+}
