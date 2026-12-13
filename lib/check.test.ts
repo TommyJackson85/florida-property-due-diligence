@@ -5,6 +5,7 @@ import { lookupParcel } from "./parcel";
 import { lookupEvacuationZone } from "./evac";
 import { lookupWindDesign } from "./wind";
 import { lookupContamination } from "./contamination";
+import { lookupSinkhole } from "./sinkhole";
 
 const KNOWN_FLORIDA_ADDRESS = "100 SE 2nd St, Miami, FL";
 
@@ -60,6 +61,18 @@ describe("address property check", () => {
     expect(contamination.nearest[0]?.distanceMiles).toBeLessThanOrEqual(0.5);
     expect(contamination.source).toBe("FDEP Open Data Cleanup / Brownfields");
     expect(Number.isNaN(Date.parse(contamination.retrievedAt))).toBe(false);
+
+    const sinkhole = await lookupSinkhole(geo.lat, geo.lon);
+
+    expect(sinkhole.searchRadiusMiles).toBe(2);
+    expect(Array.isArray(sinkhole.nearest)).toBe(true);
+    expect(sinkhole.nearbyCount).toBe(sinkhole.nearest.length);
+    expect(sinkhole.sinkholeTypeArea).toMatch(/^Area\s+[IVX]+$/i);
+    expect(sinkhole.sinkholeTypeSummary?.length).toBeGreaterThan(0);
+    expect(sinkhole.source).toBe(
+      "Florida Geological Survey (FDEP Open Data)",
+    );
+    expect(Number.isNaN(Date.parse(sinkhole.retrievedAt))).toBe(false);
   });
 
   it("returns a clear error for an invalid address", async () => {

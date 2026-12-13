@@ -13,6 +13,11 @@ import {
   ContaminationError,
   type ContaminationResult,
 } from "@/lib/contamination";
+import {
+  lookupSinkhole,
+  SinkholeError,
+  type SinkholeResult,
+} from "@/lib/sinkhole";
 
 export type CheckSuccess = {
   address: string;
@@ -30,6 +35,8 @@ export type CheckSuccess = {
   windError: string | null;
   contamination: ContaminationResult | null;
   contaminationError: string | null;
+  sinkhole: SinkholeResult | null;
+  sinkholeError: string | null;
 };
 
 export type CheckError = {
@@ -117,6 +124,19 @@ export async function POST(request: Request) {
       }
     }
 
+    let sinkhole: SinkholeResult | null = null;
+    let sinkholeError: string | null = null;
+    try {
+      sinkhole = await lookupSinkhole(geo.lat, geo.lon);
+    } catch (error) {
+      if (error instanceof SinkholeError) {
+        sinkholeError = error.message;
+      } else {
+        sinkholeError =
+          "Sinkhole / subsidence data could not be retrieved for this location.";
+      }
+    }
+
     const result: CheckSuccess = {
       address: geo.address,
       lat: geo.lat,
@@ -133,6 +153,8 @@ export async function POST(request: Request) {
       windError,
       contamination,
       contaminationError,
+      sinkhole,
+      sinkholeError,
     };
 
     return NextResponse.json(result);
