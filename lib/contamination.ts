@@ -232,7 +232,7 @@ async function lookupNearbyCleanupSites(
   lat: number,
   lon: number,
   timeoutMs: number,
-): Promise<NearbyCleanupSite[]> {
+): Promise<{ nearbyCount: number; nearest: NearbyCleanupSite[] }> {
   const layerId = await findLayerId(
     CLEANUP_MAP_SERVER,
     CLEANUP_LAYER_NAME,
@@ -296,14 +296,21 @@ async function lookupNearbyCleanupSites(
   }
 
   scored.sort((a, b) => a.distanceMiles - b.distanceMiles);
-  return scored.slice(0, MAX_NEARBY);
+  return {
+    nearbyCount: scored.length,
+    nearest: scored.slice(0, MAX_NEARBY),
+  };
 }
 
 async function lookupBrownfieldSiteAtPoint(
   lat: number,
   lon: number,
   timeoutMs: number,
-): Promise<{ siteName: string | null; areaName: string | null }> {
+): Promise<{
+  matched: boolean;
+  siteName: string | null;
+  areaName: string | null;
+}> {
   const layerId = await findLayerId(
     BROWNFIELD_MAP_SERVER,
     BROWNFIELD_SITE_LAYER_NAME,
@@ -330,13 +337,18 @@ async function lookupBrownfieldSiteAtPoint(
   const data = await queryJson(url.toString(), timeoutMs);
   if (data.error) {
     // Soft: brownfield intersect can fail while cleanup still works.
-    return { siteName: null, areaName: null };
+    return { matched: false, siteName: null, areaName: null };
   }
 
   const feature = (data.features?.[0] ?? null) as BrownfieldFeature | null;
+  if (!feature) {
+    return { matched: false, siteName: null, areaName: null };
+  }
+
   return {
-    siteName: clean(feature?.attributes?.SITE_NAME),
-    areaName: clean(feature?.attributes?.AREA_NAME),
+    matched: true,
+    siteName: clean(feature.attributes?.SITE_NAME),
+    areaName: clean(feature.attributes?.AREA_NAME),
   };
 }
 
@@ -348,16 +360,16 @@ export async function lookupContamination(
   lon: number,
   timeoutMs = DEFAULT_TIMEOUT_MS,
 ): Promise<ContaminationResult> {
-  const [nearest, brownfield] = await Promise.all([
+  const [nearby, brownfield] = await Promise.all([
     lookupNearbyCleanupSites(lat, lon, timeoutMs),
     lookupBrownfieldSiteAtPoint(lat, lon, timeoutMs),
   ]);
 
   return {
     searchRadiusMiles: SEARCH_RADIUS_MILES,
-    nearbyCount: nearest.length,
-    nearest,
-    inBrownfieldSite: Boolean(brownfield.siteName),
+    nearbyCount: nearby.nearbyCount,
+    nearest: nearby.nearest,
+    inBrownfieldSite: brownfield.matched,
     brownfieldSiteName: brownfield.siteName,
     brownfieldAreaName: brownfield.areaName,
     source: "FDEP Open Data Cleanup / Brownfields",

@@ -4,9 +4,13 @@ const CENSUS_GEOCODER_URL =
 const DEFAULT_TIMEOUT_MS = 12_000;
 
 export class GeocodeError extends Error {
-  constructor(message: string) {
+  /** HTTP-ish status hint for the API route (400 client, 502 upstream). */
+  status: number;
+
+  constructor(message: string, status = 400) {
     super(message);
     this.name = "GeocodeError";
+    this.status = status;
   }
 }
 
@@ -28,10 +32,12 @@ async function fetchWithTimeout(
     if (error instanceof Error && error.name === "AbortError") {
       throw new GeocodeError(
         "The address lookup timed out. Please try again in a moment.",
+        502,
       );
     }
     throw new GeocodeError(
       "We couldn't reach the address lookup service. Please try again later.",
+      502,
     );
   } finally {
     clearTimeout(timer);
@@ -62,12 +68,14 @@ export async function geocodeAddress(
     if (error instanceof GeocodeError) throw error;
     throw new GeocodeError(
       "We couldn't reach the address lookup service. Please try again later.",
+      502,
     );
   }
 
   if (!response.ok) {
     throw new GeocodeError(
       "The address lookup service returned an error. Please try again later.",
+      502,
     );
   }
 
@@ -85,6 +93,7 @@ export async function geocodeAddress(
   } catch {
     throw new GeocodeError(
       "The address lookup service returned an unexpected response.",
+      502,
     );
   }
 

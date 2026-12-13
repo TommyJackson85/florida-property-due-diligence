@@ -5,11 +5,17 @@ const DEFAULT_TIMEOUT_MS = 12_000;
 const FLOOD_ZONE_LAYER_NAME = "Flood Hazard Zones";
 
 export class FemaError extends Error {
-  constructor(message: string) {
+  /** HTTP-ish status hint for the API route (400/404 client, 502 upstream). */
+  status: number;
+
+  constructor(message: string, status = 502) {
     super(message);
     this.name = "FemaError";
+    this.status = status;
   }
 }
+
+let cachedFloodHazardLayerId: number | undefined;
 
 export type FloodHazardResult = {
   floodZone: string;
@@ -30,10 +36,12 @@ async function fetchWithTimeout(
     if (error instanceof Error && error.name === "AbortError") {
       throw new FemaError(
         "The flood hazard lookup timed out. Please try again in a moment.",
+        502,
       );
     }
     throw new FemaError(
       "We couldn't reach the FEMA flood hazard service. Please try again later.",
+      502,
     );
   } finally {
     clearTimeout(timer);
@@ -47,6 +55,10 @@ async function fetchWithTimeout(
 export async function findFloodHazardZonesLayerId(
   timeoutMs = DEFAULT_TIMEOUT_MS,
 ): Promise<number> {
+  if (cachedFloodHazardLayerId != null) {
+    return cachedFloodHazardLayerId;
+  }
+
   const url = `${NFHL_MAP_SERVER}?f=json`;
 
   let response: Response;
@@ -56,12 +68,14 @@ export async function findFloodHazardZonesLayerId(
     if (error instanceof FemaError) throw error;
     throw new FemaError(
       "We couldn't reach the FEMA flood hazard service. Please try again later.",
+      502,
     );
   }
 
   if (!response.ok) {
     throw new FemaError(
       "The FEMA flood hazard service returned an error. Please try again later.",
+      502,
     );
   }
 
@@ -71,6 +85,7 @@ export async function findFloodHazardZonesLayerId(
   } catch {
     throw new FemaError(
       "The FEMA flood hazard service returned an unexpected response.",
+      502,
     );
   }
 
@@ -82,9 +97,11 @@ export async function findFloodHazardZonesLayerId(
   if (!layer) {
     throw new FemaError(
       "Could not find the Flood Hazard Zones layer in the FEMA NFHL service directory.",
+      502,
     );
   }
 
+  cachedFloodHazardLayerId = layer.id;
   return layer.id;
 }
 
@@ -120,6 +137,7 @@ export async function lookupFloodHazard(
   if (!response.ok) {
     throw new FemaError(
       "The FEMA flood hazard service returned an error. Please try again later.",
+      502,
     );
   }
 
@@ -135,6 +153,7 @@ export async function lookupFloodHazard(
   } catch {
     throw new FemaError(
       "The FEMA flood hazard service returned an unexpected response.",
+      502,
     );
   }
 
@@ -142,6 +161,7 @@ export async function lookupFloodHazard(
     throw new FemaError(
       data.error.message ??
         "The FEMA flood hazard service returned an error. Please try again later.",
+      502,
     );
   }
 
@@ -149,6 +169,7 @@ export async function lookupFloodHazard(
   if (!feature?.attributes) {
     throw new FemaError(
       "No flood hazard zone data was found for this location.",
+      404,
     );
   }
 
@@ -156,6 +177,7 @@ export async function lookupFloodHazard(
   if (!floodZone) {
     throw new FemaError(
       "No flood hazard zone data was found for this location.",
+      404,
     );
   }
 

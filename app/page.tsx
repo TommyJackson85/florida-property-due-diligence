@@ -450,7 +450,13 @@ export default function Home() {
                   )}
                   {result.contamination.nearest.length > 0 && (
                     <div>
-                      <dt className="mb-1.5 text-muted">Nearest sites</dt>
+                      <dt className="mb-1.5 text-muted">
+                        Nearest sites
+                        {result.contamination.nearbyCount >
+                        result.contamination.nearest.length
+                          ? ` (showing ${result.contamination.nearest.length} of ${result.contamination.nearbyCount})`
+                          : ""}
+                      </dt>
                       <dd>
                         <ul className="space-y-2">
                           {result.contamination.nearest.map((site) => (
@@ -547,7 +553,13 @@ export default function Home() {
                   )}
                   {result.sinkhole.nearest.length > 0 && (
                     <div>
-                      <dt className="mb-1.5 text-muted">Nearest reports</dt>
+                      <dt className="mb-1.5 text-muted">
+                        Nearest reports
+                        {result.sinkhole.nearbyCount >
+                        result.sinkhole.nearest.length
+                          ? ` (showing ${result.sinkhole.nearest.length} of ${result.sinkhole.nearbyCount})`
+                          : ""}
+                      </dt>
                       <dd>
                         <ul className="space-y-2">
                           {result.sinkhole.nearest.map((incident) => (
