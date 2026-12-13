@@ -75,8 +75,8 @@ export default function Home() {
         Property check
       </h1>
       <p className="mt-3 max-w-lg text-base text-muted">
-        Enter a US street address to see FEMA flood zone, Florida DOR parcel
-        details, and hurricane evacuation zone when available.
+        Enter a US street address to see flood, parcel, evacuation, and Florida
+        Building Code wind design context when available.
       </p>
 
       <form onSubmit={onSubmit} className="mt-8 space-y-4">
@@ -106,7 +106,7 @@ export default function Home() {
 
       {loading && (
         <p className="animate-pulse-soft mt-6 text-sm text-muted">
-          Looking up address, flood hazard, parcel, and evacuation zone data…
+          Looking up address, flood, parcel, evacuation, and wind design data…
         </p>
       )}
 
@@ -323,6 +323,77 @@ export default function Home() {
                 <p className="text-sm text-muted">
                   {result.evacuationError ??
                     "Evacuation zone data is unavailable for this location."}
+                </p>
+              )}
+            </div>
+
+            <div className="border-t border-border pt-3">
+              <h3 className="mb-2 text-sm font-semibold text-foreground">
+                Wind design
+              </h3>
+              {result.wind ? (
+                <div className="space-y-3">
+                  <div>
+                    <dt className="text-muted">
+                      Risk Category II ultimate wind speed
+                    </dt>
+                    <dd className="mt-0.5 text-base font-semibold tracking-wide">
+                      {result.wind.riskCategoryIIWindMph} mph
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-muted">High-Velocity Hurricane Zone</dt>
+                    <dd
+                      className={`mt-0.5 font-semibold ${
+                        result.wind.inHighVelocityHurricaneZone
+                          ? "text-danger"
+                          : "text-ok"
+                      }`}
+                    >
+                      {result.wind.inHighVelocityHurricaneZone ? "Yes" : "No"}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-muted">Wind-borne debris region</dt>
+                    <dd
+                      className={`mt-0.5 font-semibold ${
+                        result.wind.inWindBorneDebrisRegion
+                          ? "text-danger"
+                          : "text-ok"
+                      }`}
+                    >
+                      {result.wind.inWindBorneDebrisRegion ? "Yes" : "No"}
+                    </dd>
+                  </div>
+                  {result.wind.county && (
+                    <div>
+                      <dt className="text-muted">County</dt>
+                      <dd className="mt-0.5 font-medium">{result.wind.county}</dd>
+                    </div>
+                  )}
+                  <div>
+                    <dt className="text-muted">Method</dt>
+                    <dd className="mt-0.5 font-medium">
+                      {result.wind.method === "fbc-hvhz"
+                        ? "FBC High-Velocity Hurricane Zone (statutory)"
+                        : "Nearest ASCE 7-22 Cat II wind contour (approximate)"}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-muted">Source</dt>
+                    <dd className="mt-0.5 font-medium">{result.wind.source}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-muted">Retrieved</dt>
+                    <dd className="mt-0.5 font-medium">
+                      {formatRetrievedAt(result.wind.retrievedAt)}
+                    </dd>
+                  </div>
+                </div>
+              ) : (
+                <p className="text-sm text-muted">
+                  {result.windError ??
+                    "Wind design data is unavailable for this location."}
                 </p>
               )}
             </div>
