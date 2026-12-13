@@ -220,6 +220,19 @@ export function buildRiskSummary(result: CheckSuccess): RiskSummaryItem[] {
     });
   }
 
+  if (result.icr) {
+    items.push({
+      id: "icr",
+      label: "Institutional controls",
+      detail: result.icr.inInstitutionalControl
+        ? result.icr.siteName ?? "On an ICR boundary"
+        : result.icr.nearbyCount > 0
+          ? `${result.icr.nearbyCount} nearby`
+          : "None nearby",
+      tone: result.icr.inInstitutionalControl ? "attention" : "neutral",
+    });
+  }
+
   return items;
 }
 
@@ -272,6 +285,8 @@ export function sectionDefaultOpen(
       );
     case "hazwaste":
       return (result.hazwaste?.nearbyCount ?? 0) > 0;
+    case "icr":
+      return Boolean(result.icr?.inInstitutionalControl);
     case "landuse":
     case "parcel":
     default:

@@ -48,6 +48,7 @@ import {
   HazwasteError,
   type HazwasteResult,
 } from "@/lib/hazwaste";
+import { lookupIcr, IcrError, type IcrResult } from "@/lib/icr";
 
 const MAX_ADDRESS_LENGTH = 200;
 
@@ -89,6 +90,8 @@ export type CheckSuccess = {
   tanksError: string | null;
   hazwaste: HazwasteResult | null;
   hazwasteError: string | null;
+  icr: IcrResult | null;
+  icrError: string | null;
 };
 
 export type CheckError = {
@@ -172,6 +175,7 @@ export async function POST(request: Request) {
       erpResult,
       tanksResult,
       hazwasteResult,
+      icrResult,
     ] = await Promise.all([
       softLookup(
         () => lookupParcel(geo.lat, geo.lon),
@@ -250,6 +254,11 @@ export async function POST(request: Request) {
         (error): error is HazwasteError => error instanceof HazwasteError,
         "Hazardous waste data could not be retrieved for this location.",
       ),
+      softLookup(
+        () => lookupIcr(geo.lat, geo.lon),
+        (error): error is IcrError => error instanceof IcrError,
+        "Institutional controls data could not be retrieved for this location.",
+      ),
     ]);
 
     const result: CheckSuccess = {
@@ -290,6 +299,8 @@ export async function POST(request: Request) {
       tanksError: tanksResult.error,
       hazwaste: hazwasteResult.value,
       hazwasteError: hazwasteResult.error,
+      icr: icrResult.value,
+      icrError: icrResult.error,
     };
 
     return NextResponse.json(result);
