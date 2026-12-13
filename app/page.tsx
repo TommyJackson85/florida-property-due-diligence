@@ -120,7 +120,7 @@ export default function Home() {
       </h1>
       <p className="mt-3 max-w-lg text-base text-muted">
         Enter a US street address for a Florida due-diligence scan across flood,
-        parcel, storm, environmental, and land-use layers.
+        parcel, storm, sea level rise, environmental, and land-use layers.
       </p>
 
       <form onSubmit={onSubmit} className="mt-8 space-y-4">
@@ -1001,6 +1001,96 @@ export default function Home() {
                 <p className="text-sm text-muted">
                   {result.landUseError ??
                     "Land use / land cover data is unavailable for this location."}
+                </p>
+              )}
+            </ResultSection>
+
+            <ResultSection
+              title="Sea level rise"
+              badge={
+                result.seaLevelRise?.lowestInundationFeet != null
+                  ? `From ${result.seaLevelRise.lowestInundationFeet} ft`
+                  : result.seaLevelRise
+                    ? "Not at 1–6 ft"
+                    : "Unavailable"
+              }
+              tone={
+                result.seaLevelRise?.lowestInundationFeet != null
+                  ? "attention"
+                  : "ok"
+              }
+              defaultOpen={sectionDefaultOpen(result, "slr")}
+            >
+              {result.seaLevelRise ? (
+                <>
+                  <div>
+                    <dt className="text-muted">
+                      Lowest screened SLR that inundates
+                    </dt>
+                    <dd
+                      className={`mt-0.5 font-semibold ${
+                        result.seaLevelRise.lowestInundationFeet != null
+                          ? "text-danger"
+                          : "text-ok"
+                      }`}
+                    >
+                      {result.seaLevelRise.lowestInundationFeet != null
+                        ? `${result.seaLevelRise.lowestInundationFeet} ft above MHHW`
+                        : "None at 1, 2, 3, or 6 ft"}
+                    </dd>
+                  </div>
+                  {result.seaLevelRise.lowestInundationDepth && (
+                    <div>
+                      <dt className="text-muted">Depth at that scenario</dt>
+                      <dd className="mt-0.5 font-medium">
+                        {result.seaLevelRise.lowestInundationDepth}
+                      </dd>
+                    </div>
+                  )}
+                  <div>
+                    <dt className="mb-1.5 text-muted">
+                      Scenario depths (feet above MHHW)
+                    </dt>
+                    <dd>
+                      <ul className="space-y-2">
+                        {result.seaLevelRise.scenarios.map((scenario) => (
+                          <li
+                            key={scenario.feet}
+                            className="rounded-md border border-border/70 px-3 py-2"
+                          >
+                            <p className="font-medium text-foreground">
+                              {scenario.feet} ft
+                            </p>
+                            <p
+                              className={`mt-0.5 ${
+                                scenario.inundated ? "text-danger" : "text-ok"
+                              }`}
+                            >
+                              {scenario.depthDescription ??
+                                (scenario.inundated
+                                  ? "Inundated"
+                                  : "No flooding")}
+                            </p>
+                          </li>
+                        ))}
+                      </ul>
+                    </dd>
+                  </div>
+                  <p className="text-xs text-muted">
+                    NOAA Sea Level Rise Viewer screening rasters (2022) via UF
+                    GeoPlan/FGDL. Shows potential inundation at highest tides
+                    for fixed rise amounts above MHHW — not a forecast year and
+                    not site-survey accurate.
+                  </p>
+                  <SourceRows
+                    source={result.seaLevelRise.source}
+                    retrievedAt={result.seaLevelRise.retrievedAt}
+                  />
+                </>
+              ) : (
+                <p className="text-sm text-muted">
+                  {result.seaLevelRiseError ??
+                    "Sea level rise data is unavailable for this location."}
                 </p>
               )}
             </ResultSection>

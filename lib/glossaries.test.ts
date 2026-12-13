@@ -71,6 +71,8 @@ describe("risk summary", () => {
       surgeError: null,
       landUse: null,
       landUseError: null,
+      seaLevelRise: null,
+      seaLevelRiseError: null,
     } as CheckSuccess;
 
     const items = buildRiskSummary(result);
