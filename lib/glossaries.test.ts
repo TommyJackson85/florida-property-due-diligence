@@ -103,6 +103,8 @@ describe("risk summary", () => {
       mitigationError: null,
       nnc: null,
       nncError: null,
+      aquifer: null,
+      aquiferError: null,
     } as CheckSuccess;
 
     const items = buildRiskSummary(result);
