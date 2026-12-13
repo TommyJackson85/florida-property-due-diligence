@@ -2602,6 +2602,218 @@ export default function Home() {
                 </p>
               )}
             </ResultSection>
+
+            <ResultSection
+              title="Aquatic Preserves"
+              badge={
+                result.aquatic?.inAquaticPreserve
+                  ? "In preserve"
+                  : result.aquatic
+                    ? `${result.aquatic.nearbyPreserveCount} nearby`
+                    : "Unavailable"
+              }
+              tone={
+                result.aquatic?.inAquaticPreserve ||
+                (result.aquatic?.nearbyPreserveCount ?? 0) > 0
+                  ? "attention"
+                  : "ok"
+              }
+              defaultOpen={sectionDefaultOpen(result, "aquatic")}
+            >
+              {result.aquatic ? (
+                <>
+                  <div>
+                    <dt className="text-muted">In aquatic preserve</dt>
+                    <dd
+                      className={`mt-0.5 font-semibold ${
+                        result.aquatic.inAquaticPreserve
+                          ? "text-danger"
+                          : "text-ok"
+                      }`}
+                    >
+                      {result.aquatic.inAquaticPreserve ? "Yes" : "No"}
+                    </dd>
+                  </div>
+                  {result.aquatic.name && (
+                    <div>
+                      <dt className="text-muted">Preserve</dt>
+                      <dd className="mt-0.5 font-semibold">
+                        {result.aquatic.name}
+                      </dd>
+                    </div>
+                  )}
+                  {result.aquatic.region && (
+                    <div>
+                      <dt className="text-muted">Region</dt>
+                      <dd className="mt-0.5 font-medium">
+                        {result.aquatic.region}
+                      </dd>
+                    </div>
+                  )}
+                  {result.aquatic.counties && (
+                    <div>
+                      <dt className="text-muted">Counties</dt>
+                      <dd className="mt-0.5 font-medium">
+                        {result.aquatic.counties}
+                      </dd>
+                    </div>
+                  )}
+                  {result.aquatic.acres != null && (
+                    <div>
+                      <dt className="text-muted">Acres</dt>
+                      <dd className="mt-0.5 font-medium">
+                        {formatAcres(result.aquatic.acres)}
+                      </dd>
+                    </div>
+                  )}
+                  {result.aquatic.url && (
+                    <div>
+                      <dt className="text-muted">FDEP webpage</dt>
+                      <dd className="mt-0.5 font-medium">
+                        <a
+                          href={result.aquatic.url}
+                          className="text-accent underline-offset-2 hover:underline"
+                          target="_blank"
+                          rel="noreferrer"
+                        >
+                          {result.aquatic.url}
+                        </a>
+                      </dd>
+                    </div>
+                  )}
+                  {result.aquatic.summary && (
+                    <div>
+                      <dt className="text-muted">Summary</dt>
+                      <dd className="mt-0.5 font-medium">
+                        {result.aquatic.summary}
+                      </dd>
+                    </div>
+                  )}
+                  <div>
+                    <dt className="text-muted">
+                      Aquatic preserves within{" "}
+                      {result.aquatic.searchRadiusMiles} mi
+                    </dt>
+                    <dd
+                      className={`mt-0.5 font-semibold ${
+                        result.aquatic.nearbyPreserveCount > 0
+                          ? "text-danger"
+                          : "text-ok"
+                      }`}
+                    >
+                      {result.aquatic.nearbyPreserveCount}
+                    </dd>
+                  </div>
+                  {result.aquatic.nearestPreserves.length > 0 && (
+                    <div>
+                      <dt className="mb-1.5 text-muted">
+                        Nearest aquatic preserves
+                        {result.aquatic.nearbyPreserveCount >
+                        result.aquatic.nearestPreserves.length
+                          ? ` (showing ${result.aquatic.nearestPreserves.length} of ${result.aquatic.nearbyPreserveCount})`
+                          : ""}
+                      </dt>
+                      <dd>
+                        <ul className="space-y-2">
+                          {result.aquatic.nearestPreserves.map((preserve) => (
+                            <li
+                              key={`${preserve.name}-${preserve.distanceMiles}`}
+                              className="rounded-md border border-border/70 px-3 py-2"
+                            >
+                              <p className="font-medium text-foreground">
+                                {preserve.name}
+                              </p>
+                              <p className="mt-0.5 text-muted">
+                                {preserve.distanceMiles.toFixed(3)} mi
+                                {preserve.region
+                                  ? ` · ${preserve.region}`
+                                  : ""}
+                                {preserve.acres != null
+                                  ? ` · ${formatAcres(preserve.acres)} acres`
+                                  : ""}
+                              </p>
+                              {preserve.counties && (
+                                <p className="mt-0.5 text-muted">
+                                  {preserve.counties}
+                                </p>
+                              )}
+                            </li>
+                          ))}
+                        </ul>
+                      </dd>
+                    </div>
+                  )}
+                  <div>
+                    <dt className="text-muted">
+                      Public beach access within{" "}
+                      {result.aquatic.searchRadiusMiles} mi
+                    </dt>
+                    <dd
+                      className={`mt-0.5 font-semibold ${
+                        result.aquatic.nearbyBeachAccessCount > 0
+                          ? "text-accent"
+                          : "text-ok"
+                      }`}
+                    >
+                      {result.aquatic.nearbyBeachAccessCount}
+                    </dd>
+                  </div>
+                  {result.aquatic.nearestBeachAccess.length > 0 && (
+                    <div>
+                      <dt className="mb-1.5 text-muted">
+                        Nearest public beach access
+                        {result.aquatic.nearbyBeachAccessCount >
+                        result.aquatic.nearestBeachAccess.length
+                          ? ` (showing ${result.aquatic.nearestBeachAccess.length} of ${result.aquatic.nearbyBeachAccessCount})`
+                          : ""}
+                      </dt>
+                      <dd>
+                        <ul className="space-y-2">
+                          {result.aquatic.nearestBeachAccess.map((site) => (
+                            <li
+                              key={`${site.name}-${site.distanceMiles}`}
+                              className="rounded-md border border-border/70 px-3 py-2"
+                            >
+                              <p className="font-medium text-foreground">
+                                {site.name}
+                              </p>
+                              <p className="mt-0.5 text-muted">
+                                {site.distanceMiles.toFixed(3)} mi
+                                {site.city ? ` · ${site.city}` : ""}
+                                {site.accessStatus
+                                  ? ` · ${site.accessStatus}`
+                                  : ""}
+                              </p>
+                              {site.address && (
+                                <p className="mt-0.5 text-muted">
+                                  {site.address}
+                                </p>
+                              )}
+                            </li>
+                          ))}
+                        </ul>
+                      </dd>
+                    </div>
+                  )}
+                  <p className="text-xs text-muted">
+                    Florida Aquatic Preserves are sovereign submerged lands
+                    managed for water quality and habitat. This is a
+                    mapped-boundary screen, not a dock, dredge, or
+                    submerged-lands lease determination. Beach access points
+                    come from the same FDEP service.
+                  </p>
+                  <SourceRows
+                    source={result.aquatic.source}
+                    retrievedAt={result.aquatic.retrievedAt}
+                  />
+                </>
+              ) : (
+                <p className="text-sm text-muted">
+                  {result.aquaticError ??
+                    "Aquatic preserve data is unavailable for this location."}
+                </p>
+              )}
+            </ResultSection>
           </dl>
         </article>
       )}

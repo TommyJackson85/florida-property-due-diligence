@@ -57,6 +57,11 @@ import {
 import { lookupUic, UicError, type UicResult } from "@/lib/uic";
 import { lookupWafr, WafrError, type WafrResult } from "@/lib/wafr";
 import { lookupPws, PwsError, type PwsResult } from "@/lib/pws";
+import {
+  lookupAquatic,
+  AquaticError,
+  type AquaticResult,
+} from "@/lib/aquatic";
 
 const MAX_ADDRESS_LENGTH = 200;
 
@@ -108,6 +113,8 @@ export type CheckSuccess = {
   wafrError: string | null;
   pws: PwsResult | null;
   pwsError: string | null;
+  aquatic: AquaticResult | null;
+  aquaticError: string | null;
 };
 
 export type CheckError = {
@@ -196,6 +203,7 @@ export async function POST(request: Request) {
       uicResult,
       wafrResult,
       pwsResult,
+      aquaticResult,
     ] = await Promise.all([
       softLookup(
         () => lookupParcel(geo.lat, geo.lon),
@@ -299,6 +307,11 @@ export async function POST(request: Request) {
         (error): error is PwsError => error instanceof PwsError,
         "Public water supply data could not be retrieved for this location.",
       ),
+      softLookup(
+        () => lookupAquatic(geo.lat, geo.lon),
+        (error): error is AquaticError => error instanceof AquaticError,
+        "Aquatic preserve data could not be retrieved for this location.",
+      ),
     ]);
 
     const result: CheckSuccess = {
@@ -349,6 +362,8 @@ export async function POST(request: Request) {
       wafrError: wafrResult.error,
       pws: pwsResult.value,
       pwsError: pwsResult.error,
+      aquatic: aquaticResult.value,
+      aquaticError: aquaticResult.error,
     };
 
     return NextResponse.json(result);

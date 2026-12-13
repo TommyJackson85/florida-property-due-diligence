@@ -305,6 +305,25 @@ export function buildRiskSummary(result: CheckSuccess): RiskSummaryItem[] {
     });
   }
 
+  if (result.aquatic) {
+    items.push({
+      id: "aquatic",
+      label: "Aquatic preserve",
+      detail: result.aquatic.inAquaticPreserve
+        ? result.aquatic.name
+          ? `In ${result.aquatic.name}`
+          : "In aquatic preserve"
+        : result.aquatic.nearbyPreserveCount > 0
+          ? `${result.aquatic.nearbyPreserveCount} nearby`
+          : "None nearby",
+      tone:
+        result.aquatic.inAquaticPreserve ||
+        result.aquatic.nearbyPreserveCount > 0
+          ? "attention"
+          : "ok",
+    });
+  }
+
   return items;
 }
 
@@ -372,6 +391,11 @@ export function sectionDefaultOpen(
         ) ??
           false) ||
         (result.pws?.nearbyPlantCount ?? 0) > 0
+      );
+    case "aquatic":
+      return Boolean(
+        result.aquatic?.inAquaticPreserve ||
+          (result.aquatic?.nearbyPreserveCount ?? 0) > 0,
       );
     case "landuse":
     case "parcel":
