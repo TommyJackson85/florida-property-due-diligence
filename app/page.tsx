@@ -3194,6 +3194,192 @@ export default function Home() {
                 </p>
               )}
             </ResultSection>
+
+            <ResultSection
+              title="Mitigation Banks"
+              badge={
+                result.mitigation?.inServiceArea
+                  ? `${result.mitigation.serviceAreaCount} service areas`
+                  : result.mitigation
+                    ? `${result.mitigation.nearbyBankCount} nearby`
+                    : "Unavailable"
+              }
+              tone={
+                result.mitigation?.inServiceArea ||
+                (result.mitigation?.nearbyBankCount ?? 0) > 0
+                  ? "attention"
+                  : "ok"
+              }
+              defaultOpen={sectionDefaultOpen(result, "mitigation")}
+            >
+              {result.mitigation ? (
+                <>
+                  <div>
+                    <dt className="text-muted">
+                      In mitigation bank service area
+                    </dt>
+                    <dd
+                      className={`mt-0.5 font-semibold ${
+                        result.mitigation.inServiceArea
+                          ? "text-danger"
+                          : "text-ok"
+                      }`}
+                    >
+                      {result.mitigation.inServiceArea ? "Yes" : "No"}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-muted">Service areas covering point</dt>
+                    <dd
+                      className={`mt-0.5 font-semibold ${
+                        result.mitigation.serviceAreaCount > 0
+                          ? "text-danger"
+                          : "text-ok"
+                      }`}
+                    >
+                      {result.mitigation.serviceAreaCount}
+                    </dd>
+                  </div>
+                  {result.mitigation.serviceAreas.length > 0 && (
+                    <div>
+                      <dt className="mb-1.5 text-muted">
+                        Mitigation bank service areas
+                        {result.mitigation.serviceAreaCount >
+                        result.mitigation.serviceAreas.length
+                          ? ` (showing ${result.mitigation.serviceAreas.length} of ${result.mitigation.serviceAreaCount})`
+                          : ""}
+                      </dt>
+                      <dd>
+                        <ul className="space-y-2">
+                          {result.mitigation.serviceAreas.map((area) => (
+                            <li
+                              key={`${area.siteId ?? area.name}`}
+                              className="rounded-md border border-border/70 px-3 py-2"
+                            >
+                              <p className="font-medium text-foreground">
+                                {area.name}
+                              </p>
+                              <p className="mt-0.5 text-muted">
+                                {[
+                                  area.permittingAgency,
+                                  area.siteId ? `site ${area.siteId}` : null,
+                                ]
+                                  .filter(Boolean)
+                                  .join(" · ")}
+                              </p>
+                              {(area.contact || area.phone) && (
+                                <p className="mt-0.5 text-muted">
+                                  {[area.contact, area.phone]
+                                    .filter(Boolean)
+                                    .join(" · ")}
+                                </p>
+                              )}
+                              {area.website && (
+                                <p className="mt-0.5 font-medium">
+                                  <a
+                                    href={area.website}
+                                    className="text-accent underline-offset-2 hover:underline"
+                                    target="_blank"
+                                    rel="noreferrer"
+                                  >
+                                    Bank website
+                                  </a>
+                                </p>
+                              )}
+                            </li>
+                          ))}
+                        </ul>
+                      </dd>
+                    </div>
+                  )}
+                  <div>
+                    <dt className="text-muted">
+                      Mitigation banks within{" "}
+                      {result.mitigation.searchRadiusMiles} mi
+                    </dt>
+                    <dd
+                      className={`mt-0.5 font-semibold ${
+                        result.mitigation.nearbyBankCount > 0
+                          ? "text-danger"
+                          : "text-ok"
+                      }`}
+                    >
+                      {result.mitigation.nearbyBankCount}
+                    </dd>
+                  </div>
+                  {result.mitigation.nearestBanks.length > 0 && (
+                    <div>
+                      <dt className="mb-1.5 text-muted">
+                        Nearest mitigation banks
+                        {result.mitigation.nearbyBankCount >
+                        result.mitigation.nearestBanks.length
+                          ? ` (showing ${result.mitigation.nearestBanks.length} of ${result.mitigation.nearbyBankCount})`
+                          : ""}
+                      </dt>
+                      <dd>
+                        <ul className="space-y-2">
+                          {result.mitigation.nearestBanks.map((bank) => (
+                            <li
+                              key={`${bank.siteId ?? bank.name}-${bank.distanceMiles}`}
+                              className="rounded-md border border-border/70 px-3 py-2"
+                            >
+                              <p className="font-medium text-foreground">
+                                {bank.name}
+                              </p>
+                              <p className="mt-0.5 text-muted">
+                                {bank.distanceMiles.toFixed(3)} mi
+                                {bank.county ? ` · ${bank.county}` : ""}
+                                {bank.status ? ` · ${bank.status}` : ""}
+                              </p>
+                              <p className="mt-0.5 text-muted">
+                                {[
+                                  bank.permittingAgency,
+                                  bank.acres != null
+                                    ? `${formatAcres(bank.acres)} acres`
+                                    : null,
+                                  bank.potentialCredits != null
+                                    ? `${bank.potentialCredits.toLocaleString("en-US")} potential credits`
+                                    : null,
+                                ]
+                                  .filter(Boolean)
+                                  .join(" · ")}
+                              </p>
+                              {bank.website && (
+                                <p className="mt-0.5 font-medium">
+                                  <a
+                                    href={bank.website}
+                                    className="text-accent underline-offset-2 hover:underline"
+                                    target="_blank"
+                                    rel="noreferrer"
+                                  >
+                                    Bank website
+                                  </a>
+                                </p>
+                              )}
+                            </li>
+                          ))}
+                        </ul>
+                      </dd>
+                    </div>
+                  )}
+                  <p className="text-xs text-muted">
+                    Mitigation bank service areas show which banks can sell
+                    credits for wetland impacts at this location. Nearby bank
+                    polygons are the actual bank sites. Screening only, not a
+                    credit availability or permit determination.
+                  </p>
+                  <SourceRows
+                    source={result.mitigation.source}
+                    retrievedAt={result.mitigation.retrievedAt}
+                  />
+                </>
+              ) : (
+                <p className="text-sm text-muted">
+                  {result.mitigationError ??
+                    "Mitigation bank data is unavailable for this location."}
+                </p>
+              )}
+            </ResultSection>
           </dl>
         </article>
       )}

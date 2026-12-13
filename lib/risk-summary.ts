@@ -366,6 +366,22 @@ export function buildRiskSummary(result: CheckSuccess): RiskSummaryItem[] {
     });
   }
 
+  if (result.mitigation) {
+    items.push({
+      id: "mitigation",
+      label: "Mitigation banks",
+      detail: result.mitigation.inServiceArea
+        ? `${result.mitigation.serviceAreaCount} service area${result.mitigation.serviceAreaCount === 1 ? "" : "s"}`
+        : result.mitigation.nearbyBankCount > 0
+          ? `${result.mitigation.nearbyBankCount} bank${result.mitigation.nearbyBankCount === 1 ? "" : "s"} nearby`
+          : "None nearby",
+      tone:
+        result.mitigation.inServiceArea || result.mitigation.nearbyBankCount > 0
+          ? "attention"
+          : "ok",
+    });
+  }
+
   return items;
 }
 
@@ -449,6 +465,11 @@ export function sectionDefaultOpen(
           (result.bmap?.nearbyBmapCount ?? 0) > 0 ||
           (result.bmap?.nearbySpringsPfaCount ?? 0) > 0 ||
           (result.bmap?.nearbyAlternativePlanCount ?? 0) > 0,
+      );
+    case "mitigation":
+      return Boolean(
+        result.mitigation?.inServiceArea ||
+          (result.mitigation?.nearbyBankCount ?? 0) > 0,
       );
     case "landuse":
     case "parcel":

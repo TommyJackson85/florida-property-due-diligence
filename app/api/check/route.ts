@@ -64,6 +64,11 @@ import {
 } from "@/lib/aquatic";
 import { lookupSeptic, SepticError, type SepticResult } from "@/lib/septic";
 import { lookupBmap, BmapError, type BmapResult } from "@/lib/bmap";
+import {
+  lookupMitigation,
+  MitigationError,
+  type MitigationResult,
+} from "@/lib/mitigation";
 
 const MAX_ADDRESS_LENGTH = 200;
 
@@ -121,6 +126,8 @@ export type CheckSuccess = {
   septicError: string | null;
   bmap: BmapResult | null;
   bmapError: string | null;
+  mitigation: MitigationResult | null;
+  mitigationError: string | null;
 };
 
 export type CheckError = {
@@ -212,6 +219,7 @@ export async function POST(request: Request) {
       aquaticResult,
       septicResult,
       bmapResult,
+      mitigationResult,
     ] = await Promise.all([
       softLookup(
         () => lookupParcel(geo.lat, geo.lon),
@@ -330,6 +338,11 @@ export async function POST(request: Request) {
         (error): error is BmapError => error instanceof BmapError,
         "BMAP / restoration plan data could not be retrieved for this location.",
       ),
+      softLookup(
+        () => lookupMitigation(geo.lat, geo.lon),
+        (error): error is MitigationError => error instanceof MitigationError,
+        "Mitigation bank data could not be retrieved for this location.",
+      ),
     ]);
 
     const result: CheckSuccess = {
@@ -386,6 +399,8 @@ export async function POST(request: Request) {
       septicError: septicResult.error,
       bmap: bmapResult.value,
       bmapError: bmapResult.error,
+      mitigation: mitigationResult.value,
+      mitigationError: mitigationResult.error,
     };
 
     return NextResponse.json(result);

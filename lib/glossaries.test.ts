@@ -99,6 +99,8 @@ describe("risk summary", () => {
       septicError: null,
       bmap: null,
       bmapError: null,
+      mitigation: null,
+      mitigationError: null,
     } as CheckSuccess;
 
     const items = buildRiskSummary(result);
