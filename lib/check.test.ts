@@ -6,6 +6,7 @@ import { lookupEvacuationZone } from "./evac";
 import { lookupWindDesign } from "./wind";
 import { lookupContamination } from "./contamination";
 import { lookupSinkhole } from "./sinkhole";
+import { lookupWetlands } from "./wetlands";
 
 const KNOWN_FLORIDA_ADDRESS = "100 SE 2nd St, Miami, FL";
 
@@ -79,6 +80,19 @@ describe("address property check", () => {
       "Florida Geological Survey (FDEP Open Data)",
     );
     expect(Number.isNaN(Date.parse(sinkhole.retrievedAt))).toBe(false);
+
+    const wetlands = await lookupWetlands(geo.lat, geo.lon);
+
+    expect(wetlands.searchRadiusMiles).toBe(0.5);
+    expect(typeof wetlands.inWetland).toBe("boolean");
+    expect(wetlands.nearbyCount).toBeGreaterThan(0);
+    expect(wetlands.nearest.length).toBeGreaterThan(0);
+    expect(wetlands.nearest.length).toBeLessThanOrEqual(5);
+    expect(wetlands.nearbyCount).toBeGreaterThanOrEqual(wetlands.nearest.length);
+    expect(wetlands.nearest[0]?.wetlandType.length).toBeGreaterThan(0);
+    expect(wetlands.nearest[0]?.distanceMiles).toBeLessThanOrEqual(0.5);
+    expect(wetlands.source).toBe("USFWS National Wetlands Inventory");
+    expect(Number.isNaN(Date.parse(wetlands.retrievedAt))).toBe(false);
   });
 
   it("returns a clear error for an invalid address", async () => {
