@@ -62,6 +62,7 @@ import {
   AquaticError,
   type AquaticResult,
 } from "@/lib/aquatic";
+import { lookupSeptic, SepticError, type SepticResult } from "@/lib/septic";
 
 const MAX_ADDRESS_LENGTH = 200;
 
@@ -115,6 +116,8 @@ export type CheckSuccess = {
   pwsError: string | null;
   aquatic: AquaticResult | null;
   aquaticError: string | null;
+  septic: SepticResult | null;
+  septicError: string | null;
 };
 
 export type CheckError = {
@@ -204,6 +207,7 @@ export async function POST(request: Request) {
       wafrResult,
       pwsResult,
       aquaticResult,
+      septicResult,
     ] = await Promise.all([
       softLookup(
         () => lookupParcel(geo.lat, geo.lon),
@@ -312,6 +316,11 @@ export async function POST(request: Request) {
         (error): error is AquaticError => error instanceof AquaticError,
         "Aquatic preserve data could not be retrieved for this location.",
       ),
+      softLookup(
+        () => lookupSeptic(geo.lat, geo.lon),
+        (error): error is SepticError => error instanceof SepticError,
+        "Septic system data could not be retrieved for this location.",
+      ),
     ]);
 
     const result: CheckSuccess = {
@@ -364,6 +373,8 @@ export async function POST(request: Request) {
       pwsError: pwsResult.error,
       aquatic: aquaticResult.value,
       aquaticError: aquaticResult.error,
+      septic: septicResult.value,
+      septicError: septicResult.error,
     };
 
     return NextResponse.json(result);
