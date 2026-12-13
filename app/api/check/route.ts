@@ -35,6 +35,11 @@ import {
   type LandUseResult,
 } from "@/lib/landuse";
 import { lookupSeaLevelRise, SlrError, type SlrResult } from "@/lib/slr";
+import {
+  lookupConservation,
+  ConservationError,
+  type ConservationResult,
+} from "@/lib/conservation";
 
 const MAX_ADDRESS_LENGTH = 200;
 
@@ -66,6 +71,8 @@ export type CheckSuccess = {
   landUseError: string | null;
   seaLevelRise: SlrResult | null;
   seaLevelRiseError: string | null;
+  conservation: ConservationResult | null;
+  conservationError: string | null;
 };
 
 export type CheckError = {
@@ -144,6 +151,7 @@ export async function POST(request: Request) {
       surgeResult,
       landUseResult,
       seaLevelRiseResult,
+      conservationResult,
     ] = await Promise.all([
       softLookup(
         () => lookupParcel(geo.lat, geo.lon),
@@ -196,6 +204,12 @@ export async function POST(request: Request) {
         (error): error is SlrError => error instanceof SlrError,
         "Sea level rise data could not be retrieved for this location.",
       ),
+      softLookup(
+        () => lookupConservation(geo.lat, geo.lon),
+        (error): error is ConservationError =>
+          error instanceof ConservationError,
+        "Conservation / state lands data could not be retrieved for this location.",
+      ),
     ]);
 
     const result: CheckSuccess = {
@@ -226,6 +240,8 @@ export async function POST(request: Request) {
       landUseError: landUseResult.error,
       seaLevelRise: seaLevelRiseResult.value,
       seaLevelRiseError: seaLevelRiseResult.error,
+      conservation: conservationResult.value,
+      conservationError: conservationResult.error,
     };
 
     return NextResponse.json(result);

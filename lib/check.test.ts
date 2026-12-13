@@ -11,6 +11,7 @@ import { lookupCccl } from "./cccl";
 import { lookupStormSurge } from "./surge";
 import { lookupLandUse } from "./landuse";
 import { lookupSeaLevelRise } from "./slr";
+import { lookupConservation } from "./conservation";
 
 const KNOWN_FLORIDA_ADDRESS = "100 SE 2nd St, Miami, FL";
 
@@ -141,6 +142,26 @@ describe("address property check", () => {
       "NOAA Sea Level Rise (UF GeoPlan / FGDL 2022)",
     );
     expect(Number.isNaN(Date.parse(seaLevelRise.retrievedAt))).toBe(false);
+
+    const conservation = await lookupConservation(geo.lat, geo.lon);
+
+    expect(conservation.searchRadiusMiles).toBe(0.5);
+    expect(typeof conservation.inConservationOwnedLand).toBe("boolean");
+    expect(typeof conservation.inConservationEasement).toBe("boolean");
+    expect(typeof conservation.inStateOwnedLand).toBe("boolean");
+    expect(conservation.inConservationOwnedLand).toBe(false);
+    expect(conservation.nearbyCount).toBeGreaterThan(0);
+    expect(conservation.nearest.length).toBeGreaterThan(0);
+    expect(conservation.nearest.length).toBeLessThanOrEqual(5);
+    expect(conservation.nearbyCount).toBeGreaterThanOrEqual(
+      conservation.nearest.length,
+    );
+    expect(conservation.nearest[0]?.name.length).toBeGreaterThan(0);
+    expect(conservation.nearest[0]?.distanceMiles).toBeLessThanOrEqual(0.5);
+    expect(conservation.source).toBe(
+      "FDEP FL-SOLARIS Conservation / State Lands",
+    );
+    expect(Number.isNaN(Date.parse(conservation.retrievedAt))).toBe(false);
   });
 
   it("returns a clear error for an invalid address", async () => {

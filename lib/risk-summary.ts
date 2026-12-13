@@ -141,6 +141,28 @@ export function buildRiskSummary(result: CheckSuccess): RiskSummaryItem[] {
     });
   }
 
+  if (result.conservation) {
+    const onLand =
+      result.conservation.inConservationOwnedLand ||
+      result.conservation.inConservationEasement ||
+      result.conservation.inStateOwnedLand;
+    items.push({
+      id: "conservation",
+      label: "Conservation lands",
+      detail: result.conservation.inConservationOwnedLand
+        ? result.conservation.conservationSiteName ??
+          "In conservation owned land"
+        : result.conservation.inConservationEasement
+          ? result.conservation.easementName ?? "In conservation easement"
+          : result.conservation.inStateOwnedLand
+            ? result.conservation.stateOwnedProjectName ?? "On state-owned land"
+            : result.conservation.nearbyCount > 0
+              ? `${result.conservation.nearbyCount} nearby`
+              : "None nearby",
+      tone: onLand ? "attention" : "neutral",
+    });
+  }
+
   return items;
 }
 
@@ -173,6 +195,12 @@ export function sectionDefaultOpen(
       return Boolean(result.cccl?.nearCccl);
     case "slr":
       return result.seaLevelRise?.lowestInundationFeet != null;
+    case "conservation":
+      return Boolean(
+        result.conservation?.inConservationOwnedLand ||
+          result.conservation?.inConservationEasement ||
+          result.conservation?.inStateOwnedLand,
+      );
     case "landuse":
     case "parcel":
     default:
