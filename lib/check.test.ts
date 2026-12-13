@@ -20,6 +20,7 @@ import { lookupIcr } from "./icr";
 import { lookupImpairedWaters } from "./impaired";
 import { lookupUic } from "./uic";
 import { lookupWafr } from "./wafr";
+import { lookupPws } from "./pws";
 
 const KNOWN_FLORIDA_ADDRESS = "100 SE 2nd St, Miami, FL";
 
@@ -307,6 +308,22 @@ describe("address property check", () => {
     expect(wafr.nearestWastewater[0]?.distanceMiles).toBeLessThanOrEqual(2);
     expect(wafr.source).toBe("FDEP Wastewater Facility Regulation (WAFR)");
     expect(Number.isNaN(Date.parse(wafr.retrievedAt))).toBe(false);
+
+    const pws = await lookupPws(geo.lat, geo.lon);
+
+    expect(pws.searchRadiusMiles).toBe(10);
+    expect(pws.nearbyPlantCount).toBeGreaterThan(0);
+    expect(pws.nearestPlants.length).toBeGreaterThan(0);
+    expect(pws.nearestPlants.length).toBeLessThanOrEqual(5);
+    expect(pws.nearestPlants[0]?.name.toUpperCase()).toMatch(/MDWASA|MIAMI/);
+    expect(pws.nearestPlants[0]?.distanceMiles).toBeLessThanOrEqual(10);
+    expect(pws.nearbyWellCount).toBeGreaterThan(0);
+    expect(pws.nearestWellSystems.length).toBeGreaterThan(0);
+    expect(pws.nearestWellSystems[0]?.distanceMiles).toBeLessThanOrEqual(10);
+    expect(pws.nearbyLsliCount).toBeGreaterThan(0);
+    expect(pws.nearestLsli[0]?.name.toUpperCase()).toMatch(/MDWASA|MIAMI/);
+    expect(pws.source).toBe("FDEP Public Water Supply (PWS)");
+    expect(Number.isNaN(Date.parse(pws.retrievedAt))).toBe(false);
   });
 
   it("returns a clear error for an invalid address", async () => {
