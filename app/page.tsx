@@ -3380,6 +3380,235 @@ export default function Home() {
                 </p>
               )}
             </ResultSection>
+
+            <ResultSection
+              title="Numeric Nutrient Criteria"
+              badge={
+                result.nnc?.nearbyEstuaryCount
+                  ? `${result.nnc.nearbyEstuaryCount} estuary nearby`
+                  : result.nnc?.nearbyCoastalCount
+                    ? `${result.nnc.nearbyCoastalCount} coastal nearby`
+                    : result.nnc?.inStreamNutrientRegion
+                      ? result.nnc.streamRegion
+                        ? `Stream · ${result.nnc.streamRegion}`
+                        : "Stream region"
+                      : result.nnc
+                        ? "None nearby"
+                        : "Unavailable"
+              }
+              tone={
+                (result.nnc?.nearbyEstuaryCount ?? 0) > 0 ||
+                (result.nnc?.nearbyCoastalCount ?? 0) > 0
+                  ? "attention"
+                  : "ok"
+              }
+              defaultOpen={sectionDefaultOpen(result, "nnc")}
+            >
+              {result.nnc ? (
+                <>
+                  <div>
+                    <dt className="text-muted">In stream nutrient region</dt>
+                    <dd
+                      className={`mt-0.5 font-semibold ${
+                        result.nnc.inStreamNutrientRegion
+                          ? "text-accent"
+                          : "text-ok"
+                      }`}
+                    >
+                      {result.nnc.inStreamNutrientRegion ? "Yes" : "No"}
+                    </dd>
+                  </div>
+                  {result.nnc.streamRegion && (
+                    <div>
+                      <dt className="text-muted">Stream watershed region</dt>
+                      <dd className="mt-0.5 font-semibold">
+                        {result.nnc.streamRegion}
+                      </dd>
+                    </div>
+                  )}
+                  {result.nnc.streamRuleCitation && (
+                    <div>
+                      <dt className="text-muted">Stream rule</dt>
+                      <dd className="mt-0.5 font-medium">
+                        {result.nnc.streamRuleUrl ? (
+                          <a
+                            href={result.nnc.streamRuleUrl}
+                            className="text-accent underline-offset-2 hover:underline"
+                            target="_blank"
+                            rel="noreferrer"
+                          >
+                            {result.nnc.streamRuleCitation}
+                          </a>
+                        ) : (
+                          result.nnc.streamRuleCitation
+                        )}
+                      </dd>
+                    </div>
+                  )}
+                  <div>
+                    <dt className="text-muted">
+                      Estuary NNC segments within{" "}
+                      {result.nnc.searchRadiusMiles} mi
+                    </dt>
+                    <dd
+                      className={`mt-0.5 font-semibold ${
+                        result.nnc.nearbyEstuaryCount > 0
+                          ? "text-danger"
+                          : "text-ok"
+                      }`}
+                    >
+                      {result.nnc.nearbyEstuaryCount}
+                    </dd>
+                  </div>
+                  {result.nnc.nearestEstuaries.length > 0 && (
+                    <div>
+                      <dt className="mb-1.5 text-muted">
+                        Nearest estuary nutrient segments
+                        {result.nnc.nearbyEstuaryCount >
+                        result.nnc.nearestEstuaries.length
+                          ? ` (showing ${result.nnc.nearestEstuaries.length} of ${result.nnc.nearbyEstuaryCount})`
+                          : ""}
+                      </dt>
+                      <dd>
+                        <ul className="space-y-2">
+                          {result.nnc.nearestEstuaries.map((segment) => (
+                            <li
+                              key={`${segment.estuary}-${segment.segmentCode ?? segment.segmentName ?? ""}-${segment.distanceMiles}`}
+                              className="rounded-md border border-border/70 px-3 py-2"
+                            >
+                              <p className="font-medium text-foreground">
+                                {segment.estuary}
+                                {segment.segmentName
+                                  ? ` · ${segment.segmentName}`
+                                  : ""}
+                              </p>
+                              <p className="mt-0.5 text-muted">
+                                {segment.distanceMiles.toFixed(3)} mi
+                                {segment.segmentCode
+                                  ? ` · ${segment.segmentCode}`
+                                  : ""}
+                              </p>
+                              <p className="mt-0.5 text-muted">
+                                {[
+                                  segment.chlaText
+                                    ? `Chl-a ${segment.chlaText}`
+                                    : null,
+                                  segment.tnText
+                                    ? `TN ${segment.tnText}`
+                                    : null,
+                                  segment.tpText
+                                    ? `TP ${segment.tpText}`
+                                    : null,
+                                ]
+                                  .filter(Boolean)
+                                  .join(" · ")}
+                              </p>
+                              {segment.ruleCitation && (
+                                <p className="mt-0.5 text-muted">
+                                  {segment.ruleUrl ? (
+                                    <a
+                                      href={segment.ruleUrl}
+                                      className="text-accent underline-offset-2 hover:underline"
+                                      target="_blank"
+                                      rel="noreferrer"
+                                    >
+                                      {segment.ruleCitation}
+                                    </a>
+                                  ) : (
+                                    segment.ruleCitation
+                                  )}
+                                </p>
+                              )}
+                            </li>
+                          ))}
+                        </ul>
+                      </dd>
+                    </div>
+                  )}
+                  <div>
+                    <dt className="text-muted">
+                      Coastal NNC segments within{" "}
+                      {result.nnc.searchRadiusMiles} mi
+                    </dt>
+                    <dd
+                      className={`mt-0.5 font-semibold ${
+                        result.nnc.nearbyCoastalCount > 0
+                          ? "text-danger"
+                          : "text-ok"
+                      }`}
+                    >
+                      {result.nnc.nearbyCoastalCount}
+                    </dd>
+                  </div>
+                  {result.nnc.nearestCoastal.length > 0 && (
+                    <div>
+                      <dt className="mb-1.5 text-muted">
+                        Nearest coastal nutrient segments
+                        {result.nnc.nearbyCoastalCount >
+                        result.nnc.nearestCoastal.length
+                          ? ` (showing ${result.nnc.nearestCoastal.length} of ${result.nnc.nearbyCoastalCount})`
+                          : ""}
+                      </dt>
+                      <dd>
+                        <ul className="space-y-2">
+                          {result.nnc.nearestCoastal.map((segment) => (
+                            <li
+                              key={`${segment.region}-${segment.segmentCode ?? ""}-${segment.distanceMiles}`}
+                              className="rounded-md border border-border/70 px-3 py-2"
+                            >
+                              <p className="font-medium text-foreground">
+                                {segment.region}
+                                {segment.segmentCode
+                                  ? ` · ${segment.segmentCode}`
+                                  : ""}
+                              </p>
+                              <p className="mt-0.5 text-muted">
+                                {segment.distanceMiles.toFixed(3)} mi
+                                {segment.chlaText
+                                  ? ` · Chl-a ${segment.chlaText}`
+                                  : ""}
+                              </p>
+                              {segment.ruleCitation && (
+                                <p className="mt-0.5 text-muted">
+                                  {segment.ruleUrl ? (
+                                    <a
+                                      href={segment.ruleUrl}
+                                      className="text-accent underline-offset-2 hover:underline"
+                                      target="_blank"
+                                      rel="noreferrer"
+                                    >
+                                      {segment.ruleCitation}
+                                    </a>
+                                  ) : (
+                                    segment.ruleCitation
+                                  )}
+                                </p>
+                              )}
+                            </li>
+                          ))}
+                        </ul>
+                      </dd>
+                    </div>
+                  )}
+                  <p className="text-xs text-muted">
+                    Florida Numeric Nutrient Criteria set chlorophyll-a,
+                    nitrogen, and phosphorus thresholds for streams, estuaries,
+                    and coastal waters under Chapter 62-302, F.A.C. This is a
+                    mapped-criteria screen, not a water-quality sample or
+                    impairment determination.
+                  </p>
+                  <SourceRows
+                    source={result.nnc.source}
+                    retrievedAt={result.nnc.retrievedAt}
+                  />
+                </>
+              ) : (
+                <p className="text-sm text-muted">
+                  {result.nncError ??
+                    "Numeric nutrient criteria data is unavailable for this location."}
+                </p>
+              )}
+            </ResultSection>
           </dl>
         </article>
       )}

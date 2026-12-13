@@ -69,6 +69,7 @@ import {
   MitigationError,
   type MitigationResult,
 } from "@/lib/mitigation";
+import { lookupNnc, NncError, type NncResult } from "@/lib/nnc";
 
 const MAX_ADDRESS_LENGTH = 200;
 
@@ -128,6 +129,8 @@ export type CheckSuccess = {
   bmapError: string | null;
   mitigation: MitigationResult | null;
   mitigationError: string | null;
+  nnc: NncResult | null;
+  nncError: string | null;
 };
 
 export type CheckError = {
@@ -220,6 +223,7 @@ export async function POST(request: Request) {
       septicResult,
       bmapResult,
       mitigationResult,
+      nncResult,
     ] = await Promise.all([
       softLookup(
         () => lookupParcel(geo.lat, geo.lon),
@@ -343,6 +347,11 @@ export async function POST(request: Request) {
         (error): error is MitigationError => error instanceof MitigationError,
         "Mitigation bank data could not be retrieved for this location.",
       ),
+      softLookup(
+        () => lookupNnc(geo.lat, geo.lon),
+        (error): error is NncError => error instanceof NncError,
+        "Numeric nutrient criteria data could not be retrieved for this location.",
+      ),
     ]);
 
     const result: CheckSuccess = {
@@ -401,6 +410,8 @@ export async function POST(request: Request) {
       bmapError: bmapResult.error,
       mitigation: mitigationResult.value,
       mitigationError: mitigationResult.error,
+      nnc: nncResult.value,
+      nncError: nncResult.error,
     };
 
     return NextResponse.json(result);

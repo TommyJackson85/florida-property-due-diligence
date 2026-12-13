@@ -382,6 +382,26 @@ export function buildRiskSummary(result: CheckSuccess): RiskSummaryItem[] {
     });
   }
 
+  if (result.nnc) {
+    const hot =
+      result.nnc.nearbyEstuaryCount > 0 || result.nnc.nearbyCoastalCount > 0;
+    items.push({
+      id: "nnc",
+      label: "Nutrient criteria",
+      detail:
+        result.nnc.nearbyEstuaryCount > 0
+          ? `${result.nnc.nearbyEstuaryCount} estuary NNC nearby`
+          : result.nnc.nearbyCoastalCount > 0
+            ? `${result.nnc.nearbyCoastalCount} coastal NNC nearby`
+            : result.nnc.inStreamNutrientRegion
+              ? result.nnc.streamRegion
+                ? `Stream region ${result.nnc.streamRegion}`
+                : "Stream nutrient region"
+              : "None nearby",
+      tone: hot ? "attention" : "ok",
+    });
+  }
+
   return items;
 }
 
@@ -470,6 +490,11 @@ export function sectionDefaultOpen(
       return Boolean(
         result.mitigation?.inServiceArea ||
           (result.mitigation?.nearbyBankCount ?? 0) > 0,
+      );
+    case "nnc":
+      return Boolean(
+        (result.nnc?.nearbyEstuaryCount ?? 0) > 0 ||
+          (result.nnc?.nearbyCoastalCount ?? 0) > 0,
       );
     case "landuse":
     case "parcel":
