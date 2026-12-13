@@ -2,11 +2,12 @@ import { describe, expect, it } from "vitest";
 import { geocodeAddress, GeocodeError } from "./geocode";
 import { lookupFloodHazard } from "./fema";
 import { lookupParcel } from "./parcel";
+import { lookupEvacuationZone } from "./evac";
 
 const KNOWN_FLORIDA_ADDRESS = "100 SE 2nd St, Miami, FL";
 
 describe("address property check", () => {
-  it("geocodes a known Florida address and returns flood + parcel data", async () => {
+  it("geocodes a known Florida address and returns flood, parcel, and evacuation data", async () => {
     const geo = await geocodeAddress(KNOWN_FLORIDA_ADDRESS);
 
     expect(geo.lat).toBeTypeOf("number");
@@ -27,6 +28,14 @@ describe("address property check", () => {
     expect(parcel.source).toBe("Florida DOR Statewide Cadastral");
     expect(Number.isNaN(Date.parse(parcel.retrievedAt))).toBe(false);
     expect(parcel.county).toBe("Miami-Dade");
+
+    const evacuation = await lookupEvacuationZone(geo.lat, geo.lon);
+
+    expect(evacuation.inEvacuationZone).toBe(true);
+    expect(evacuation.zone).toBeTruthy();
+    expect(evacuation.county?.toUpperCase()).toContain("MIAMI");
+    expect(evacuation.source).toBe("Florida Know Your Zone (FDEM)");
+    expect(Number.isNaN(Date.parse(evacuation.retrievedAt))).toBe(false);
   });
 
   it("returns a clear error for an invalid address", async () => {
