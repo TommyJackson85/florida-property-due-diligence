@@ -7,6 +7,7 @@ import {
   EvacError,
   type EvacuationResult,
 } from "@/lib/evac";
+import { lookupWindDesign, WindError, type WindResult } from "@/lib/wind";
 
 export type CheckSuccess = {
   address: string;
@@ -20,6 +21,8 @@ export type CheckSuccess = {
   parcelError: string | null;
   evacuation: EvacuationResult | null;
   evacuationError: string | null;
+  wind: WindResult | null;
+  windError: string | null;
 };
 
 export type CheckError = {
@@ -81,6 +84,19 @@ export async function POST(request: Request) {
       }
     }
 
+    let wind: WindResult | null = null;
+    let windError: string | null = null;
+    try {
+      wind = await lookupWindDesign(geo.lat, geo.lon);
+    } catch (error) {
+      if (error instanceof WindError) {
+        windError = error.message;
+      } else {
+        windError =
+          "Wind design data could not be retrieved for this location.";
+      }
+    }
+
     const result: CheckSuccess = {
       address: geo.address,
       lat: geo.lat,
@@ -93,6 +109,8 @@ export async function POST(request: Request) {
       parcelError,
       evacuation,
       evacuationError,
+      wind,
+      windError,
     };
 
     return NextResponse.json(result);

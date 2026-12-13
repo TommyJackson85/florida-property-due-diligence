@@ -3,11 +3,12 @@ import { geocodeAddress, GeocodeError } from "./geocode";
 import { lookupFloodHazard } from "./fema";
 import { lookupParcel } from "./parcel";
 import { lookupEvacuationZone } from "./evac";
+import { lookupWindDesign } from "./wind";
 
 const KNOWN_FLORIDA_ADDRESS = "100 SE 2nd St, Miami, FL";
 
 describe("address property check", () => {
-  it("geocodes a known Florida address and returns flood, parcel, and evacuation data", async () => {
+  it("geocodes a known Florida address and returns flood, parcel, evacuation, and wind data", async () => {
     const geo = await geocodeAddress(KNOWN_FLORIDA_ADDRESS);
 
     expect(geo.lat).toBeTypeOf("number");
@@ -36,6 +37,18 @@ describe("address property check", () => {
     expect(evacuation.county?.toUpperCase()).toContain("MIAMI");
     expect(evacuation.source).toBe("Florida Know Your Zone (FDEM)");
     expect(Number.isNaN(Date.parse(evacuation.retrievedAt))).toBe(false);
+
+    const wind = await lookupWindDesign(geo.lat, geo.lon);
+
+    expect(wind.inHighVelocityHurricaneZone).toBe(true);
+    expect(wind.inWindBorneDebrisRegion).toBe(true);
+    expect(wind.riskCategoryIIWindMph).toBe(175);
+    expect(wind.method).toBe("fbc-hvhz");
+    expect(wind.county).toBe("Miami-Dade");
+    expect(wind.source).toBe(
+      "Florida Building Code / ASCE 7-22 wind contours (FGDL)",
+    );
+    expect(Number.isNaN(Date.parse(wind.retrievedAt))).toBe(false);
   });
 
   it("returns a clear error for an invalid address", async () => {
