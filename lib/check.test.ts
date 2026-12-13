@@ -14,6 +14,7 @@ import { lookupSeaLevelRise } from "./slr";
 import { lookupConservation } from "./conservation";
 import { lookupOfw } from "./ofw";
 import { lookupErp } from "./erp";
+import { lookupTanks } from "./tanks";
 
 const KNOWN_FLORIDA_ADDRESS = "100 SE 2nd St, Miami, FL";
 
@@ -191,6 +192,25 @@ describe("address property check", () => {
     expect(typeof erp.nearConservationEasement).toBe("boolean");
     expect(erp.source).toBe("FDEP Environmental Resource Permits");
     expect(Number.isNaN(Date.parse(erp.retrievedAt))).toBe(false);
+
+    const tanks = await lookupTanks(geo.lat, geo.lon);
+
+    expect(tanks.searchRadiusMiles).toBe(0.5);
+    expect(tanks.nearbyFacilityCount).toBeGreaterThan(0);
+    expect(tanks.nearestFacilities.length).toBeGreaterThan(0);
+    expect(tanks.nearestFacilities.length).toBeLessThanOrEqual(5);
+    expect(tanks.nearbyFacilityCount).toBeGreaterThanOrEqual(
+      tanks.nearestFacilities.length,
+    );
+    expect(tanks.nearestFacilities[0]?.name.length).toBeGreaterThan(0);
+    expect(tanks.nearestFacilities[0]?.distanceMiles).toBeLessThanOrEqual(0.5);
+    expect(tanks.nearbyDischargeCount).toBeGreaterThan(0);
+    expect(tanks.nearestDischarges.length).toBeGreaterThan(0);
+    expect(tanks.nearestDischarges[0]?.distanceMiles).toBeLessThanOrEqual(0.5);
+    expect(tanks.source).toBe(
+      "FDEP Storage Tank Contamination Monitoring (STCM)",
+    );
+    expect(Number.isNaN(Date.parse(tanks.retrievedAt))).toBe(false);
   });
 
   it("returns a clear error for an invalid address", async () => {
