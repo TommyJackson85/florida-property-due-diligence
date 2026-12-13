@@ -34,6 +34,7 @@ import {
   LandUseError,
   type LandUseResult,
 } from "@/lib/landuse";
+import { lookupSeaLevelRise, SlrError, type SlrResult } from "@/lib/slr";
 
 const MAX_ADDRESS_LENGTH = 200;
 
@@ -63,6 +64,8 @@ export type CheckSuccess = {
   surgeError: string | null;
   landUse: LandUseResult | null;
   landUseError: string | null;
+  seaLevelRise: SlrResult | null;
+  seaLevelRiseError: string | null;
 };
 
 export type CheckError = {
@@ -140,6 +143,7 @@ export async function POST(request: Request) {
       ccclResult,
       surgeResult,
       landUseResult,
+      seaLevelRiseResult,
     ] = await Promise.all([
       softLookup(
         () => lookupParcel(geo.lat, geo.lon),
@@ -187,6 +191,11 @@ export async function POST(request: Request) {
         (error): error is LandUseError => error instanceof LandUseError,
         "Land use / land cover data could not be retrieved for this location.",
       ),
+      softLookup(
+        () => lookupSeaLevelRise(geo.lat, geo.lon),
+        (error): error is SlrError => error instanceof SlrError,
+        "Sea level rise data could not be retrieved for this location.",
+      ),
     ]);
 
     const result: CheckSuccess = {
@@ -215,6 +224,8 @@ export async function POST(request: Request) {
       surgeError: surgeResult.error,
       landUse: landUseResult.value,
       landUseError: landUseResult.error,
+      seaLevelRise: seaLevelRiseResult.value,
+      seaLevelRiseError: seaLevelRiseResult.error,
     };
 
     return NextResponse.json(result);

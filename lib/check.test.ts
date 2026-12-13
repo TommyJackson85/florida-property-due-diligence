@@ -10,6 +10,7 @@ import { lookupWetlands } from "./wetlands";
 import { lookupCccl } from "./cccl";
 import { lookupStormSurge } from "./surge";
 import { lookupLandUse } from "./landuse";
+import { lookupSeaLevelRise } from "./slr";
 
 const KNOWN_FLORIDA_ADDRESS = "100 SE 2nd St, Miami, FL";
 
@@ -123,6 +124,23 @@ describe("address property check", () => {
       "FDEP Statewide Land Use / Land Cover (FLUCCS)",
     );
     expect(Number.isNaN(Date.parse(landUse.retrievedAt))).toBe(false);
+
+    const seaLevelRise = await lookupSeaLevelRise(geo.lat, geo.lon);
+
+    expect(seaLevelRise.scenarios.length).toBe(4);
+    expect(seaLevelRise.scenarios.map((s) => s.feet)).toEqual([1, 2, 3, 6]);
+    for (const scenario of seaLevelRise.scenarios) {
+      expect(typeof scenario.inundated).toBe("boolean");
+      expect(scenario.depthDescription?.length).toBeGreaterThan(0);
+    }
+    if (seaLevelRise.lowestInundationFeet != null) {
+      expect(seaLevelRise.lowestInundationFeet).toBeGreaterThanOrEqual(1);
+      expect(seaLevelRise.lowestInundationDepth?.length).toBeGreaterThan(0);
+    }
+    expect(seaLevelRise.source).toBe(
+      "NOAA Sea Level Rise (UF GeoPlan / FGDL 2022)",
+    );
+    expect(Number.isNaN(Date.parse(seaLevelRise.retrievedAt))).toBe(false);
   });
 
   it("returns a clear error for an invalid address", async () => {

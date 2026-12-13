@@ -126,6 +126,21 @@ export function buildRiskSummary(result: CheckSuccess): RiskSummaryItem[] {
     });
   }
 
+  if (result.seaLevelRise) {
+    items.push({
+      id: "slr",
+      label: "Sea level rise",
+      detail:
+        result.seaLevelRise.lowestInundationFeet != null
+          ? `Inundated by ${result.seaLevelRise.lowestInundationFeet} ft SLR`
+          : "Not inundated at 1–6 ft SLR",
+      tone:
+        result.seaLevelRise.lowestInundationFeet != null
+          ? "attention"
+          : "ok",
+    });
+  }
+
   return items;
 }
 
@@ -156,6 +171,8 @@ export function sectionDefaultOpen(
       return Boolean(result.wetlands?.inWetland);
     case "cccl":
       return Boolean(result.cccl?.nearCccl);
+    case "slr":
+      return result.seaLevelRise?.lowestInundationFeet != null;
     case "landuse":
     case "parcel":
     default:
