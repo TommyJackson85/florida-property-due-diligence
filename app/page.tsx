@@ -82,8 +82,8 @@ export default function Home() {
       </h1>
       <p className="mt-3 max-w-lg text-base text-muted">
         Enter a US street address to see flood, parcel, evacuation, wind,
-        contamination, sinkhole, wetlands, CCCL, and storm surge context when
-        available.
+        contamination, sinkhole, wetlands, CCCL, storm surge, and land use
+        context when available.
       </p>
 
       <form onSubmit={onSubmit} className="mt-8 space-y-4">
@@ -114,7 +114,7 @@ export default function Home() {
       {loading && (
         <p className="animate-pulse-soft mt-6 text-sm text-muted">
           Looking up address, flood, parcel, evacuation, wind, contamination,
-          sinkhole, wetlands, CCCL, and storm surge data…
+          sinkhole, wetlands, CCCL, storm surge, and land use data…
         </p>
       )}
 
@@ -878,6 +878,91 @@ export default function Home() {
                 <p className="text-sm text-muted">
                   {result.surgeError ??
                     "Storm surge zone data is unavailable for this location."}
+                </p>
+              )}
+            </div>
+
+            <div className="border-t border-border pt-3">
+              <h3 className="mb-2 text-sm font-semibold text-foreground">
+                Land use / land cover
+              </h3>
+              {result.landUse ? (
+                <div className="space-y-3">
+                  {result.landUse.description && (
+                    <div>
+                      <dt className="text-muted">FLUCCS description</dt>
+                      <dd className="mt-0.5 text-base font-semibold">
+                        {result.landUse.description}
+                      </dd>
+                    </div>
+                  )}
+                  {result.landUse.fluccsCode && (
+                    <div>
+                      <dt className="text-muted">FLUCCS code</dt>
+                      <dd className="mt-0.5 font-semibold tracking-wide">
+                        {result.landUse.fluccsCode}
+                      </dd>
+                    </div>
+                  )}
+                  {result.landUse.level1Description && (
+                    <div>
+                      <dt className="text-muted">Level 1</dt>
+                      <dd className="mt-0.5 font-medium">
+                        {result.landUse.level1Description}
+                        {result.landUse.level1Code
+                          ? ` (${result.landUse.level1Code})`
+                          : ""}
+                      </dd>
+                    </div>
+                  )}
+                  {result.landUse.level2Description && (
+                    <div>
+                      <dt className="text-muted">Level 2</dt>
+                      <dd className="mt-0.5 font-medium">
+                        {result.landUse.level2Description}
+                        {result.landUse.level2Code
+                          ? ` (${result.landUse.level2Code})`
+                          : ""}
+                      </dd>
+                    </div>
+                  )}
+                  {result.landUse.waterManagementDistrict && (
+                    <div>
+                      <dt className="text-muted">Water management district</dt>
+                      <dd className="mt-0.5 font-medium">
+                        {result.landUse.waterManagementDistrict}
+                      </dd>
+                    </div>
+                  )}
+                  {result.landUse.landUseYear && (
+                    <div>
+                      <dt className="text-muted">Map year</dt>
+                      <dd className="mt-0.5 font-medium">
+                        {result.landUse.landUseYear}
+                      </dd>
+                    </div>
+                  )}
+                  <p className="text-xs text-muted">
+                    Statewide FLUCCS land use / land cover mapping — not
+                    municipal zoning or entitlement status.
+                  </p>
+                  <div>
+                    <dt className="text-muted">Source</dt>
+                    <dd className="mt-0.5 font-medium">
+                      {result.landUse.source}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-muted">Retrieved</dt>
+                    <dd className="mt-0.5 font-medium">
+                      {formatRetrievedAt(result.landUse.retrievedAt)}
+                    </dd>
+                  </div>
+                </div>
+              ) : (
+                <p className="text-sm text-muted">
+                  {result.landUseError ??
+                    "Land use / land cover data is unavailable for this location."}
                 </p>
               )}
             </div>
