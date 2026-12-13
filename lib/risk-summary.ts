@@ -191,6 +191,23 @@ export function buildRiskSummary(result: CheckSuccess): RiskSummaryItem[] {
     });
   }
 
+  if (result.tanks) {
+    const hot =
+      result.tanks.nearbyDischargeCount > 0 ||
+      result.tanks.nearbyFacilityCount > 0;
+    items.push({
+      id: "tanks",
+      label: "Storage tanks",
+      detail:
+        result.tanks.nearbyDischargeCount > 0
+          ? `${result.tanks.nearbyDischargeCount} petroleum discharge${result.tanks.nearbyDischargeCount === 1 ? "" : "s"} nearby`
+          : result.tanks.nearbyFacilityCount > 0
+            ? `${result.tanks.nearbyFacilityCount} tank facilit${result.tanks.nearbyFacilityCount === 1 ? "y" : "ies"} nearby`
+            : "None nearby",
+      tone: hot ? "attention" : "ok",
+    });
+  }
+
   return items;
 }
 
@@ -235,6 +252,11 @@ export function sectionDefaultOpen(
       return Boolean(
         result.erp?.nearConservationEasement ||
           (result.erp?.nearbyCount ?? 0) > 0,
+      );
+    case "tanks":
+      return Boolean(
+        (result.tanks?.nearbyDischargeCount ?? 0) > 0 ||
+          (result.tanks?.nearbyFacilityCount ?? 0) > 0,
       );
     case "landuse":
     case "parcel":

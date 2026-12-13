@@ -1549,6 +1549,153 @@ export default function Home() {
                 </p>
               )}
             </ResultSection>
+
+            <ResultSection
+              title="Storage tanks (STCM)"
+              badge={
+                result.tanks
+                  ? result.tanks.nearbyDischargeCount > 0
+                    ? `${result.tanks.nearbyDischargeCount} discharges`
+                    : `${result.tanks.nearbyFacilityCount} nearby`
+                  : "Unavailable"
+              }
+              tone={
+                (result.tanks?.nearbyDischargeCount ?? 0) > 0 ||
+                (result.tanks?.nearbyFacilityCount ?? 0) > 0
+                  ? "attention"
+                  : "ok"
+              }
+              defaultOpen={sectionDefaultOpen(result, "tanks")}
+            >
+              {result.tanks ? (
+                <>
+                  <div>
+                    <dt className="text-muted">
+                      Registered tank facilities within{" "}
+                      {result.tanks.searchRadiusMiles} mi
+                    </dt>
+                    <dd
+                      className={`mt-0.5 font-semibold ${
+                        result.tanks.nearbyFacilityCount > 0
+                          ? "text-danger"
+                          : "text-ok"
+                      }`}
+                    >
+                      {result.tanks.nearbyFacilityCount}
+                    </dd>
+                  </div>
+                  {result.tanks.nearestFacilities.length > 0 && (
+                    <div>
+                      <dt className="mb-1.5 text-muted">
+                        Nearest tank facilities
+                        {result.tanks.nearbyFacilityCount >
+                        result.tanks.nearestFacilities.length
+                          ? ` (showing ${result.tanks.nearestFacilities.length} of ${result.tanks.nearbyFacilityCount})`
+                          : ""}
+                      </dt>
+                      <dd>
+                        <ul className="space-y-2">
+                          {result.tanks.nearestFacilities.map((site) => (
+                            <li
+                              key={`${site.name}-${site.address}-${site.distanceMiles}`}
+                              className="rounded-md border border-border/70 px-3 py-2"
+                            >
+                              <p className="font-medium text-foreground">
+                                {site.name}
+                              </p>
+                              <p className="mt-0.5 text-muted">
+                                {site.distanceMiles.toFixed(3)} mi
+                                {site.status ? ` · ${site.status}` : ""}
+                                {site.facilityType
+                                  ? ` · ${site.facilityType}`
+                                  : ""}
+                                {site.cleanupStatus
+                                  ? ` · cleanup ${site.cleanupStatus}`
+                                  : ""}
+                              </p>
+                              {(site.address || site.city) && (
+                                <p className="mt-0.5 text-muted">
+                                  {[site.address, site.city]
+                                    .filter(Boolean)
+                                    .join(", ")}
+                                </p>
+                              )}
+                            </li>
+                          ))}
+                        </ul>
+                      </dd>
+                    </div>
+                  )}
+                  <div>
+                    <dt className="text-muted">
+                      Petroleum discharges (PCTS) within{" "}
+                      {result.tanks.searchRadiusMiles} mi
+                    </dt>
+                    <dd
+                      className={`mt-0.5 font-semibold ${
+                        result.tanks.nearbyDischargeCount > 0
+                          ? "text-danger"
+                          : "text-ok"
+                      }`}
+                    >
+                      {result.tanks.nearbyDischargeCount}
+                    </dd>
+                  </div>
+                  {result.tanks.nearestDischarges.length > 0 && (
+                    <div>
+                      <dt className="mb-1.5 text-muted">
+                        Nearest petroleum discharges
+                        {result.tanks.nearbyDischargeCount >
+                        result.tanks.nearestDischarges.length
+                          ? ` (showing ${result.tanks.nearestDischarges.length} of ${result.tanks.nearbyDischargeCount})`
+                          : ""}
+                      </dt>
+                      <dd>
+                        <ul className="space-y-2">
+                          {result.tanks.nearestDischarges.map((site) => (
+                            <li
+                              key={`${site.name}-${site.address}-${site.distanceMiles}`}
+                              className="rounded-md border border-border/70 px-3 py-2"
+                            >
+                              <p className="font-medium text-foreground">
+                                {site.name}
+                              </p>
+                              <p className="mt-0.5 text-muted">
+                                {site.distanceMiles.toFixed(3)} mi
+                                {site.cleanupStatus
+                                  ? ` · ${site.cleanupStatus}`
+                                  : ""}
+                                {site.dischargeCleanupStatus
+                                  ? ` · ${site.dischargeCleanupStatus}`
+                                  : ""}
+                                {site.eligibilityProgram
+                                  ? ` · ${site.eligibilityProgram}`
+                                  : ""}
+                              </p>
+                            </li>
+                          ))}
+                        </ul>
+                      </dd>
+                    </div>
+                  )}
+                  <p className="text-xs text-muted">
+                    FDEP Storage Tank Contamination Monitoring (STCM) registered
+                    tank facilities and petroleum contamination (PCTS)
+                    discharges — screening of mapped tank sites, not a Phase I
+                    ESA or tank-tightness report.
+                  </p>
+                  <SourceRows
+                    source={result.tanks.source}
+                    retrievedAt={result.tanks.retrievedAt}
+                  />
+                </>
+              ) : (
+                <p className="text-sm text-muted">
+                  {result.tanksError ??
+                    "Storage tank data is unavailable for this location."}
+                </p>
+              )}
+            </ResultSection>
           </dl>
         </article>
       )}

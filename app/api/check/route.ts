@@ -42,6 +42,7 @@ import {
 } from "@/lib/conservation";
 import { lookupOfw, OfwError, type OfwResult } from "@/lib/ofw";
 import { lookupErp, ErpError, type ErpResult } from "@/lib/erp";
+import { lookupTanks, TanksError, type TanksResult } from "@/lib/tanks";
 
 const MAX_ADDRESS_LENGTH = 200;
 
@@ -79,6 +80,8 @@ export type CheckSuccess = {
   ofwError: string | null;
   erp: ErpResult | null;
   erpError: string | null;
+  tanks: TanksResult | null;
+  tanksError: string | null;
 };
 
 export type CheckError = {
@@ -160,6 +163,7 @@ export async function POST(request: Request) {
       conservationResult,
       ofwResult,
       erpResult,
+      tanksResult,
     ] = await Promise.all([
       softLookup(
         () => lookupParcel(geo.lat, geo.lon),
@@ -228,6 +232,11 @@ export async function POST(request: Request) {
         (error): error is ErpError => error instanceof ErpError,
         "Environmental Resource Permit data could not be retrieved for this location.",
       ),
+      softLookup(
+        () => lookupTanks(geo.lat, geo.lon),
+        (error): error is TanksError => error instanceof TanksError,
+        "Storage tank data could not be retrieved for this location.",
+      ),
     ]);
 
     const result: CheckSuccess = {
@@ -264,6 +273,8 @@ export async function POST(request: Request) {
       ofwError: ofwResult.error,
       erp: erpResult.value,
       erpError: erpResult.error,
+      tanks: tanksResult.value,
+      tanksError: tanksResult.error,
     };
 
     return NextResponse.json(result);
