@@ -13,13 +13,13 @@ const fraunces = Fraunces({
 });
 
 export const metadata: Metadata = {
-  title: "Florida Property Due Diligence — Flood Zone Check",
+  title: "Florida Property Due Diligence — Property Check",
   description:
-    "Informational flood zone check for Florida properties using FEMA National Flood Hazard Layer data.",
+    "Informational flood, parcel, and hurricane evacuation checks for Florida properties.",
 };
 
 const DISCLAIMER =
-  "Informational only, not legal, financial or insurance advice. Uses FEMA National Flood Hazard Layer and Florida DOR statewide cadastral data; not endorsed by FEMA or the Florida Department of Revenue. Verify with a licensed professional.";
+  "Informational only, not legal, financial or insurance advice. Uses FEMA National Flood Hazard Layer, Florida DOR statewide cadastral, and Florida Know Your Zone (FDEM) data; not endorsed by FEMA, the Florida Department of Revenue, or FDEM. Verify with a licensed professional.";
 
 export default function RootLayout({
   children,

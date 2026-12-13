@@ -2,6 +2,11 @@ import { NextResponse } from "next/server";
 import { geocodeAddress, GeocodeError } from "@/lib/geocode";
 import { lookupFloodHazard, FemaError } from "@/lib/fema";
 import { lookupParcel, ParcelError, type ParcelResult } from "@/lib/parcel";
+import {
+  lookupEvacuationZone,
+  EvacError,
+  type EvacuationResult,
+} from "@/lib/evac";
 
 export type CheckSuccess = {
   address: string;
@@ -13,6 +18,8 @@ export type CheckSuccess = {
   retrievedAt: string;
   parcel: ParcelResult | null;
   parcelError: string | null;
+  evacuation: EvacuationResult | null;
+  evacuationError: string | null;
 };
 
 export type CheckError = {
@@ -57,8 +64,20 @@ export async function POST(request: Request) {
       if (error instanceof ParcelError) {
         parcelError = error.message;
       } else {
-        parcelError =
-          "Parcel data could not be retrieved for this location.";
+        parcelError = "Parcel data could not be retrieved for this location.";
+      }
+    }
+
+    let evacuation: EvacuationResult | null = null;
+    let evacuationError: string | null = null;
+    try {
+      evacuation = await lookupEvacuationZone(geo.lat, geo.lon);
+    } catch (error) {
+      if (error instanceof EvacError) {
+        evacuationError = error.message;
+      } else {
+        evacuationError =
+          "Evacuation zone data could not be retrieved for this location.";
       }
     }
 
@@ -72,6 +91,8 @@ export async function POST(request: Request) {
       retrievedAt: flood.retrievedAt,
       parcel,
       parcelError,
+      evacuation,
+      evacuationError,
     };
 
     return NextResponse.json(result);

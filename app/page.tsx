@@ -75,8 +75,8 @@ export default function Home() {
         Property check
       </h1>
       <p className="mt-3 max-w-lg text-base text-muted">
-        Enter a US street address to see FEMA flood zone data and Florida DOR
-        parcel details when available.
+        Enter a US street address to see FEMA flood zone, Florida DOR parcel
+        details, and hurricane evacuation zone when available.
       </p>
 
       <form onSubmit={onSubmit} className="mt-8 space-y-4">
@@ -106,7 +106,7 @@ export default function Home() {
 
       {loading && (
         <p className="animate-pulse-soft mt-6 text-sm text-muted">
-          Looking up address, flood hazard, and parcel data…
+          Looking up address, flood hazard, parcel, and evacuation zone data…
         </p>
       )}
 
@@ -252,6 +252,77 @@ export default function Home() {
                 <p className="text-sm text-muted">
                   {result.parcelError ??
                     "No Florida parcel record was found for this location."}
+                </p>
+              )}
+            </div>
+
+            <div className="border-t border-border pt-3">
+              <h3 className="mb-2 text-sm font-semibold text-foreground">
+                Hurricane evacuation
+              </h3>
+              {result.evacuation ? (
+                <div className="space-y-3">
+                  <div>
+                    <dt className="text-muted">In evacuation zone</dt>
+                    <dd
+                      className={`mt-0.5 font-semibold ${
+                        result.evacuation.inEvacuationZone
+                          ? "text-danger"
+                          : "text-ok"
+                      }`}
+                    >
+                      {result.evacuation.inEvacuationZone ? "Yes" : "No"}
+                    </dd>
+                  </div>
+                  {result.evacuation.zone && (
+                    <div>
+                      <dt className="text-muted">Zone</dt>
+                      <dd className="mt-0.5 text-base font-semibold tracking-wide">
+                        {result.evacuation.zone}
+                      </dd>
+                    </div>
+                  )}
+                  {result.evacuation.county && (
+                    <div>
+                      <dt className="text-muted">County</dt>
+                      <dd className="mt-0.5 font-medium">
+                        {result.evacuation.county}
+                      </dd>
+                    </div>
+                  )}
+                  {result.evacuation.region && (
+                    <div>
+                      <dt className="text-muted">FDEM region</dt>
+                      <dd className="mt-0.5 font-medium">
+                        {result.evacuation.region}
+                      </dd>
+                    </div>
+                  )}
+                  {result.evacuation.orderStatus && (
+                    <div>
+                      <dt className="text-muted">Current order status</dt>
+                      <dd className="mt-0.5 font-medium">
+                        {result.evacuation.orderStatus}
+                      </dd>
+                    </div>
+                  )}
+                  <div>
+                    <dt className="text-muted">Source</dt>
+                    <dd className="mt-0.5 font-medium">
+                      {result.evacuation.source}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-muted">Retrieved</dt>
+                    <dd className="mt-0.5 font-medium">
+                      {formatRetrievedAt(result.evacuation.retrievedAt)}
+                    </dd>
+                  </div>
+                </div>
+              ) : (
+                <p className="text-sm text-muted">
+                  {result.evacuationError ??
+                    "Evacuation zone data is unavailable for this location."}
                 </p>
               )}
             </div>
