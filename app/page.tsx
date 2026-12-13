@@ -82,8 +82,8 @@ export default function Home() {
       </h1>
       <p className="mt-3 max-w-lg text-base text-muted">
         Enter a US street address to see flood, parcel, evacuation, wind,
-        contamination, sinkhole, wetlands, and coastal construction control
-        line context when available.
+        contamination, sinkhole, wetlands, CCCL, and storm surge context when
+        available.
       </p>
 
       <form onSubmit={onSubmit} className="mt-8 space-y-4">
@@ -114,7 +114,7 @@ export default function Home() {
       {loading && (
         <p className="animate-pulse-soft mt-6 text-sm text-muted">
           Looking up address, flood, parcel, evacuation, wind, contamination,
-          sinkhole, wetlands, and CCCL data…
+          sinkhole, wetlands, CCCL, and storm surge data…
         </p>
       )}
 
@@ -808,6 +808,76 @@ export default function Home() {
                 <p className="text-sm text-muted">
                   {result.ccclError ??
                     "Coastal construction control line data is unavailable for this location."}
+                </p>
+              )}
+            </div>
+
+            <div className="border-t border-border pt-3">
+              <h3 className="mb-2 text-sm font-semibold text-foreground">
+                Storm surge
+              </h3>
+              {result.surge ? (
+                <div className="space-y-3">
+                  <div>
+                    <dt className="text-muted">In storm surge zone</dt>
+                    <dd
+                      className={`mt-0.5 font-semibold ${
+                        result.surge.inStormSurgeZone
+                          ? "text-danger"
+                          : "text-ok"
+                      }`}
+                    >
+                      {result.surge.inStormSurgeZone ? "Yes" : "No"}
+                    </dd>
+                  </div>
+                  {result.surge.categoryLabel && (
+                    <div>
+                      <dt className="text-muted">Surge category</dt>
+                      <dd className="mt-0.5 text-base font-semibold tracking-wide">
+                        {result.surge.categoryLabel}
+                      </dd>
+                    </div>
+                  )}
+                  {result.surge.county && (
+                    <div>
+                      <dt className="text-muted">County</dt>
+                      <dd className="mt-0.5 font-medium">{result.surge.county}</dd>
+                    </div>
+                  )}
+                  {result.surge.region && (
+                    <div>
+                      <dt className="text-muted">FDEM region</dt>
+                      <dd className="mt-0.5 font-medium">{result.surge.region}</dd>
+                    </div>
+                  )}
+                  {result.surge.countyZoneId && (
+                    <div>
+                      <dt className="text-muted">County surge zone ID</dt>
+                      <dd className="mt-0.5 font-medium">
+                        {result.surge.countyZoneId}
+                      </dd>
+                    </div>
+                  )}
+                  <p className="text-xs text-muted">
+                    Based on FDEM/RPC SLOSH MOM surge zones. Category 1 is the
+                    most frequently inundated band; Category 5 inundates only in
+                    the strongest modeled storms.
+                  </p>
+                  <div>
+                    <dt className="text-muted">Source</dt>
+                    <dd className="mt-0.5 font-medium">{result.surge.source}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-muted">Retrieved</dt>
+                    <dd className="mt-0.5 font-medium">
+                      {formatRetrievedAt(result.surge.retrievedAt)}
+                    </dd>
+                  </div>
+                </div>
+              ) : (
+                <p className="text-sm text-muted">
+                  {result.surgeError ??
+                    "Storm surge zone data is unavailable for this location."}
                 </p>
               )}
             </div>

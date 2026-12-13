@@ -1,6 +1,6 @@
 # Florida Property Due Diligence — Property Check
 
-Florida property due-diligence tool: enter an address, get FEMA flood zone data, Florida DOR parcel details, hurricane evacuation zone, FBC/ASCE wind design context, nearby FDEP cleanup / brownfield sites, Florida Geological Survey sinkhole / subsidence context, USFWS National Wetlands Inventory context, and FDEP Coastal Construction Control Line proximity.
+Florida property due-diligence tool: enter an address, get FEMA flood zone data, Florida DOR parcel details, hurricane evacuation zone, FBC/ASCE wind design context, nearby FDEP cleanup / brownfield sites, Florida Geological Survey sinkhole / subsidence context, USFWS National Wetlands Inventory context, FDEP Coastal Construction Control Line proximity, and FDEM/RPC storm surge (SLOSH MOM) zones.
 
 **Stack:** Next.js (App Router) + TypeScript + Tailwind. No database, auth, or payments yet.
 
@@ -15,7 +15,8 @@ Florida property due-diligence tool: enter an address, get FEMA flood zone data,
 7. Queries [FGS Subsidence Incident Reports](https://ca.dep.state.fl.us/arcgis/rest/services/OpenData/FGS_SUBSIDENCE/MapServer) within 2 miles and [FGS Sinkhole Types](https://ca.dep.state.fl.us/arcgis/rest/services/OpenData/FGS_PUBLIC/MapServer) area at the point.
 8. Queries the [USFWS National Wetlands Inventory](https://fwspublicservices.wim.usgs.gov/wetlandsmapservice/rest/services/Wetlands/MapServer) for point-in-polygon wetland status and nearby wetlands within 0.5 mile.
 9. Queries [FDEP Coastal Construction Control Lines](https://ca.dep.state.fl.us/arcgis/rest/services/OpenData/COASTAL_ENV_PERM/MapServer) for nearest CCCL proximity within 1 mile.
-10. Shows a result card with source names and retrieval times.
+10. Queries [FDEM / RPC Storm Surge Zones](https://services.arcgis.com/3wFbqsFPLeKqOlIK/ArcGIS/rest/services/Storm_Surge_Zones_FeatureLayer/FeatureServer) (SLOSH MOM category bands).
+11. Shows a result card with source names and retrieval times.
 
 No API keys are required.
 
@@ -36,7 +37,7 @@ Open [http://localhost:3000](http://localhost:3000).
 { "address": "100 SE 2nd St, Miami, FL" }
 ```
 
-Success response includes flood fields plus optional `parcel`, `evacuation`, `wind`, `contamination`, `sinkhole`, `wetlands`, and `cccl` objects (each with a matching `*Error` string when the soft lookup fails).
+Success response includes flood fields plus optional `parcel`, `evacuation`, `wind`, `contamination`, `sinkhole`, `wetlands`, `cccl`, and `surge` objects (each with a matching `*Error` string when the soft lookup fails).
 
 ## Tests
 
@@ -44,8 +45,8 @@ Success response includes flood fields plus optional `parcel`, `evacuation`, `wi
 npm test
 ```
 
-Vitest covers a known Florida address (live Census + FEMA + DOR + FDEM + wind + FDEP + FGS + NWI + CCCL) and an invalid address.
+Vitest covers a known Florida address (live Census + FEMA + DOR + FDEM + wind + FDEP + FGS + NWI + CCCL + surge) and an invalid address.
 
 ## Disclaimer
 
-Informational only, not legal, financial or insurance advice. Uses FEMA NFHL, Florida DOR cadastral, FDEM Know Your Zone, FBC/ASCE 7-22 wind contours, FDEP cleanup/brownfield and CCCL data, Florida Geological Survey subsidence / sinkhole-type data, and USFWS National Wetlands Inventory; not endorsed by FEMA, FDOR, FDEM, the Florida Building Commission, FDEP, FGS, or USFWS. Verify with a licensed professional.
+Informational only, not legal, financial or insurance advice. Uses FEMA NFHL, Florida DOR cadastral, FDEM Know Your Zone and storm surge zones, FBC/ASCE 7-22 wind contours, FDEP cleanup/brownfield and CCCL data, Florida Geological Survey subsidence / sinkhole-type data, and USFWS National Wetlands Inventory; not endorsed by FEMA, FDOR, FDEM, the Florida Building Commission, FDEP, FGS, or USFWS. Verify with a licensed professional.
