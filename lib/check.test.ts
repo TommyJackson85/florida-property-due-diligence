@@ -16,6 +16,7 @@ import { lookupOfw } from "./ofw";
 import { lookupErp } from "./erp";
 import { lookupTanks } from "./tanks";
 import { lookupHazwaste } from "./hazwaste";
+import { lookupIcr } from "./icr";
 
 const KNOWN_FLORIDA_ADDRESS = "100 SE 2nd St, Miami, FL";
 
@@ -224,6 +225,20 @@ describe("address property check", () => {
     expect(hazwaste.nearest[0]?.distanceMiles).toBeLessThanOrEqual(0.5);
     expect(hazwaste.source).toBe("FDEP CHAZ Hazardous Waste Facilities");
     expect(Number.isNaN(Date.parse(hazwaste.retrievedAt))).toBe(false);
+
+    const icr = await lookupIcr(geo.lat, geo.lon);
+
+    expect(icr.searchRadiusMiles).toBe(2);
+    expect(typeof icr.inInstitutionalControl).toBe("boolean");
+    expect(icr.inInstitutionalControl).toBe(false);
+    expect(icr.nearbyCount).toBeGreaterThan(0);
+    expect(icr.nearest.length).toBeGreaterThan(0);
+    expect(icr.nearest.length).toBeLessThanOrEqual(5);
+    expect(icr.nearbyCount).toBeGreaterThanOrEqual(icr.nearest.length);
+    expect(icr.nearest[0]?.name.length).toBeGreaterThan(0);
+    expect(icr.nearest[0]?.distanceMiles).toBeLessThanOrEqual(2);
+    expect(icr.source).toBe("FDEP Institutional Controls Registry");
+    expect(Number.isNaN(Date.parse(icr.retrievedAt))).toBe(false);
   });
 
   it("returns a clear error for an invalid address", async () => {

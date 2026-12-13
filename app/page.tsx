@@ -1782,6 +1782,143 @@ export default function Home() {
                 </p>
               )}
             </ResultSection>
+
+            <ResultSection
+              title="Institutional controls"
+              badge={
+                result.icr?.inInstitutionalControl
+                  ? "On ICR site"
+                  : result.icr
+                    ? `${result.icr.nearbyCount} nearby`
+                    : "Unavailable"
+              }
+              tone={
+                result.icr?.inInstitutionalControl ? "attention" : "neutral"
+              }
+              defaultOpen={sectionDefaultOpen(result, "icr")}
+            >
+              {result.icr ? (
+                <>
+                  <div>
+                    <dt className="text-muted">
+                      On an institutional control boundary
+                    </dt>
+                    <dd
+                      className={`mt-0.5 font-semibold ${
+                        result.icr.inInstitutionalControl
+                          ? "text-danger"
+                          : "text-ok"
+                      }`}
+                    >
+                      {result.icr.inInstitutionalControl ? "Yes" : "No"}
+                    </dd>
+                  </div>
+                  {result.icr.siteName && (
+                    <div>
+                      <dt className="text-muted">Site</dt>
+                      <dd className="mt-0.5 font-semibold">
+                        {result.icr.siteName}
+                      </dd>
+                    </div>
+                  )}
+                  {result.icr.restrictions && (
+                    <div>
+                      <dt className="text-muted">Restrictions</dt>
+                      <dd className="mt-0.5 font-medium">
+                        {result.icr.restrictions}
+                      </dd>
+                    </div>
+                  )}
+                  {result.icr.contaminations && (
+                    <div>
+                      <dt className="text-muted">Contaminants</dt>
+                      <dd className="mt-0.5 font-medium">
+                        {result.icr.contaminations}
+                      </dd>
+                    </div>
+                  )}
+                  {result.icr.media && (
+                    <div>
+                      <dt className="text-muted">Media</dt>
+                      <dd className="mt-0.5 font-medium">{result.icr.media}</dd>
+                    </div>
+                  )}
+                  {result.icr.mechanism && (
+                    <div>
+                      <dt className="text-muted">Mechanism</dt>
+                      <dd className="mt-0.5 font-medium">
+                        {result.icr.mechanism}
+                      </dd>
+                    </div>
+                  )}
+                  <div>
+                    <dt className="text-muted">
+                      ICR sites within {result.icr.searchRadiusMiles} mi
+                    </dt>
+                    <dd
+                      className={`mt-0.5 font-semibold ${
+                        result.icr.nearbyCount > 0 ? "text-danger" : "text-ok"
+                      }`}
+                    >
+                      {result.icr.nearbyCount}
+                    </dd>
+                  </div>
+                  {result.icr.nearest.length > 0 && (
+                    <div>
+                      <dt className="mb-1.5 text-muted">
+                        Nearest institutional controls
+                        {result.icr.nearbyCount > result.icr.nearest.length
+                          ? ` (showing ${result.icr.nearest.length} of ${result.icr.nearbyCount})`
+                          : ""}
+                      </dt>
+                      <dd>
+                        <ul className="space-y-2">
+                          {result.icr.nearest.map((site) => (
+                            <li
+                              key={`${site.controlId}-${site.name}-${site.distanceMiles}`}
+                              className="rounded-md border border-border/70 px-3 py-2"
+                            >
+                              <p className="font-medium text-foreground">
+                                {site.name}
+                              </p>
+                              <p className="mt-0.5 text-muted">
+                                {site.distanceMiles.toFixed(3)} mi
+                                {site.mechanism ? ` · ${site.mechanism}` : ""}
+                                {site.restrictions
+                                  ? ` · ${site.restrictions}`
+                                  : ""}
+                              </p>
+                              {(site.address || site.city) && (
+                                <p className="mt-0.5 text-muted">
+                                  {[site.address, site.city]
+                                    .filter(Boolean)
+                                    .join(", ")}
+                                </p>
+                              )}
+                            </li>
+                          ))}
+                        </ul>
+                      </dd>
+                    </div>
+                  )}
+                  <p className="text-xs text-muted">
+                    FDEP Institutional Controls Registry — recorded use
+                    restrictions, engineering controls, and NFA-order
+                    boundaries. Screening only, not a title search or
+                    recorded-instrument copy.
+                  </p>
+                  <SourceRows
+                    source={result.icr.source}
+                    retrievedAt={result.icr.retrievedAt}
+                  />
+                </>
+              ) : (
+                <p className="text-sm text-muted">
+                  {result.icrError ??
+                    "Institutional controls data is unavailable for this location."}
+                </p>
+              )}
+            </ResultSection>
           </dl>
         </article>
       )}
