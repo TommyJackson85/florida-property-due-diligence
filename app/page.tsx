@@ -1296,6 +1296,137 @@ export default function Home() {
                 </p>
               )}
             </ResultSection>
+
+            <ResultSection
+              title="Outstanding Florida Waters"
+              badge={
+                result.ofw?.inOutstandingFloridaWater
+                  ? "In OFW"
+                  : result.ofw
+                    ? `${result.ofw.nearbyCount} nearby`
+                    : "Unavailable"
+              }
+              tone={
+                result.ofw?.inOutstandingFloridaWater ? "attention" : "neutral"
+              }
+              defaultOpen={sectionDefaultOpen(result, "ofw")}
+            >
+              {result.ofw ? (
+                <>
+                  <div>
+                    <dt className="text-muted">In Outstanding Florida Water</dt>
+                    <dd
+                      className={`mt-0.5 font-semibold ${
+                        result.ofw.inOutstandingFloridaWater
+                          ? "text-danger"
+                          : "text-ok"
+                      }`}
+                    >
+                      {result.ofw.inOutstandingFloridaWater ? "Yes" : "No"}
+                    </dd>
+                  </div>
+                  {result.ofw.name && (
+                    <div>
+                      <dt className="text-muted">Waterbody / area</dt>
+                      <dd className="mt-0.5 font-semibold">{result.ofw.name}</dd>
+                    </div>
+                  )}
+                  {result.ofw.altName && (
+                    <div>
+                      <dt className="text-muted">Alternate name</dt>
+                      <dd className="mt-0.5 font-medium">{result.ofw.altName}</dd>
+                    </div>
+                  )}
+                  {result.ofw.type && (
+                    <div>
+                      <dt className="text-muted">OFW type</dt>
+                      <dd className="mt-0.5 font-medium">{result.ofw.type}</dd>
+                    </div>
+                  )}
+                  {result.ofw.managedAreaTypes && (
+                    <div>
+                      <dt className="text-muted">Managed area types</dt>
+                      <dd className="mt-0.5 font-medium">
+                        {result.ofw.managedAreaTypes}
+                      </dd>
+                    </div>
+                  )}
+                  {result.ofw.ruleId && (
+                    <div>
+                      <dt className="text-muted">Rule ID</dt>
+                      <dd className="mt-0.5 font-medium">{result.ofw.ruleId}</dd>
+                    </div>
+                  )}
+                  {result.ofw.designated && (
+                    <div>
+                      <dt className="text-muted">Designated</dt>
+                      <dd className="mt-0.5 font-medium">
+                        {result.ofw.designated}
+                      </dd>
+                    </div>
+                  )}
+                  <div>
+                    <dt className="text-muted">
+                      OFWs within {result.ofw.searchRadiusMiles} mi
+                    </dt>
+                    <dd
+                      className={`mt-0.5 font-semibold ${
+                        result.ofw.nearbyCount > 0 ? "text-danger" : "text-ok"
+                      }`}
+                    >
+                      {result.ofw.nearbyCount}
+                    </dd>
+                  </div>
+                  {result.ofw.nearest.length > 0 && (
+                    <div>
+                      <dt className="mb-1.5 text-muted">
+                        Nearest Outstanding Florida Waters
+                        {result.ofw.nearbyCount > result.ofw.nearest.length
+                          ? ` (showing ${result.ofw.nearest.length} of ${result.ofw.nearbyCount})`
+                          : ""}
+                      </dt>
+                      <dd>
+                        <ul className="space-y-2">
+                          {result.ofw.nearest.map((water) => (
+                            <li
+                              key={`${water.name}-${water.type}-${water.distanceMiles}`}
+                              className="rounded-md border border-border/70 px-3 py-2"
+                            >
+                              <p className="font-medium text-foreground">
+                                {water.name}
+                              </p>
+                              <p className="mt-0.5 text-muted">
+                                {water.distanceMiles.toFixed(3)} mi
+                                {water.type ? ` · ${water.type}` : ""}
+                                {water.ruleId ? ` · ${water.ruleId}` : ""}
+                                {water.designated
+                                  ? ` · designated ${water.designated}`
+                                  : ""}
+                              </p>
+                            </li>
+                          ))}
+                        </ul>
+                      </dd>
+                    </div>
+                  )}
+                  <p className="text-xs text-muted">
+                    Outstanding Florida Waters have extra anti-degradation
+                    protection under FDEP water-quality rules. This is a
+                    mapped-waterbody screen, not a discharge-permit
+                    determination.
+                  </p>
+                  <SourceRows
+                    source={result.ofw.source}
+                    retrievedAt={result.ofw.retrievedAt}
+                  />
+                </>
+              ) : (
+                <p className="text-sm text-muted">
+                  {result.ofwError ??
+                    "Outstanding Florida Waters data is unavailable for this location."}
+                </p>
+              )}
+            </ResultSection>
           </dl>
         </article>
       )}

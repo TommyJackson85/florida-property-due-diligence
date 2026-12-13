@@ -12,6 +12,7 @@ import { lookupStormSurge } from "./surge";
 import { lookupLandUse } from "./landuse";
 import { lookupSeaLevelRise } from "./slr";
 import { lookupConservation } from "./conservation";
+import { lookupOfw } from "./ofw";
 
 const KNOWN_FLORIDA_ADDRESS = "100 SE 2nd St, Miami, FL";
 
@@ -162,6 +163,20 @@ describe("address property check", () => {
       "FDEP FL-SOLARIS Conservation / State Lands",
     );
     expect(Number.isNaN(Date.parse(conservation.retrievedAt))).toBe(false);
+
+    const ofw = await lookupOfw(geo.lat, geo.lon);
+
+    expect(ofw.searchRadiusMiles).toBe(1);
+    expect(typeof ofw.inOutstandingFloridaWater).toBe("boolean");
+    expect(ofw.inOutstandingFloridaWater).toBe(false);
+    expect(ofw.nearbyCount).toBeGreaterThan(0);
+    expect(ofw.nearest.length).toBeGreaterThan(0);
+    expect(ofw.nearest.length).toBeLessThanOrEqual(5);
+    expect(ofw.nearbyCount).toBeGreaterThanOrEqual(ofw.nearest.length);
+    expect(ofw.nearest[0]?.name.toLowerCase()).toMatch(/biscayne/);
+    expect(ofw.nearest[0]?.distanceMiles).toBeLessThanOrEqual(1);
+    expect(ofw.source).toBe("FDEP Outstanding Florida Waters");
+    expect(Number.isNaN(Date.parse(ofw.retrievedAt))).toBe(false);
   });
 
   it("returns a clear error for an invalid address", async () => {

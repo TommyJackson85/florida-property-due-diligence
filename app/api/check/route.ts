@@ -40,6 +40,7 @@ import {
   ConservationError,
   type ConservationResult,
 } from "@/lib/conservation";
+import { lookupOfw, OfwError, type OfwResult } from "@/lib/ofw";
 
 const MAX_ADDRESS_LENGTH = 200;
 
@@ -73,6 +74,8 @@ export type CheckSuccess = {
   seaLevelRiseError: string | null;
   conservation: ConservationResult | null;
   conservationError: string | null;
+  ofw: OfwResult | null;
+  ofwError: string | null;
 };
 
 export type CheckError = {
@@ -152,6 +155,7 @@ export async function POST(request: Request) {
       landUseResult,
       seaLevelRiseResult,
       conservationResult,
+      ofwResult,
     ] = await Promise.all([
       softLookup(
         () => lookupParcel(geo.lat, geo.lon),
@@ -210,6 +214,11 @@ export async function POST(request: Request) {
           error instanceof ConservationError,
         "Conservation / state lands data could not be retrieved for this location.",
       ),
+      softLookup(
+        () => lookupOfw(geo.lat, geo.lon),
+        (error): error is OfwError => error instanceof OfwError,
+        "Outstanding Florida Waters data could not be retrieved for this location.",
+      ),
     ]);
 
     const result: CheckSuccess = {
@@ -242,6 +251,8 @@ export async function POST(request: Request) {
       seaLevelRiseError: seaLevelRiseResult.error,
       conservation: conservationResult.value,
       conservationError: conservationResult.error,
+      ofw: ofwResult.value,
+      ofwError: ofwResult.error,
     };
 
     return NextResponse.json(result);
