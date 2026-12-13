@@ -75,8 +75,8 @@ export default function Home() {
         Property check
       </h1>
       <p className="mt-3 max-w-lg text-base text-muted">
-        Enter a US street address to see flood, parcel, evacuation, and Florida
-        Building Code wind design context when available.
+        Enter a US street address to see flood, parcel, evacuation, wind design,
+        and nearby FDEP cleanup / brownfield context when available.
       </p>
 
       <form onSubmit={onSubmit} className="mt-8 space-y-4">
@@ -106,7 +106,8 @@ export default function Home() {
 
       {loading && (
         <p className="animate-pulse-soft mt-6 text-sm text-muted">
-          Looking up address, flood, parcel, evacuation, and wind design data…
+          Looking up address, flood, parcel, evacuation, wind, and contamination
+          data…
         </p>
       )}
 
@@ -394,6 +395,107 @@ export default function Home() {
                 <p className="text-sm text-muted">
                   {result.windError ??
                     "Wind design data is unavailable for this location."}
+                </p>
+              )}
+            </div>
+
+            <div className="border-t border-border pt-3">
+              <h3 className="mb-2 text-sm font-semibold text-foreground">
+                Contamination / brownfields
+              </h3>
+              {result.contamination ? (
+                <div className="space-y-3">
+                  <div>
+                    <dt className="text-muted">
+                      Cleanup sites within{" "}
+                      {result.contamination.searchRadiusMiles} mi
+                    </dt>
+                    <dd
+                      className={`mt-0.5 font-semibold ${
+                        result.contamination.nearbyCount > 0
+                          ? "text-danger"
+                          : "text-ok"
+                      }`}
+                    >
+                      {result.contamination.nearbyCount}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-muted">In brownfield site</dt>
+                    <dd
+                      className={`mt-0.5 font-semibold ${
+                        result.contamination.inBrownfieldSite
+                          ? "text-danger"
+                          : "text-ok"
+                      }`}
+                    >
+                      {result.contamination.inBrownfieldSite ? "Yes" : "No"}
+                    </dd>
+                  </div>
+                  {result.contamination.brownfieldSiteName && (
+                    <div>
+                      <dt className="text-muted">Brownfield site</dt>
+                      <dd className="mt-0.5 font-medium">
+                        {result.contamination.brownfieldSiteName}
+                      </dd>
+                    </div>
+                  )}
+                  {result.contamination.brownfieldAreaName && (
+                    <div>
+                      <dt className="text-muted">Brownfield area</dt>
+                      <dd className="mt-0.5 font-medium">
+                        {result.contamination.brownfieldAreaName}
+                      </dd>
+                    </div>
+                  )}
+                  {result.contamination.nearest.length > 0 && (
+                    <div>
+                      <dt className="mb-1.5 text-muted">Nearest sites</dt>
+                      <dd>
+                        <ul className="space-y-2">
+                          {result.contamination.nearest.map((site) => (
+                            <li
+                              key={`${site.name}-${site.distanceMiles}`}
+                              className="rounded-md border border-border/70 px-3 py-2"
+                            >
+                              <p className="font-medium text-foreground">
+                                {site.name}
+                              </p>
+                              <p className="mt-0.5 text-muted">
+                                {site.distanceMiles.toFixed(3)} mi
+                                {site.status ? ` · ${site.status}` : ""}
+                                {site.category ? ` · ${site.category}` : ""}
+                              </p>
+                              {(site.address || site.city) && (
+                                <p className="mt-0.5 text-muted">
+                                  {[site.address, site.city]
+                                    .filter(Boolean)
+                                    .join(", ")}
+                                </p>
+                              )}
+                            </li>
+                          ))}
+                        </ul>
+                      </dd>
+                    </div>
+                  )}
+                  <div>
+                    <dt className="text-muted">Source</dt>
+                    <dd className="mt-0.5 font-medium">
+                      {result.contamination.source}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-muted">Retrieved</dt>
+                    <dd className="mt-0.5 font-medium">
+                      {formatRetrievedAt(result.contamination.retrievedAt)}
+                    </dd>
+                  </div>
+                </div>
+              ) : (
+                <p className="text-sm text-muted">
+                  {result.contaminationError ??
+                    "Contamination data is unavailable for this location."}
                 </p>
               )}
             </div>
