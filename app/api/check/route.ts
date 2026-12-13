@@ -18,6 +18,11 @@ import {
   SinkholeError,
   type SinkholeResult,
 } from "@/lib/sinkhole";
+import {
+  lookupWetlands,
+  WetlandsError,
+  type WetlandsResult,
+} from "@/lib/wetlands";
 
 const MAX_ADDRESS_LENGTH = 200;
 
@@ -39,6 +44,8 @@ export type CheckSuccess = {
   contaminationError: string | null;
   sinkhole: SinkholeResult | null;
   sinkholeError: string | null;
+  wetlands: WetlandsResult | null;
+  wetlandsError: string | null;
 };
 
 export type CheckError = {
@@ -106,35 +113,46 @@ export async function POST(request: Request) {
     const geo = await geocodeAddress(address);
     const flood = await lookupFloodHazard(geo.lat, geo.lon);
 
-    const [parcelResult, evacuationResult, windResult, contaminationResult, sinkholeResult] =
-      await Promise.all([
-        softLookup(
-          () => lookupParcel(geo.lat, geo.lon),
-          (error): error is ParcelError => error instanceof ParcelError,
-          "Parcel data could not be retrieved for this location.",
-        ),
-        softLookup(
-          () => lookupEvacuationZone(geo.lat, geo.lon),
-          (error): error is EvacError => error instanceof EvacError,
-          "Evacuation zone data could not be retrieved for this location.",
-        ),
-        softLookup(
-          () => lookupWindDesign(geo.lat, geo.lon),
-          (error): error is WindError => error instanceof WindError,
-          "Wind design data could not be retrieved for this location.",
-        ),
-        softLookup(
-          () => lookupContamination(geo.lat, geo.lon),
-          (error): error is ContaminationError =>
-            error instanceof ContaminationError,
-          "Contamination data could not be retrieved for this location.",
-        ),
-        softLookup(
-          () => lookupSinkhole(geo.lat, geo.lon),
-          (error): error is SinkholeError => error instanceof SinkholeError,
-          "Sinkhole / subsidence data could not be retrieved for this location.",
-        ),
-      ]);
+    const [
+      parcelResult,
+      evacuationResult,
+      windResult,
+      contaminationResult,
+      sinkholeResult,
+      wetlandsResult,
+    ] = await Promise.all([
+      softLookup(
+        () => lookupParcel(geo.lat, geo.lon),
+        (error): error is ParcelError => error instanceof ParcelError,
+        "Parcel data could not be retrieved for this location.",
+      ),
+      softLookup(
+        () => lookupEvacuationZone(geo.lat, geo.lon),
+        (error): error is EvacError => error instanceof EvacError,
+        "Evacuation zone data could not be retrieved for this location.",
+      ),
+      softLookup(
+        () => lookupWindDesign(geo.lat, geo.lon),
+        (error): error is WindError => error instanceof WindError,
+        "Wind design data could not be retrieved for this location.",
+      ),
+      softLookup(
+        () => lookupContamination(geo.lat, geo.lon),
+        (error): error is ContaminationError =>
+          error instanceof ContaminationError,
+        "Contamination data could not be retrieved for this location.",
+      ),
+      softLookup(
+        () => lookupSinkhole(geo.lat, geo.lon),
+        (error): error is SinkholeError => error instanceof SinkholeError,
+        "Sinkhole / subsidence data could not be retrieved for this location.",
+      ),
+      softLookup(
+        () => lookupWetlands(geo.lat, geo.lon),
+        (error): error is WetlandsError => error instanceof WetlandsError,
+        "Wetlands data could not be retrieved for this location.",
+      ),
+    ]);
 
     const result: CheckSuccess = {
       address: geo.address,
@@ -154,6 +172,8 @@ export async function POST(request: Request) {
       contaminationError: contaminationResult.error,
       sinkhole: sinkholeResult.value,
       sinkholeError: sinkholeResult.error,
+      wetlands: wetlandsResult.value,
+      wetlandsError: wetlandsResult.error,
     };
 
     return NextResponse.json(result);

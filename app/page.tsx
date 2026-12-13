@@ -23,6 +23,12 @@ function formatSqFt(value: number): string {
   return new Intl.NumberFormat("en-US").format(value);
 }
 
+function formatAcres(value: number): string {
+  return new Intl.NumberFormat("en-US", {
+    maximumFractionDigits: value >= 10 ? 1 : 2,
+  }).format(value);
+}
+
 export default function Home() {
   const [address, setAddress] = useState("");
   const [loading, setLoading] = useState(false);
@@ -76,7 +82,8 @@ export default function Home() {
       </h1>
       <p className="mt-3 max-w-lg text-base text-muted">
         Enter a US street address to see flood, parcel, evacuation, wind design,
-        contamination, and sinkhole / subsidence context when available.
+        contamination, sinkhole / subsidence, and wetlands context when
+        available.
       </p>
 
       <form onSubmit={onSubmit} className="mt-8 space-y-4">
@@ -107,7 +114,7 @@ export default function Home() {
       {loading && (
         <p className="animate-pulse-soft mt-6 text-sm text-muted">
           Looking up address, flood, parcel, evacuation, wind, contamination,
-          and sinkhole data…
+          sinkhole, and wetlands data…
         </p>
       )}
 
@@ -628,6 +635,115 @@ export default function Home() {
                 <p className="text-sm text-muted">
                   {result.sinkholeError ??
                     "Sinkhole / subsidence data is unavailable for this location."}
+                </p>
+              )}
+            </div>
+
+            <div className="border-t border-border pt-3">
+              <h3 className="mb-2 text-sm font-semibold text-foreground">
+                Wetlands (NWI)
+              </h3>
+              {result.wetlands ? (
+                <div className="space-y-3">
+                  <div>
+                    <dt className="text-muted">In mapped wetland</dt>
+                    <dd
+                      className={`mt-0.5 font-semibold ${
+                        result.wetlands.inWetland ? "text-danger" : "text-ok"
+                      }`}
+                    >
+                      {result.wetlands.inWetland ? "Yes" : "No"}
+                    </dd>
+                  </div>
+                  {result.wetlands.wetlandType && (
+                    <div>
+                      <dt className="text-muted">Wetland type</dt>
+                      <dd className="mt-0.5 font-semibold">
+                        {result.wetlands.wetlandType}
+                      </dd>
+                    </div>
+                  )}
+                  {result.wetlands.attribute && (
+                    <div>
+                      <dt className="text-muted">NWI attribute</dt>
+                      <dd className="mt-0.5 font-medium">
+                        {result.wetlands.attribute}
+                      </dd>
+                    </div>
+                  )}
+                  {result.wetlands.acres != null && (
+                    <div>
+                      <dt className="text-muted">Mapped polygon acres</dt>
+                      <dd className="mt-0.5 font-medium">
+                        {formatAcres(result.wetlands.acres)}
+                      </dd>
+                    </div>
+                  )}
+                  <div>
+                    <dt className="text-muted">
+                      Wetlands within {result.wetlands.searchRadiusMiles} mi
+                    </dt>
+                    <dd
+                      className={`mt-0.5 font-semibold ${
+                        result.wetlands.nearbyCount > 0
+                          ? "text-danger"
+                          : "text-ok"
+                      }`}
+                    >
+                      {result.wetlands.nearbyCount}
+                    </dd>
+                  </div>
+                  {result.wetlands.nearest.length > 0 && (
+                    <div>
+                      <dt className="mb-1.5 text-muted">
+                        Nearest wetlands
+                        {result.wetlands.nearbyCount >
+                        result.wetlands.nearest.length
+                          ? ` (showing ${result.wetlands.nearest.length} of ${result.wetlands.nearbyCount})`
+                          : ""}
+                      </dt>
+                      <dd>
+                        <ul className="space-y-2">
+                          {result.wetlands.nearest.map((wetland) => (
+                            <li
+                              key={`${wetland.attribute}-${wetland.distanceMiles}-${wetland.acres}`}
+                              className="rounded-md border border-border/70 px-3 py-2"
+                            >
+                              <p className="font-medium text-foreground">
+                                {wetland.wetlandType}
+                              </p>
+                              <p className="mt-0.5 text-muted">
+                                {wetland.distanceMiles.toFixed(3)} mi
+                                {wetland.attribute
+                                  ? ` · ${wetland.attribute}`
+                                  : ""}
+                                {wetland.acres != null
+                                  ? ` · ${formatAcres(wetland.acres)} acres`
+                                  : ""}
+                              </p>
+                            </li>
+                          ))}
+                        </ul>
+                      </dd>
+                    </div>
+                  )}
+                  <div>
+                    <dt className="text-muted">Source</dt>
+                    <dd className="mt-0.5 font-medium">
+                      {result.wetlands.source}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-muted">Retrieved</dt>
+                    <dd className="mt-0.5 font-medium">
+                      {formatRetrievedAt(result.wetlands.retrievedAt)}
+                    </dd>
+                  </div>
+                </div>
+              ) : (
+                <p className="text-sm text-muted">
+                  {result.wetlandsError ??
+                    "Wetlands data is unavailable for this location."}
                 </p>
               )}
             </div>

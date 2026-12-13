@@ -15,11 +15,11 @@ const fraunces = Fraunces({
 export const metadata: Metadata = {
   title: "Florida Property Due Diligence — Property Check",
   description:
-    "Informational flood, parcel, evacuation, wind, contamination, and sinkhole checks for Florida properties.",
+    "Informational flood, parcel, evacuation, wind, contamination, sinkhole, and wetlands checks for Florida properties.",
 };
 
 const DISCLAIMER =
-  "Informational only, not legal, financial or insurance advice. Uses FEMA NFHL, Florida DOR cadastral, FDEM Know Your Zone, FBC/ASCE 7-22 wind contours, FDEP cleanup/brownfield data, and Florida Geological Survey subsidence / sinkhole-type data; not endorsed by FEMA, FDOR, FDEM, the Florida Building Commission, FDEP, or FGS. Verify with a licensed professional.";
+  "Informational only, not legal, financial or insurance advice. Uses FEMA NFHL, Florida DOR cadastral, FDEM Know Your Zone, FBC/ASCE 7-22 wind contours, FDEP cleanup/brownfield data, Florida Geological Survey subsidence / sinkhole-type data, and USFWS National Wetlands Inventory; not endorsed by FEMA, FDOR, FDEM, the Florida Building Commission, FDEP, FGS, or USFWS. Verify with a licensed professional.";
 
 export default function RootLayout({
   children,
