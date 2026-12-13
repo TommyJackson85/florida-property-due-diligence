@@ -1,6 +1,6 @@
 # Florida Property Due Diligence — Property Check
 
-Florida property due-diligence tool: enter an address, get FEMA flood zone data, Florida DOR parcel details, hurricane evacuation zone, FBC/ASCE wind design context, nearby FDEP cleanup / brownfield sites, Florida Geological Survey sinkhole / subsidence context, USFWS National Wetlands Inventory context, FDEP Coastal Construction Control Line proximity, FDEM/RPC storm surge (SLOSH MOM) zones, FDEP statewide FLUCCS land use / land cover, NOAA sea level rise inundation screening, FDEP FL-SOLARIS conservation / state lands context, Outstanding Florida Waters screening, FDEP Environmental Resource Permits nearby, FDEP storage tank (STCM) facilities / petroleum discharges, FDEP CHAZ hazardous-waste facilities, FDEP Institutional Controls Registry sites, FDEP Impaired Waters (IWR / TMDL) screening, FDEP Underground Injection Control wells, FDEP WAFR wastewater / NPDES stormwater facilities, FDEP Public Water Supply plants, wells, and lead service line inventories, FDEP Aquatic Preserves / public beach access, FDEP septic-system inventory points, and FDEP Statewide BMAP / alternative restoration plans.
+Florida property due-diligence tool: enter an address, get FEMA flood zone data, Florida DOR parcel details, hurricane evacuation zone, FBC/ASCE wind design context, nearby FDEP cleanup / brownfield sites, Florida Geological Survey sinkhole / subsidence context, USFWS National Wetlands Inventory context, FDEP Coastal Construction Control Line proximity, FDEM/RPC storm surge (SLOSH MOM) zones, FDEP statewide FLUCCS land use / land cover, NOAA sea level rise inundation screening, FDEP FL-SOLARIS conservation / state lands context, Outstanding Florida Waters screening, FDEP Environmental Resource Permits nearby, FDEP storage tank (STCM) facilities / petroleum discharges, FDEP CHAZ hazardous-waste facilities, FDEP Institutional Controls Registry sites, FDEP Impaired Waters (IWR / TMDL) screening, FDEP Underground Injection Control wells, FDEP WAFR wastewater / NPDES stormwater facilities, FDEP Public Water Supply plants, wells, and lead service line inventories, FDEP Aquatic Preserves / public beach access, FDEP septic-system inventory points, FDEP Statewide BMAP / alternative restoration plans, and FDEP Mitigation Banks.
 
 **Stack:** Next.js (App Router) + TypeScript + Tailwind. No database, auth, or payments yet.
 
@@ -31,7 +31,8 @@ Florida property due-diligence tool: enter an address, get FEMA flood zone data,
 23. Queries [FDEP Aquatic Preserves](https://ca.dep.state.fl.us/arcgis/rest/services/OpenData/AQUATIC_PRESERVES/MapServer) at the point, nearby preserves within 1 mile, and public beach access sites within 1 mile.
 24. Queries [FDEP Septic Systems](https://ca.dep.state.fl.us/arcgis/rest/services/OpenData/SEPTIC_SYSTEMS/MapServer) inventory points within 1 mile.
 25. Queries [FDEP Statewide BMAP](https://ca.dep.state.fl.us/arcgis/rest/services/OpenData/STATEWIDE_BMAP/MapServer) Basin Management Action Plans, springs priority focus areas, and alternative restoration plans at the point and within 5 miles.
-26. Shows a result card with an at-a-glance risk summary, collapsible detail sections, and plain-language notes for common flood / surge / FLUCCS codes.
+26. Queries [FDEP Mitigation Banks](https://ca.dep.state.fl.us/arcgis/rest/services/OpenData/MITIGATION_BANKS/MapServer) service areas at the point and bank polygons within 25 miles.
+27. Shows a result card with an at-a-glance risk summary, collapsible detail sections, and plain-language notes for common flood / surge / FLUCCS codes.
 
 No API keys are required.
 
@@ -52,7 +53,7 @@ Open [http://localhost:3000](http://localhost:3000).
 { "address": "100 SE 2nd St, Miami, FL" }
 ```
 
-Success response includes flood fields plus optional `parcel`, `evacuation`, `wind`, `contamination`, `sinkhole`, `wetlands`, `cccl`, `surge`, `landUse`, `seaLevelRise`, `conservation`, `ofw`, `erp`, `tanks`, `hazwaste`, `icr`, `impaired`, `uic`, `wafr`, `pws`, `aquatic`, `septic`, and `bmap` objects (each with a matching `*Error` string when the soft lookup fails).
+Success response includes flood fields plus optional `parcel`, `evacuation`, `wind`, `contamination`, `sinkhole`, `wetlands`, `cccl`, `surge`, `landUse`, `seaLevelRise`, `conservation`, `ofw`, `erp`, `tanks`, `hazwaste`, `icr`, `impaired`, `uic`, `wafr`, `pws`, `aquatic`, `septic`, `bmap`, and `mitigation` objects (each with a matching `*Error` string when the soft lookup fails).
 
 ## Tests
 
@@ -60,8 +61,8 @@ Success response includes flood fields plus optional `parcel`, `evacuation`, `wi
 npm test
 ```
 
-Vitest covers a known Florida address (live Census + FEMA + DOR + FDEM + wind + FDEP + FGS + NWI + CCCL + surge + FLUCCS + SLR + conservation lands + OFW + ERP + STCM tanks + CHAZ + ICR + impaired waters + UIC + WAFR wastewater + PWS + aquatic preserves + septic systems + BMAP / restoration plans) and an invalid address.
+Vitest covers a known Florida address (live Census + FEMA + DOR + FDEM + wind + FDEP + FGS + NWI + CCCL + surge + FLUCCS + SLR + conservation lands + OFW + ERP + STCM tanks + CHAZ + ICR + impaired waters + UIC + WAFR wastewater + PWS + aquatic preserves + septic systems + BMAP / restoration plans + mitigation banks) and an invalid address.
 
 ## Disclaimer
 
-Informational only, not legal, financial or insurance advice. Uses FEMA NFHL, Florida DOR cadastral, FDEM Know Your Zone and storm surge zones, FBC/ASCE 7-22 wind contours, FDEP cleanup/brownfield, CCCL, FLUCCS land-use, FL-SOLARIS conservation / state lands, Outstanding Florida Waters, Environmental Resource Permit, STCM storage-tank, CHAZ hazardous-waste, Institutional Controls Registry, Impaired Waters, Underground Injection Control, WAFR wastewater / NPDES stormwater, Public Water Supply (PWS / LSLI), Aquatic Preserves / public beach access, septic-system inventory, and Statewide BMAP / alternative restoration plan data, Florida Geological Survey subsidence / sinkhole-type data, USFWS National Wetlands Inventory, and NOAA sea level rise screening data; not endorsed by FEMA, FDOR, FDEM, the Florida Building Commission, FDEP, FGS, USFWS, or NOAA. Verify with a licensed professional.
+Informational only, not legal, financial or insurance advice. Uses FEMA NFHL, Florida DOR cadastral, FDEM Know Your Zone and storm surge zones, FBC/ASCE 7-22 wind contours, FDEP cleanup/brownfield, CCCL, FLUCCS land-use, FL-SOLARIS conservation / state lands, Outstanding Florida Waters, Environmental Resource Permit, STCM storage-tank, CHAZ hazardous-waste, Institutional Controls Registry, Impaired Waters, Underground Injection Control, WAFR wastewater / NPDES stormwater, Public Water Supply (PWS / LSLI), Aquatic Preserves / public beach access, septic-system inventory, Statewide BMAP / alternative restoration plan, and Mitigation Banks data, Florida Geological Survey subsidence / sinkhole-type data, USFWS National Wetlands Inventory, and NOAA sea level rise screening data; not endorsed by FEMA, FDOR, FDEM, the Florida Building Commission, FDEP, FGS, USFWS, or NOAA. Verify with a licensed professional.
