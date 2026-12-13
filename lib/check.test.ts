@@ -4,11 +4,12 @@ import { lookupFloodHazard } from "./fema";
 import { lookupParcel } from "./parcel";
 import { lookupEvacuationZone } from "./evac";
 import { lookupWindDesign } from "./wind";
+import { lookupContamination } from "./contamination";
 
 const KNOWN_FLORIDA_ADDRESS = "100 SE 2nd St, Miami, FL";
 
 describe("address property check", () => {
-  it("geocodes a known Florida address and returns flood, parcel, evacuation, and wind data", async () => {
+  it("geocodes a known Florida address and returns core due-diligence layers", async () => {
     const geo = await geocodeAddress(KNOWN_FLORIDA_ADDRESS);
 
     expect(geo.lat).toBeTypeOf("number");
@@ -49,6 +50,16 @@ describe("address property check", () => {
       "Florida Building Code / ASCE 7-22 wind contours (FGDL)",
     );
     expect(Number.isNaN(Date.parse(wind.retrievedAt))).toBe(false);
+
+    const contamination = await lookupContamination(geo.lat, geo.lon);
+
+    expect(contamination.searchRadiusMiles).toBe(0.5);
+    expect(contamination.nearbyCount).toBeGreaterThan(0);
+    expect(contamination.nearest.length).toBeGreaterThan(0);
+    expect(contamination.nearest[0]?.name.length).toBeGreaterThan(0);
+    expect(contamination.nearest[0]?.distanceMiles).toBeLessThanOrEqual(0.5);
+    expect(contamination.source).toBe("FDEP Open Data Cleanup / Brownfields");
+    expect(Number.isNaN(Date.parse(contamination.retrievedAt))).toBe(false);
   });
 
   it("returns a clear error for an invalid address", async () => {

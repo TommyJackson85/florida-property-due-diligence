@@ -8,6 +8,11 @@ import {
   type EvacuationResult,
 } from "@/lib/evac";
 import { lookupWindDesign, WindError, type WindResult } from "@/lib/wind";
+import {
+  lookupContamination,
+  ContaminationError,
+  type ContaminationResult,
+} from "@/lib/contamination";
 
 export type CheckSuccess = {
   address: string;
@@ -23,6 +28,8 @@ export type CheckSuccess = {
   evacuationError: string | null;
   wind: WindResult | null;
   windError: string | null;
+  contamination: ContaminationResult | null;
+  contaminationError: string | null;
 };
 
 export type CheckError = {
@@ -97,6 +104,19 @@ export async function POST(request: Request) {
       }
     }
 
+    let contamination: ContaminationResult | null = null;
+    let contaminationError: string | null = null;
+    try {
+      contamination = await lookupContamination(geo.lat, geo.lon);
+    } catch (error) {
+      if (error instanceof ContaminationError) {
+        contaminationError = error.message;
+      } else {
+        contaminationError =
+          "Contamination data could not be retrieved for this location.";
+      }
+    }
+
     const result: CheckSuccess = {
       address: geo.address,
       lat: geo.lat,
@@ -111,6 +131,8 @@ export async function POST(request: Request) {
       evacuationError,
       wind,
       windError,
+      contamination,
+      contaminationError,
     };
 
     return NextResponse.json(result);
