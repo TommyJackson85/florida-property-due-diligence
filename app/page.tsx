@@ -2074,6 +2074,168 @@ export default function Home() {
                 </p>
               )}
             </ResultSection>
+
+            <ResultSection
+              title="Injection wells"
+              badge={
+                result.uic?.nearbyClassIFacilityCount
+                  ? "Class I nearby"
+                  : result.uic
+                    ? `${result.uic.nearbyClassVFacilityCount} Class V nearby`
+                    : "Unavailable"
+              }
+              tone={
+                (result.uic?.nearbyClassIFacilityCount ?? 0) > 0 ||
+                (result.uic?.nearbyClassVFacilityCount ?? 0) > 0
+                  ? "attention"
+                  : "ok"
+              }
+              defaultOpen={sectionDefaultOpen(result, "uic")}
+            >
+              {result.uic ? (
+                <>
+                  <div>
+                    <dt className="text-muted">
+                      Class V facilities within{" "}
+                      {result.uic.classVSearchRadiusMiles} mi
+                    </dt>
+                    <dd
+                      className={`mt-0.5 font-semibold ${
+                        result.uic.nearbyClassVFacilityCount > 0
+                          ? "text-danger"
+                          : "text-ok"
+                      }`}
+                    >
+                      {result.uic.nearbyClassVFacilityCount}
+                      {result.uic.nearbyClassVWellCount > 0
+                        ? ` (${result.uic.nearbyClassVWellCount} wells)`
+                        : ""}
+                    </dd>
+                  </div>
+                  {result.uic.nearestClassV.length > 0 && (
+                    <div>
+                      <dt className="mb-1.5 text-muted">
+                        Nearest Class V facilities
+                        {result.uic.nearbyClassVFacilityCount >
+                        result.uic.nearestClassV.length
+                          ? ` (showing ${result.uic.nearestClassV.length} of ${result.uic.nearbyClassVFacilityCount})`
+                          : ""}
+                      </dt>
+                      <dd>
+                        <ul className="space-y-2">
+                          {result.uic.nearestClassV.map((facility) => (
+                            <li
+                              key={`${facility.facilityId}-${facility.name}-${facility.distanceMiles}`}
+                              className="rounded-md border border-border/70 px-3 py-2"
+                            >
+                              <p className="font-medium text-foreground">
+                                {facility.name}
+                              </p>
+                              <p className="mt-0.5 text-muted">
+                                {facility.distanceMiles.toFixed(3)} mi
+                                {facility.wellType
+                                  ? ` · ${facility.wellType}`
+                                  : ""}
+                                {facility.wellCount > 1
+                                  ? ` · ${facility.wellCount} wells`
+                                  : ""}
+                                {facility.facilityStatus
+                                  ? ` · ${facility.facilityStatus}`
+                                  : ""}
+                              </p>
+                              {(facility.address || facility.city) && (
+                                <p className="mt-0.5 text-muted">
+                                  {[facility.address, facility.city]
+                                    .filter(Boolean)
+                                    .join(", ")}
+                                </p>
+                              )}
+                            </li>
+                          ))}
+                        </ul>
+                      </dd>
+                    </div>
+                  )}
+                  <div>
+                    <dt className="text-muted">
+                      Class I facilities within{" "}
+                      {result.uic.classISearchRadiusMiles} mi
+                    </dt>
+                    <dd
+                      className={`mt-0.5 font-semibold ${
+                        result.uic.nearbyClassIFacilityCount > 0
+                          ? "text-danger"
+                          : "text-ok"
+                      }`}
+                    >
+                      {result.uic.nearbyClassIFacilityCount}
+                      {result.uic.nearbyClassIWellCount > 0
+                        ? ` (${result.uic.nearbyClassIWellCount} wells)`
+                        : ""}
+                    </dd>
+                  </div>
+                  {result.uic.nearestClassI.length > 0 && (
+                    <div>
+                      <dt className="mb-1.5 text-muted">
+                        Nearest Class I facilities
+                        {result.uic.nearbyClassIFacilityCount >
+                        result.uic.nearestClassI.length
+                          ? ` (showing ${result.uic.nearestClassI.length} of ${result.uic.nearbyClassIFacilityCount})`
+                          : ""}
+                      </dt>
+                      <dd>
+                        <ul className="space-y-2">
+                          {result.uic.nearestClassI.map((facility) => (
+                            <li
+                              key={`${facility.facilityId}-${facility.name}-${facility.distanceMiles}`}
+                              className="rounded-md border border-border/70 px-3 py-2"
+                            >
+                              <p className="font-medium text-foreground">
+                                {facility.name}
+                              </p>
+                              <p className="mt-0.5 text-muted">
+                                {facility.distanceMiles.toFixed(3)} mi
+                                {facility.wellType
+                                  ? ` · ${facility.wellType}`
+                                  : ""}
+                                {facility.wellCount > 1
+                                  ? ` · ${facility.wellCount} wells`
+                                  : ""}
+                                {facility.facilityStatus
+                                  ? ` · ${facility.facilityStatus}`
+                                  : ""}
+                              </p>
+                              {(facility.address || facility.city) && (
+                                <p className="mt-0.5 text-muted">
+                                  {[facility.address, facility.city]
+                                    .filter(Boolean)
+                                    .join(", ")}
+                                </p>
+                              )}
+                            </li>
+                          ))}
+                        </ul>
+                      </dd>
+                    </div>
+                  )}
+                  <p className="text-xs text-muted">
+                    FDEP Underground Injection Control — Class V wells are
+                    typically stormwater drainage or aquifer storage; Class I
+                    wells inject industrial or municipal wastewater into deep
+                    formations. Screening only, not a well-construction file.
+                  </p>
+                  <SourceRows
+                    source={result.uic.source}
+                    retrievedAt={result.uic.retrievedAt}
+                  />
+                </>
+              ) : (
+                <p className="text-sm text-muted">
+                  {result.uicError ??
+                    "Underground injection well data is unavailable for this location."}
+                </p>
+              )}
+            </ResultSection>
           </dl>
         </article>
       )}

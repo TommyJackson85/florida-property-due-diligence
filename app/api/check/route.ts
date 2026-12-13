@@ -54,6 +54,7 @@ import {
   ImpairedError,
   type ImpairedResult,
 } from "@/lib/impaired";
+import { lookupUic, UicError, type UicResult } from "@/lib/uic";
 
 const MAX_ADDRESS_LENGTH = 200;
 
@@ -99,6 +100,8 @@ export type CheckSuccess = {
   icrError: string | null;
   impaired: ImpairedResult | null;
   impairedError: string | null;
+  uic: UicResult | null;
+  uicError: string | null;
 };
 
 export type CheckError = {
@@ -184,6 +187,7 @@ export async function POST(request: Request) {
       hazwasteResult,
       icrResult,
       impairedResult,
+      uicResult,
     ] = await Promise.all([
       softLookup(
         () => lookupParcel(geo.lat, geo.lon),
@@ -272,6 +276,11 @@ export async function POST(request: Request) {
         (error): error is ImpairedError => error instanceof ImpairedError,
         "Impaired waters data could not be retrieved for this location.",
       ),
+      softLookup(
+        () => lookupUic(geo.lat, geo.lon),
+        (error): error is UicError => error instanceof UicError,
+        "Underground injection well data could not be retrieved for this location.",
+      ),
     ]);
 
     const result: CheckSuccess = {
@@ -316,6 +325,8 @@ export async function POST(request: Request) {
       icrError: icrResult.error,
       impaired: impairedResult.value,
       impairedError: impairedResult.error,
+      uic: uicResult.value,
+      uicError: uicResult.error,
     };
 
     return NextResponse.json(result);
