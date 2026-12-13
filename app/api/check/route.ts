@@ -19,6 +19,8 @@ import {
   type SinkholeResult,
 } from "@/lib/sinkhole";
 
+const MAX_ADDRESS_LENGTH = 200;
+
 export type CheckSuccess = {
   address: string;
   lat: number;
@@ -42,6 +44,21 @@ export type CheckSuccess = {
 export type CheckError = {
   error: string;
 };
+
+async function softLookup<T>(
+  run: () => Promise<T>,
+  isExpectedError: (error: unknown) => error is Error,
+  fallbackMessage: string,
+): Promise<{ value: T | null; error: string | null }> {
+  try {
+    return { value: await run(), error: null };
+  } catch (error) {
+    if (isExpectedError(error)) {
+      return { value: null, error: error.message };
+    }
+    return { value: null, error: fallbackMessage };
+  }
+}
 
 export async function POST(request: Request) {
   let body: unknown;
@@ -69,73 +86,55 @@ export async function POST(request: Request) {
     );
   }
 
+  if (address.trim().length === 0) {
+    return NextResponse.json<CheckError>(
+      { error: "Please enter an address to check." },
+      { status: 400 },
+    );
+  }
+
+  if (address.length > MAX_ADDRESS_LENGTH) {
+    return NextResponse.json<CheckError>(
+      {
+        error: `Please enter an address of ${MAX_ADDRESS_LENGTH} characters or fewer.`,
+      },
+      { status: 400 },
+    );
+  }
+
   try {
     const geo = await geocodeAddress(address);
     const flood = await lookupFloodHazard(geo.lat, geo.lon);
 
-    let parcel: ParcelResult | null = null;
-    let parcelError: string | null = null;
-    try {
-      parcel = await lookupParcel(geo.lat, geo.lon);
-    } catch (error) {
-      if (error instanceof ParcelError) {
-        parcelError = error.message;
-      } else {
-        parcelError = "Parcel data could not be retrieved for this location.";
-      }
-    }
-
-    let evacuation: EvacuationResult | null = null;
-    let evacuationError: string | null = null;
-    try {
-      evacuation = await lookupEvacuationZone(geo.lat, geo.lon);
-    } catch (error) {
-      if (error instanceof EvacError) {
-        evacuationError = error.message;
-      } else {
-        evacuationError =
-          "Evacuation zone data could not be retrieved for this location.";
-      }
-    }
-
-    let wind: WindResult | null = null;
-    let windError: string | null = null;
-    try {
-      wind = await lookupWindDesign(geo.lat, geo.lon);
-    } catch (error) {
-      if (error instanceof WindError) {
-        windError = error.message;
-      } else {
-        windError =
-          "Wind design data could not be retrieved for this location.";
-      }
-    }
-
-    let contamination: ContaminationResult | null = null;
-    let contaminationError: string | null = null;
-    try {
-      contamination = await lookupContamination(geo.lat, geo.lon);
-    } catch (error) {
-      if (error instanceof ContaminationError) {
-        contaminationError = error.message;
-      } else {
-        contaminationError =
-          "Contamination data could not be retrieved for this location.";
-      }
-    }
-
-    let sinkhole: SinkholeResult | null = null;
-    let sinkholeError: string | null = null;
-    try {
-      sinkhole = await lookupSinkhole(geo.lat, geo.lon);
-    } catch (error) {
-      if (error instanceof SinkholeError) {
-        sinkholeError = error.message;
-      } else {
-        sinkholeError =
-          "Sinkhole / subsidence data could not be retrieved for this location.";
-      }
-    }
+    const [parcelResult, evacuationResult, windResult, contaminationResult, sinkholeResult] =
+      await Promise.all([
+        softLookup(
+          () => lookupParcel(geo.lat, geo.lon),
+          (error): error is ParcelError => error instanceof ParcelError,
+          "Parcel data could not be retrieved for this location.",
+        ),
+        softLookup(
+          () => lookupEvacuationZone(geo.lat, geo.lon),
+          (error): error is EvacError => error instanceof EvacError,
+          "Evacuation zone data could not be retrieved for this location.",
+        ),
+        softLookup(
+          () => lookupWindDesign(geo.lat, geo.lon),
+          (error): error is WindError => error instanceof WindError,
+          "Wind design data could not be retrieved for this location.",
+        ),
+        softLookup(
+          () => lookupContamination(geo.lat, geo.lon),
+          (error): error is ContaminationError =>
+            error instanceof ContaminationError,
+          "Contamination data could not be retrieved for this location.",
+        ),
+        softLookup(
+          () => lookupSinkhole(geo.lat, geo.lon),
+          (error): error is SinkholeError => error instanceof SinkholeError,
+          "Sinkhole / subsidence data could not be retrieved for this location.",
+        ),
+      ]);
 
     const result: CheckSuccess = {
       address: geo.address,
@@ -145,16 +144,16 @@ export async function POST(request: Request) {
       inSpecialFloodHazardArea: flood.inSpecialFloodHazardArea,
       source: flood.source,
       retrievedAt: flood.retrievedAt,
-      parcel,
-      parcelError,
-      evacuation,
-      evacuationError,
-      wind,
-      windError,
-      contamination,
-      contaminationError,
-      sinkhole,
-      sinkholeError,
+      parcel: parcelResult.value,
+      parcelError: parcelResult.error,
+      evacuation: evacuationResult.value,
+      evacuationError: evacuationResult.error,
+      wind: windResult.value,
+      windError: windResult.error,
+      contamination: contaminationResult.value,
+      contaminationError: contaminationResult.error,
+      sinkhole: sinkholeResult.value,
+      sinkholeError: sinkholeResult.error,
     };
 
     return NextResponse.json(result);
@@ -162,7 +161,7 @@ export async function POST(request: Request) {
     if (error instanceof GeocodeError || error instanceof FemaError) {
       return NextResponse.json<CheckError>(
         { error: error.message },
-        { status: 400 },
+        { status: error.status },
       );
     }
 

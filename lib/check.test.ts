@@ -57,8 +57,13 @@ describe("address property check", () => {
     expect(contamination.searchRadiusMiles).toBe(0.5);
     expect(contamination.nearbyCount).toBeGreaterThan(0);
     expect(contamination.nearest.length).toBeGreaterThan(0);
+    expect(contamination.nearest.length).toBeLessThanOrEqual(5);
+    expect(contamination.nearbyCount).toBeGreaterThanOrEqual(
+      contamination.nearest.length,
+    );
     expect(contamination.nearest[0]?.name.length).toBeGreaterThan(0);
     expect(contamination.nearest[0]?.distanceMiles).toBeLessThanOrEqual(0.5);
+    expect(typeof contamination.inBrownfieldSite).toBe("boolean");
     expect(contamination.source).toBe("FDEP Open Data Cleanup / Brownfields");
     expect(Number.isNaN(Date.parse(contamination.retrievedAt))).toBe(false);
 
@@ -66,7 +71,8 @@ describe("address property check", () => {
 
     expect(sinkhole.searchRadiusMiles).toBe(2);
     expect(Array.isArray(sinkhole.nearest)).toBe(true);
-    expect(sinkhole.nearbyCount).toBe(sinkhole.nearest.length);
+    expect(sinkhole.nearest.length).toBeLessThanOrEqual(5);
+    expect(sinkhole.nearbyCount).toBeGreaterThanOrEqual(sinkhole.nearest.length);
     expect(sinkhole.sinkholeTypeArea).toMatch(/^Area\s+[IVX]+$/i);
     expect(sinkhole.sinkholeTypeSummary?.length).toBeGreaterThan(0);
     expect(sinkhole.source).toBe(

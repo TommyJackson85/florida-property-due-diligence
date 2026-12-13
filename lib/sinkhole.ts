@@ -315,7 +315,7 @@ async function lookupNearbyIncidents(
   lat: number,
   lon: number,
   timeoutMs: number,
-): Promise<NearbySubsidenceIncident[]> {
+): Promise<{ nearbyCount: number; nearest: NearbySubsidenceIncident[] }> {
   const layerId = await findLayerId(
     SUBSIDENCE_MAP_SERVER,
     SUBSIDENCE_LAYER_NAME,
@@ -381,7 +381,10 @@ async function lookupNearbyIncidents(
   }
 
   scored.sort((a, b) => a.distanceMiles - b.distanceMiles);
-  return scored.slice(0, MAX_NEARBY);
+  return {
+    nearbyCount: scored.length,
+    nearest: scored.slice(0, MAX_NEARBY),
+  };
 }
 
 async function lookupSinkholeTypeAtPoint(
@@ -437,15 +440,15 @@ export async function lookupSinkhole(
   lon: number,
   timeoutMs = DEFAULT_TIMEOUT_MS,
 ): Promise<SinkholeResult> {
-  const [nearest, sinkholeType] = await Promise.all([
+  const [nearby, sinkholeType] = await Promise.all([
     lookupNearbyIncidents(lat, lon, timeoutMs),
     lookupSinkholeTypeAtPoint(lat, lon, timeoutMs),
   ]);
 
   return {
     searchRadiusMiles: SEARCH_RADIUS_MILES,
-    nearbyCount: nearest.length,
-    nearest,
+    nearbyCount: nearby.nearbyCount,
+    nearest: nearby.nearest,
     sinkholeTypeArea: sinkholeType.area,
     sinkholeTypeSummary: sinkholeType.summary,
     sinkholeTypeDetail: sinkholeType.detail,
