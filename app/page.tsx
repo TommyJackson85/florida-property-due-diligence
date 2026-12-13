@@ -2,6 +2,14 @@
 
 import { FormEvent, useState } from "react";
 import type { CheckError, CheckSuccess } from "./api/check/route";
+import { ResultSection } from "./components/ResultSection";
+import { RiskSummary } from "./components/RiskSummary";
+import {
+  floodZoneNote,
+  fluccsLevel1Note,
+  surgeCategoryNote,
+} from "@/lib/glossaries";
+import { buildRiskSummary, sectionDefaultOpen } from "@/lib/risk-summary";
 
 type ResultState = CheckSuccess | null;
 
@@ -27,6 +35,27 @@ function formatAcres(value: number): string {
   return new Intl.NumberFormat("en-US", {
     maximumFractionDigits: value >= 10 ? 1 : 2,
   }).format(value);
+}
+
+function SourceRows({
+  source,
+  retrievedAt,
+}: {
+  source: string;
+  retrievedAt: string;
+}) {
+  return (
+    <>
+      <div>
+        <dt className="text-muted">Source</dt>
+        <dd className="mt-0.5 font-medium">{source}</dd>
+      </div>
+      <div>
+        <dt className="text-muted">Retrieved</dt>
+        <dd className="mt-0.5 font-medium">{formatRetrievedAt(retrievedAt)}</dd>
+      </div>
+    </>
+  );
 }
 
 export default function Home() {
@@ -69,6 +98,15 @@ export default function Home() {
     }
   }
 
+  const summaryItems = result ? buildRiskSummary(result) : [];
+  const floodNote = result ? floodZoneNote(result.floodZone) : null;
+  const surgeNote = result?.surge
+    ? surgeCategoryNote(result.surge.category)
+    : null;
+  const landUseNote = result?.landUse
+    ? fluccsLevel1Note(result.landUse.level1Code)
+    : null;
+
   return (
     <div className="animate-fade-up">
       <p className="mb-2 text-sm font-medium tracking-wide text-accent">
@@ -81,9 +119,8 @@ export default function Home() {
         Property check
       </h1>
       <p className="mt-3 max-w-lg text-base text-muted">
-        Enter a US street address to see flood, parcel, evacuation, wind,
-        contamination, sinkhole, wetlands, CCCL, storm surge, and land use
-        context when available.
+        Enter a US street address for a Florida due-diligence scan across flood,
+        parcel, storm, environmental, and land-use layers.
       </p>
 
       <form onSubmit={onSubmit} className="mt-8 space-y-4">
@@ -113,8 +150,7 @@ export default function Home() {
 
       {loading && (
         <p className="animate-pulse-soft mt-6 text-sm text-muted">
-          Looking up address, flood, parcel, evacuation, wind, contamination,
-          sinkhole, wetlands, CCCL, storm surge, and land use data…
+          Looking up public hazard and property layers…
         </p>
       )}
 
@@ -153,48 +189,49 @@ export default function Home() {
               </div>
             </div>
 
-            <div className="border-t border-border pt-3">
-              <h3 className="mb-2 text-sm font-semibold text-foreground">
-                Flood hazard
-              </h3>
-              <div className="space-y-3">
-                <div>
-                  <dt className="text-muted">Flood zone</dt>
-                  <dd className="mt-0.5 text-base font-semibold tracking-wide">
-                    {result.floodZone}
-                  </dd>
-                </div>
-                <div>
-                  <dt className="text-muted">Special Flood Hazard Area</dt>
-                  <dd
-                    className={`mt-0.5 font-semibold ${
-                      result.inSpecialFloodHazardArea
-                        ? "text-danger"
-                        : "text-ok"
-                    }`}
-                  >
-                    {result.inSpecialFloodHazardArea ? "Yes" : "No"}
-                  </dd>
-                </div>
-                <div>
-                  <dt className="text-muted">Source</dt>
-                  <dd className="mt-0.5 font-medium">{result.source}</dd>
-                </div>
-                <div>
-                  <dt className="text-muted">Retrieved</dt>
-                  <dd className="mt-0.5 font-medium">
-                    {formatRetrievedAt(result.retrievedAt)}
-                  </dd>
-                </div>
-              </div>
-            </div>
+            <RiskSummary items={summaryItems} />
 
-            <div className="border-t border-border pt-3">
-              <h3 className="mb-2 text-sm font-semibold text-foreground">
-                Parcel
-              </h3>
+            <ResultSection
+              title="Flood hazard"
+              badge={
+                result.inSpecialFloodHazardArea
+                  ? `SFHA · ${result.floodZone}`
+                  : result.floodZone
+              }
+              tone={result.inSpecialFloodHazardArea ? "attention" : "ok"}
+              defaultOpen={sectionDefaultOpen(result, "flood")}
+            >
+              <div>
+                <dt className="text-muted">Flood zone</dt>
+                <dd className="mt-0.5 text-base font-semibold tracking-wide">
+                  {result.floodZone}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-muted">Special Flood Hazard Area</dt>
+                <dd
+                  className={`mt-0.5 font-semibold ${
+                    result.inSpecialFloodHazardArea ? "text-danger" : "text-ok"
+                  }`}
+                >
+                  {result.inSpecialFloodHazardArea ? "Yes" : "No"}
+                </dd>
+              </div>
+              {floodNote && <p className="text-xs text-muted">{floodNote}</p>}
+              <SourceRows
+                source={result.source}
+                retrievedAt={result.retrievedAt}
+              />
+            </ResultSection>
+
+            <ResultSection
+              title="Parcel"
+              badge={result.parcel?.parcelId ?? "Unavailable"}
+              tone={result.parcel ? "neutral" : "neutral"}
+              defaultOpen={sectionDefaultOpen(result, "parcel")}
+            >
               {result.parcel ? (
-                <div className="space-y-3">
+                <>
                   <div>
                     <dt className="text-muted">Parcel ID</dt>
                     <dd className="mt-0.5 font-semibold tracking-wide">
@@ -243,33 +280,35 @@ export default function Home() {
                       </dd>
                     </div>
                   )}
-                  <div>
-                    <dt className="text-muted">Source</dt>
-                    <dd className="mt-0.5 font-medium">
-                      {result.parcel.source}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt className="text-muted">Retrieved</dt>
-                    <dd className="mt-0.5 font-medium">
-                      {formatRetrievedAt(result.parcel.retrievedAt)}
-                    </dd>
-                  </div>
-                </div>
+                  <SourceRows
+                    source={result.parcel.source}
+                    retrievedAt={result.parcel.retrievedAt}
+                  />
+                </>
               ) : (
                 <p className="text-sm text-muted">
                   {result.parcelError ??
                     "No Florida parcel record was found for this location."}
                 </p>
               )}
-            </div>
+            </ResultSection>
 
-            <div className="border-t border-border pt-3">
-              <h3 className="mb-2 text-sm font-semibold text-foreground">
-                Hurricane evacuation
-              </h3>
+            <ResultSection
+              title="Hurricane evacuation"
+              badge={
+                result.evacuation?.inEvacuationZone
+                  ? `Zone ${result.evacuation.zone ?? "yes"}`
+                  : result.evacuation
+                    ? "Not in zone"
+                    : "Unavailable"
+              }
+              tone={
+                result.evacuation?.inEvacuationZone ? "attention" : "ok"
+              }
+              defaultOpen={sectionDefaultOpen(result, "evac")}
+            >
               {result.evacuation ? (
-                <div className="space-y-3">
+                <>
                   <div>
                     <dt className="text-muted">In evacuation zone</dt>
                     <dd
@@ -314,33 +353,36 @@ export default function Home() {
                       </dd>
                     </div>
                   )}
-                  <div>
-                    <dt className="text-muted">Source</dt>
-                    <dd className="mt-0.5 font-medium">
-                      {result.evacuation.source}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt className="text-muted">Retrieved</dt>
-                    <dd className="mt-0.5 font-medium">
-                      {formatRetrievedAt(result.evacuation.retrievedAt)}
-                    </dd>
-                  </div>
-                </div>
+                  <SourceRows
+                    source={result.evacuation.source}
+                    retrievedAt={result.evacuation.retrievedAt}
+                  />
+                </>
               ) : (
                 <p className="text-sm text-muted">
                   {result.evacuationError ??
                     "Evacuation zone data is unavailable for this location."}
                 </p>
               )}
-            </div>
+            </ResultSection>
 
-            <div className="border-t border-border pt-3">
-              <h3 className="mb-2 text-sm font-semibold text-foreground">
-                Wind design
-              </h3>
+            <ResultSection
+              title="Wind design"
+              badge={
+                result.wind
+                  ? `${result.wind.riskCategoryIIWindMph} mph`
+                  : "Unavailable"
+              }
+              tone={
+                result.wind?.inHighVelocityHurricaneZone ||
+                result.wind?.inWindBorneDebrisRegion
+                  ? "attention"
+                  : "neutral"
+              }
+              defaultOpen={sectionDefaultOpen(result, "wind")}
+            >
               {result.wind ? (
-                <div className="space-y-3">
+                <>
                   <div>
                     <dt className="text-muted">
                       Risk Category II ultimate wind speed
@@ -387,31 +429,38 @@ export default function Home() {
                         : "Nearest ASCE 7-22 Cat II wind contour (approximate)"}
                     </dd>
                   </div>
-                  <div>
-                    <dt className="text-muted">Source</dt>
-                    <dd className="mt-0.5 font-medium">{result.wind.source}</dd>
-                  </div>
-                  <div>
-                    <dt className="text-muted">Retrieved</dt>
-                    <dd className="mt-0.5 font-medium">
-                      {formatRetrievedAt(result.wind.retrievedAt)}
-                    </dd>
-                  </div>
-                </div>
+                  <SourceRows
+                    source={result.wind.source}
+                    retrievedAt={result.wind.retrievedAt}
+                  />
+                </>
               ) : (
                 <p className="text-sm text-muted">
                   {result.windError ??
                     "Wind design data is unavailable for this location."}
                 </p>
               )}
-            </div>
+            </ResultSection>
 
-            <div className="border-t border-border pt-3">
-              <h3 className="mb-2 text-sm font-semibold text-foreground">
-                Contamination / brownfields
-              </h3>
+            <ResultSection
+              title="Contamination / brownfields"
+              badge={
+                result.contamination
+                  ? result.contamination.inBrownfieldSite
+                    ? "Brownfield"
+                    : `${result.contamination.nearbyCount} nearby`
+                  : "Unavailable"
+              }
+              tone={
+                result.contamination?.inBrownfieldSite ||
+                (result.contamination?.nearbyCount ?? 0) > 0
+                  ? "attention"
+                  : "ok"
+              }
+              defaultOpen={sectionDefaultOpen(result, "contamination")}
+            >
               {result.contamination ? (
-                <div className="space-y-3">
+                <>
                   <div>
                     <dt className="text-muted">
                       Cleanup sites within{" "}
@@ -492,33 +541,33 @@ export default function Home() {
                       </dd>
                     </div>
                   )}
-                  <div>
-                    <dt className="text-muted">Source</dt>
-                    <dd className="mt-0.5 font-medium">
-                      {result.contamination.source}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt className="text-muted">Retrieved</dt>
-                    <dd className="mt-0.5 font-medium">
-                      {formatRetrievedAt(result.contamination.retrievedAt)}
-                    </dd>
-                  </div>
-                </div>
+                  <SourceRows
+                    source={result.contamination.source}
+                    retrievedAt={result.contamination.retrievedAt}
+                  />
+                </>
               ) : (
                 <p className="text-sm text-muted">
                   {result.contaminationError ??
                     "Contamination data is unavailable for this location."}
                 </p>
               )}
-            </div>
+            </ResultSection>
 
-            <div className="border-t border-border pt-3">
-              <h3 className="mb-2 text-sm font-semibold text-foreground">
-                Sinkhole / subsidence
-              </h3>
+            <ResultSection
+              title="Sinkhole / subsidence"
+              badge={
+                result.sinkhole
+                  ? `${result.sinkhole.nearbyCount} nearby`
+                  : "Unavailable"
+              }
+              tone={
+                (result.sinkhole?.nearbyCount ?? 0) > 0 ? "attention" : "ok"
+              }
+              defaultOpen={sectionDefaultOpen(result, "sinkhole")}
+            >
               {result.sinkhole ? (
-                <div className="space-y-3">
+                <>
                   <div>
                     <dt className="text-muted">
                       Reported incidents within{" "}
@@ -618,33 +667,33 @@ export default function Home() {
                       </dd>
                     </div>
                   )}
-                  <div>
-                    <dt className="text-muted">Source</dt>
-                    <dd className="mt-0.5 font-medium">
-                      {result.sinkhole.source}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt className="text-muted">Retrieved</dt>
-                    <dd className="mt-0.5 font-medium">
-                      {formatRetrievedAt(result.sinkhole.retrievedAt)}
-                    </dd>
-                  </div>
-                </div>
+                  <SourceRows
+                    source={result.sinkhole.source}
+                    retrievedAt={result.sinkhole.retrievedAt}
+                  />
+                </>
               ) : (
                 <p className="text-sm text-muted">
                   {result.sinkholeError ??
                     "Sinkhole / subsidence data is unavailable for this location."}
                 </p>
               )}
-            </div>
+            </ResultSection>
 
-            <div className="border-t border-border pt-3">
-              <h3 className="mb-2 text-sm font-semibold text-foreground">
-                Wetlands (NWI)
-              </h3>
+            <ResultSection
+              title="Wetlands (NWI)"
+              badge={
+                result.wetlands?.inWetland
+                  ? "In wetland"
+                  : result.wetlands
+                    ? `${result.wetlands.nearbyCount} nearby`
+                    : "Unavailable"
+              }
+              tone={result.wetlands?.inWetland ? "attention" : "neutral"}
+              defaultOpen={sectionDefaultOpen(result, "wetlands")}
+            >
               {result.wetlands ? (
-                <div className="space-y-3">
+                <>
                   <div>
                     <dt className="text-muted">In mapped wetland</dt>
                     <dd
@@ -727,33 +776,33 @@ export default function Home() {
                       </dd>
                     </div>
                   )}
-                  <div>
-                    <dt className="text-muted">Source</dt>
-                    <dd className="mt-0.5 font-medium">
-                      {result.wetlands.source}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt className="text-muted">Retrieved</dt>
-                    <dd className="mt-0.5 font-medium">
-                      {formatRetrievedAt(result.wetlands.retrievedAt)}
-                    </dd>
-                  </div>
-                </div>
+                  <SourceRows
+                    source={result.wetlands.source}
+                    retrievedAt={result.wetlands.retrievedAt}
+                  />
+                </>
               ) : (
                 <p className="text-sm text-muted">
                   {result.wetlandsError ??
                     "Wetlands data is unavailable for this location."}
                 </p>
               )}
-            </div>
+            </ResultSection>
 
-            <div className="border-t border-border pt-3">
-              <h3 className="mb-2 text-sm font-semibold text-foreground">
-                Coastal Construction Control Line
-              </h3>
+            <ResultSection
+              title="Coastal Construction Control Line"
+              badge={
+                result.cccl?.nearCccl
+                  ? `${result.cccl.nearestDistanceMiles?.toFixed(2)} mi`
+                  : result.cccl
+                    ? "Not nearby"
+                    : "Unavailable"
+              }
+              tone={result.cccl?.nearCccl ? "attention" : "ok"}
+              defaultOpen={sectionDefaultOpen(result, "cccl")}
+            >
               {result.cccl ? (
-                <div className="space-y-3">
+                <>
                   <div>
                     <dt className="text-muted">
                       Within {result.cccl.searchRadiusMiles} mi of CCCL
@@ -793,31 +842,33 @@ export default function Home() {
                     coastal construction authority). Proximity is shown; seaward
                     vs landward side is not determined here.
                   </p>
-                  <div>
-                    <dt className="text-muted">Source</dt>
-                    <dd className="mt-0.5 font-medium">{result.cccl.source}</dd>
-                  </div>
-                  <div>
-                    <dt className="text-muted">Retrieved</dt>
-                    <dd className="mt-0.5 font-medium">
-                      {formatRetrievedAt(result.cccl.retrievedAt)}
-                    </dd>
-                  </div>
-                </div>
+                  <SourceRows
+                    source={result.cccl.source}
+                    retrievedAt={result.cccl.retrievedAt}
+                  />
+                </>
               ) : (
                 <p className="text-sm text-muted">
                   {result.ccclError ??
                     "Coastal construction control line data is unavailable for this location."}
                 </p>
               )}
-            </div>
+            </ResultSection>
 
-            <div className="border-t border-border pt-3">
-              <h3 className="mb-2 text-sm font-semibold text-foreground">
-                Storm surge
-              </h3>
+            <ResultSection
+              title="Storm surge"
+              badge={
+                result.surge?.inStormSurgeZone
+                  ? result.surge.categoryLabel ?? "In zone"
+                  : result.surge
+                    ? "Not in zone"
+                    : "Unavailable"
+              }
+              tone={result.surge?.inStormSurgeZone ? "attention" : "ok"}
+              defaultOpen={sectionDefaultOpen(result, "surge")}
+            >
               {result.surge ? (
-                <div className="space-y-3">
+                <>
                   <div>
                     <dt className="text-muted">In storm surge zone</dt>
                     <dd
@@ -858,36 +909,28 @@ export default function Home() {
                       </dd>
                     </div>
                   )}
-                  <p className="text-xs text-muted">
-                    Based on FDEM/RPC SLOSH MOM surge zones. Category 1 is the
-                    most frequently inundated band; Category 5 inundates only in
-                    the strongest modeled storms.
-                  </p>
-                  <div>
-                    <dt className="text-muted">Source</dt>
-                    <dd className="mt-0.5 font-medium">{result.surge.source}</dd>
-                  </div>
-                  <div>
-                    <dt className="text-muted">Retrieved</dt>
-                    <dd className="mt-0.5 font-medium">
-                      {formatRetrievedAt(result.surge.retrievedAt)}
-                    </dd>
-                  </div>
-                </div>
+                  {surgeNote && <p className="text-xs text-muted">{surgeNote}</p>}
+                  <SourceRows
+                    source={result.surge.source}
+                    retrievedAt={result.surge.retrievedAt}
+                  />
+                </>
               ) : (
                 <p className="text-sm text-muted">
                   {result.surgeError ??
                     "Storm surge zone data is unavailable for this location."}
                 </p>
               )}
-            </div>
+            </ResultSection>
 
-            <div className="border-t border-border pt-3">
-              <h3 className="mb-2 text-sm font-semibold text-foreground">
-                Land use / land cover
-              </h3>
+            <ResultSection
+              title="Land use / land cover"
+              badge={result.landUse?.description ?? "Unavailable"}
+              tone="neutral"
+              defaultOpen={sectionDefaultOpen(result, "landuse")}
+            >
               {result.landUse ? (
-                <div className="space-y-3">
+                <>
                   {result.landUse.description && (
                     <div>
                       <dt className="text-muted">FLUCCS description</dt>
@@ -942,30 +985,25 @@ export default function Home() {
                       </dd>
                     </div>
                   )}
+                  {landUseNote && (
+                    <p className="text-xs text-muted">{landUseNote}</p>
+                  )}
                   <p className="text-xs text-muted">
                     Statewide FLUCCS land use / land cover mapping — not
                     municipal zoning or entitlement status.
                   </p>
-                  <div>
-                    <dt className="text-muted">Source</dt>
-                    <dd className="mt-0.5 font-medium">
-                      {result.landUse.source}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt className="text-muted">Retrieved</dt>
-                    <dd className="mt-0.5 font-medium">
-                      {formatRetrievedAt(result.landUse.retrievedAt)}
-                    </dd>
-                  </div>
-                </div>
+                  <SourceRows
+                    source={result.landUse.source}
+                    retrievedAt={result.landUse.retrievedAt}
+                  />
+                </>
               ) : (
                 <p className="text-sm text-muted">
                   {result.landUseError ??
                     "Land use / land cover data is unavailable for this location."}
                 </p>
               )}
-            </div>
+            </ResultSection>
           </dl>
         </article>
       )}
