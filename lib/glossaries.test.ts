@@ -93,6 +93,8 @@ describe("risk summary", () => {
       wafrError: null,
       pws: null,
       pwsError: null,
+      aquatic: null,
+      aquaticError: null,
     } as CheckSuccess;
 
     const items = buildRiskSummary(result);
