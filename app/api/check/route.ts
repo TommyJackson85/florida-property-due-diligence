@@ -55,6 +55,7 @@ import {
   type ImpairedResult,
 } from "@/lib/impaired";
 import { lookupUic, UicError, type UicResult } from "@/lib/uic";
+import { lookupWafr, WafrError, type WafrResult } from "@/lib/wafr";
 
 const MAX_ADDRESS_LENGTH = 200;
 
@@ -102,6 +103,8 @@ export type CheckSuccess = {
   impairedError: string | null;
   uic: UicResult | null;
   uicError: string | null;
+  wafr: WafrResult | null;
+  wafrError: string | null;
 };
 
 export type CheckError = {
@@ -188,6 +191,7 @@ export async function POST(request: Request) {
       icrResult,
       impairedResult,
       uicResult,
+      wafrResult,
     ] = await Promise.all([
       softLookup(
         () => lookupParcel(geo.lat, geo.lon),
@@ -281,6 +285,11 @@ export async function POST(request: Request) {
         (error): error is UicError => error instanceof UicError,
         "Underground injection well data could not be retrieved for this location.",
       ),
+      softLookup(
+        () => lookupWafr(geo.lat, geo.lon),
+        (error): error is WafrError => error instanceof WafrError,
+        "Wastewater / NPDES stormwater data could not be retrieved for this location.",
+      ),
     ]);
 
     const result: CheckSuccess = {
@@ -327,6 +336,8 @@ export async function POST(request: Request) {
       impairedError: impairedResult.error,
       uic: uicResult.value,
       uicError: uicResult.error,
+      wafr: wafrResult.value,
+      wafrError: wafrResult.error,
     };
 
     return NextResponse.json(result);

@@ -2236,6 +2236,156 @@ export default function Home() {
                 </p>
               )}
             </ResultSection>
+
+            <ResultSection
+              title="Wastewater"
+              badge={
+                result.wafr?.nearbyWastewaterCount
+                  ? `${result.wafr.nearbyWastewaterCount} facilities nearby`
+                  : result.wafr
+                    ? `${result.wafr.nearbyStormwaterCount} NPDES stormwater nearby`
+                    : "Unavailable"
+              }
+              tone={
+                (result.wafr?.nearbyWastewaterCount ?? 0) > 0 ||
+                (result.wafr?.nearbyStormwaterCount ?? 0) > 0
+                  ? "attention"
+                  : "ok"
+              }
+              defaultOpen={sectionDefaultOpen(result, "wafr")}
+            >
+              {result.wafr ? (
+                <>
+                  <div>
+                    <dt className="text-muted">
+                      Wastewater facilities within{" "}
+                      {result.wafr.wastewaterSearchRadiusMiles} mi
+                    </dt>
+                    <dd
+                      className={`mt-0.5 font-semibold ${
+                        result.wafr.nearbyWastewaterCount > 0
+                          ? "text-danger"
+                          : "text-ok"
+                      }`}
+                    >
+                      {result.wafr.nearbyWastewaterCount}
+                    </dd>
+                  </div>
+                  {result.wafr.nearestWastewater.length > 0 && (
+                    <div>
+                      <dt className="mb-1.5 text-muted">
+                        Nearest wastewater facilities
+                        {result.wafr.nearbyWastewaterCount >
+                        result.wafr.nearestWastewater.length
+                          ? ` (showing ${result.wafr.nearestWastewater.length} of ${result.wafr.nearbyWastewaterCount})`
+                          : ""}
+                      </dt>
+                      <dd>
+                        <ul className="space-y-2">
+                          {result.wafr.nearestWastewater.map((facility) => (
+                            <li
+                              key={`${facility.facilityId}-${facility.name}-${facility.distanceMiles}`}
+                              className="rounded-md border border-border/70 px-3 py-2"
+                            >
+                              <p className="font-medium text-foreground">
+                                {facility.name}
+                              </p>
+                              <p className="mt-0.5 text-muted">
+                                {facility.distanceMiles.toFixed(3)} mi
+                                {facility.facilityType
+                                  ? ` · ${facility.facilityType}`
+                                  : ""}
+                                {facility.status ? ` · ${facility.status}` : ""}
+                                {facility.npdesSurfaceDischarge
+                                  ? " · NPDES surface discharge"
+                                  : ""}
+                              </p>
+                              {facility.program && (
+                                <p className="mt-0.5 text-muted">
+                                  {facility.program}
+                                  {facility.facilityId
+                                    ? ` · ${facility.facilityId}`
+                                    : ""}
+                                </p>
+                              )}
+                            </li>
+                          ))}
+                        </ul>
+                      </dd>
+                    </div>
+                  )}
+                  <div>
+                    <dt className="text-muted">
+                      NPDES stormwater facilities within{" "}
+                      {result.wafr.stormwaterSearchRadiusMiles} mi
+                    </dt>
+                    <dd
+                      className={`mt-0.5 font-semibold ${
+                        result.wafr.nearbyStormwaterCount > 0
+                          ? "text-danger"
+                          : "text-ok"
+                      }`}
+                    >
+                      {result.wafr.nearbyStormwaterCount}
+                    </dd>
+                  </div>
+                  {result.wafr.nearestStormwater.length > 0 && (
+                    <div>
+                      <dt className="mb-1.5 text-muted">
+                        Nearest NPDES stormwater
+                        {result.wafr.nearbyStormwaterCount >
+                        result.wafr.nearestStormwater.length
+                          ? ` (showing ${result.wafr.nearestStormwater.length} of ${result.wafr.nearbyStormwaterCount})`
+                          : ""}
+                      </dt>
+                      <dd>
+                        <ul className="space-y-2">
+                          {result.wafr.nearestStormwater.map((facility) => (
+                            <li
+                              key={`${facility.facilityId}-${facility.name}-${facility.distanceMiles}`}
+                              className="rounded-md border border-border/70 px-3 py-2"
+                            >
+                              <p className="font-medium text-foreground">
+                                {facility.name}
+                              </p>
+                              <p className="mt-0.5 text-muted">
+                                {facility.distanceMiles.toFixed(3)} mi
+                                {facility.permitType
+                                  ? ` · ${facility.permitType}`
+                                  : facility.facilityType
+                                    ? ` · ${facility.facilityType}`
+                                    : ""}
+                                {facility.status ? ` · ${facility.status}` : ""}
+                              </p>
+                              {facility.facilityId && (
+                                <p className="mt-0.5 text-muted">
+                                  {facility.facilityId}
+                                </p>
+                              )}
+                            </li>
+                          ))}
+                        </ul>
+                      </dd>
+                    </div>
+                  )}
+                  <p className="text-xs text-muted">
+                    FDEP Wastewater Facility Regulation (WAFR) — domestic and
+                    industrial wastewater facilities plus NPDES stormwater
+                    construction and industrial permits. Screening only, not a
+                    permit file review.
+                  </p>
+                  <SourceRows
+                    source={result.wafr.source}
+                    retrievedAt={result.wafr.retrievedAt}
+                  />
+                </>
+              ) : (
+                <p className="text-sm text-muted">
+                  {result.wafrError ??
+                    "Wastewater / NPDES stormwater data is unavailable for this location."}
+                </p>
+              )}
+            </ResultSection>
           </dl>
         </article>
       )}

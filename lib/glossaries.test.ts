@@ -89,6 +89,8 @@ describe("risk summary", () => {
       impairedError: null,
       uic: null,
       uicError: null,
+      wafr: null,
+      wafrError: null,
     } as CheckSuccess;
 
     const items = buildRiskSummary(result);
