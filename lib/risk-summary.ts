@@ -163,6 +163,19 @@ export function buildRiskSummary(result: CheckSuccess): RiskSummaryItem[] {
     });
   }
 
+  if (result.ofw) {
+    items.push({
+      id: "ofw",
+      label: "Outstanding Waters",
+      detail: result.ofw.inOutstandingFloridaWater
+        ? result.ofw.name ?? "In Outstanding Florida Water"
+        : result.ofw.nearbyCount > 0
+          ? `${result.ofw.nearbyCount} nearby`
+          : "None nearby",
+      tone: result.ofw.inOutstandingFloridaWater ? "attention" : "neutral",
+    });
+  }
+
   return items;
 }
 
@@ -201,6 +214,8 @@ export function sectionDefaultOpen(
           result.conservation?.inConservationEasement ||
           result.conservation?.inStateOwnedLand,
       );
+    case "ofw":
+      return Boolean(result.ofw?.inOutstandingFloridaWater);
     case "landuse":
     case "parcel":
     default:
