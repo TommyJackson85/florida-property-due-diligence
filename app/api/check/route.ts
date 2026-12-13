@@ -49,6 +49,11 @@ import {
   type HazwasteResult,
 } from "@/lib/hazwaste";
 import { lookupIcr, IcrError, type IcrResult } from "@/lib/icr";
+import {
+  lookupImpairedWaters,
+  ImpairedError,
+  type ImpairedResult,
+} from "@/lib/impaired";
 
 const MAX_ADDRESS_LENGTH = 200;
 
@@ -92,6 +97,8 @@ export type CheckSuccess = {
   hazwasteError: string | null;
   icr: IcrResult | null;
   icrError: string | null;
+  impaired: ImpairedResult | null;
+  impairedError: string | null;
 };
 
 export type CheckError = {
@@ -176,6 +183,7 @@ export async function POST(request: Request) {
       tanksResult,
       hazwasteResult,
       icrResult,
+      impairedResult,
     ] = await Promise.all([
       softLookup(
         () => lookupParcel(geo.lat, geo.lon),
@@ -259,6 +267,11 @@ export async function POST(request: Request) {
         (error): error is IcrError => error instanceof IcrError,
         "Institutional controls data could not be retrieved for this location.",
       ),
+      softLookup(
+        () => lookupImpairedWaters(geo.lat, geo.lon),
+        (error): error is ImpairedError => error instanceof ImpairedError,
+        "Impaired waters data could not be retrieved for this location.",
+      ),
     ]);
 
     const result: CheckSuccess = {
@@ -301,6 +314,8 @@ export async function POST(request: Request) {
       hazwasteError: hazwasteResult.error,
       icr: icrResult.value,
       icrError: icrResult.error,
+      impaired: impairedResult.value,
+      impairedError: impairedResult.error,
     };
 
     return NextResponse.json(result);

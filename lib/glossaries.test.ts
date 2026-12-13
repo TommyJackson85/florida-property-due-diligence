@@ -85,6 +85,8 @@ describe("risk summary", () => {
       hazwasteError: null,
       icr: null,
       icrError: null,
+      impaired: null,
+      impairedError: null,
     } as CheckSuccess;
 
     const items = buildRiskSummary(result);

@@ -1919,6 +1919,161 @@ export default function Home() {
                 </p>
               )}
             </ResultSection>
+
+            <ResultSection
+              title="Impaired waters"
+              badge={
+                result.impaired?.inImpairedWater
+                  ? "In impaired WBID"
+                  : result.impaired
+                    ? `${result.impaired.nearbyCount} nearby`
+                    : "Unavailable"
+              }
+              tone={
+                result.impaired?.inImpairedWater ? "attention" : "neutral"
+              }
+              defaultOpen={sectionDefaultOpen(result, "impaired")}
+            >
+              {result.impaired ? (
+                <>
+                  <div>
+                    <dt className="text-muted">In an impaired waterbody</dt>
+                    <dd
+                      className={`mt-0.5 font-semibold ${
+                        result.impaired.inImpairedWater
+                          ? "text-danger"
+                          : "text-ok"
+                      }`}
+                    >
+                      {result.impaired.inImpairedWater ? "Yes" : "No"}
+                    </dd>
+                  </div>
+                  {result.impaired.waterbodyName && (
+                    <div>
+                      <dt className="text-muted">Waterbody</dt>
+                      <dd className="mt-0.5 font-semibold">
+                        {result.impaired.waterbodyName}
+                      </dd>
+                    </div>
+                  )}
+                  {result.impaired.wbid && (
+                    <div>
+                      <dt className="text-muted">WBID</dt>
+                      <dd className="mt-0.5 font-medium">
+                        {result.impaired.wbid}
+                      </dd>
+                    </div>
+                  )}
+                  {result.impaired.waterbodyType && (
+                    <div>
+                      <dt className="text-muted">Type</dt>
+                      <dd className="mt-0.5 font-medium">
+                        {result.impaired.waterbodyType}
+                        {result.impaired.waterbodyClass
+                          ? ` · class ${result.impaired.waterbodyClass}`
+                          : ""}
+                      </dd>
+                    </div>
+                  )}
+                  {result.impaired.assessmentStatus && (
+                    <div>
+                      <dt className="text-muted">Assessment status</dt>
+                      <dd className="mt-0.5 font-medium">
+                        {result.impaired.assessmentStatus}
+                        {result.impaired.assessmentCycle
+                          ? ` · cycle ${result.impaired.assessmentCycle}`
+                          : ""}
+                      </dd>
+                    </div>
+                  )}
+                  {result.impaired.planningGroup && (
+                    <div>
+                      <dt className="text-muted">Planning group</dt>
+                      <dd className="mt-0.5 font-medium">
+                        {result.impaired.planningGroup}
+                      </dd>
+                    </div>
+                  )}
+                  {result.impaired.parameters.length > 0 && (
+                    <div>
+                      <dt className="text-muted">Listed parameters</dt>
+                      <dd className="mt-0.5 font-medium">
+                        {result.impaired.parameters.join(", ")}
+                      </dd>
+                    </div>
+                  )}
+                  <div>
+                    <dt className="text-muted">
+                      Impaired WBIDs within {result.impaired.searchRadiusMiles}{" "}
+                      mi
+                    </dt>
+                    <dd
+                      className={`mt-0.5 font-semibold ${
+                        result.impaired.nearbyCount > 0
+                          ? "text-danger"
+                          : "text-ok"
+                      }`}
+                    >
+                      {result.impaired.nearbyCount}
+                    </dd>
+                  </div>
+                  {result.impaired.nearest.length > 0 && (
+                    <div>
+                      <dt className="mb-1.5 text-muted">
+                        Nearest impaired waters
+                        {result.impaired.nearbyCount >
+                        result.impaired.nearest.length
+                          ? ` (showing ${result.impaired.nearest.length} of ${result.impaired.nearbyCount})`
+                          : ""}
+                      </dt>
+                      <dd>
+                        <ul className="space-y-2">
+                          {result.impaired.nearest.map((water) => (
+                            <li
+                              key={`${water.wbid}-${water.name}-${water.distanceMiles}`}
+                              className="rounded-md border border-border/70 px-3 py-2"
+                            >
+                              <p className="font-medium text-foreground">
+                                {water.name}
+                              </p>
+                              <p className="mt-0.5 text-muted">
+                                {water.distanceMiles.toFixed(3)} mi
+                                {water.wbid ? ` · ${water.wbid}` : ""}
+                                {water.assessmentStatus
+                                  ? ` · ${water.assessmentStatus}`
+                                  : ""}
+                                {water.waterbodyType
+                                  ? ` · ${water.waterbodyType}`
+                                  : ""}
+                              </p>
+                              {water.parameters.length > 0 && (
+                                <p className="mt-0.5 text-muted">
+                                  {water.parameters.join(", ")}
+                                </p>
+                              )}
+                            </li>
+                          ))}
+                        </ul>
+                      </dd>
+                    </div>
+                  )}
+                  <p className="text-xs text-muted">
+                    FDEP Impaired Waters (IWR / TMDL verified list). A point
+                    inside a WBID polygon means the mapped waterbody is listed
+                    as impaired — not that the parcel itself is polluted.
+                  </p>
+                  <SourceRows
+                    source={result.impaired.source}
+                    retrievedAt={result.impaired.retrievedAt}
+                  />
+                </>
+              ) : (
+                <p className="text-sm text-muted">
+                  {result.impairedError ??
+                    "Impaired waters data is unavailable for this location."}
+                </p>
+              )}
+            </ResultSection>
           </dl>
         </article>
       )}
