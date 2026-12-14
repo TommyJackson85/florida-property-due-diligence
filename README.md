@@ -8,7 +8,7 @@ Florida condo due-diligence **screening** tool for property flippers: public-rec
 
 | PR | Focus | Status |
 | --- | --- | --- |
-| 1 | Data model (`Finding` / `Report`) + report skeleton UI | In progress |
+| 1 | Data model (`Finding` / `Report`) + report skeleton UI | Done |
 | 2 | Parcel and building facts | Planned |
 | 3 | DBPR condo / SIRS status | Planned |
 | 4 | Milestone inspection due-date estimate | Planned |
