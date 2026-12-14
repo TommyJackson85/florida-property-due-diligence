@@ -2,7 +2,7 @@
   "source": "Florida DBPR CTMH public records condominium extracts",
   "sourceUrl": "https://www2.myfloridalicense.com/condos-timeshares-mobile-homes/public-records/",
   "refreshCadence": "weekly (per DBPR readme)",
-  "retrievedAt": "2026-12-14T08:11:48Z",
+  "retrievedAt": "2026-12-14T08:39:05Z",
   "files": [
     {
       "name": "Condo_CW.csv",
@@ -28,7 +28,7 @@
     },
     {
       "name": "Condo_MD.csv",
-      "rowCount": 4028,
+      "rowCount": 5817,
       "counties": [
         "Dade",
         "Monroe"
@@ -91,5 +91,6 @@
         "Palm Beach"
       ]
     }
-  ]
+  ],
+  "note": "Refreshed via Cloudflare-capable fetch (direct curl returns 403)."
 }
