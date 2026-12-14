@@ -1,0 +1,95 @@
+{
+  "source": "Florida DBPR CTMH public records condominium extracts",
+  "sourceUrl": "https://www2.myfloridalicense.com/condos-timeshares-mobile-homes/public-records/",
+  "refreshCadence": "weekly (per DBPR readme)",
+  "retrievedAt": "2026-12-14T08:11:48Z",
+  "files": [
+    {
+      "name": "Condo_CW.csv",
+      "rowCount": 9360,
+      "counties": [
+        "Charlotte",
+        "Citrus",
+        "Collier",
+        "DeSoto",
+        "Glades",
+        "Hardee",
+        "Hendry",
+        "Hernando",
+        "Highlands",
+        "Hillsborough",
+        "Lee",
+        "Manatee",
+        "Pasco",
+        "Pinellas",
+        "Sarasota",
+        "Sumter"
+      ]
+    },
+    {
+      "name": "Condo_MD.csv",
+      "rowCount": 4028,
+      "counties": [
+        "Dade",
+        "Monroe"
+      ]
+    },
+    {
+      "name": "Condo_NF.csv",
+      "rowCount": 2140,
+      "counties": [
+        "Alachua",
+        "Baker",
+        "Bay",
+        "Bradford",
+        "Clay",
+        "Columbia",
+        "Dixie",
+        "Duval",
+        "Escambia",
+        "Flagler",
+        "Franklin",
+        "Gulf",
+        "Holmes",
+        "Jackson",
+        "Leon",
+        "Levy",
+        "Marion",
+        "Nassau",
+        "Okaloosa",
+        "Putnam",
+        "Santa Rosa",
+        "St. Johns",
+        "Taylor",
+        "Wakulla",
+        "Walton",
+        "Washington"
+      ]
+    },
+    {
+      "name": "condo_CE.csv",
+      "rowCount": 3311,
+      "counties": [
+        "Brevard",
+        "Indian River",
+        "Lake",
+        "Martin",
+        "Okeechobee",
+        "Orange",
+        "Osceola",
+        "Polk",
+        "Seminole",
+        "St. Lucie",
+        "Volusia"
+      ]
+    },
+    {
+      "name": "condo_PB.csv",
+      "rowCount": 7350,
+      "counties": [
+        "Broward",
+        "Palm Beach"
+      ]
+    }
+  ]
+}

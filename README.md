@@ -10,7 +10,7 @@ Florida condo due-diligence **screening** tool for property flippers: public-rec
 | --- | --- | --- |
 | 1 | Data model (`Finding` / `Report`) + report skeleton UI | Done |
 | 2 | Parcel and building facts | Done |
-| 3 | DBPR condo / SIRS status | Planned |
+| 3 | DBPR condo / SIRS status | In progress |
 | 4 | Milestone inspection due-date estimate | Planned |
 | 5 | Association standing (Sunbiz) | Planned |
 | 6 | Flood (FEMA + OpenFEMA context) | Planned |
@@ -38,6 +38,14 @@ Florida condo due-diligence **screening** tool for property flippers: public-rec
 - Pure mapper: `lib/rules/parcel-findings.ts` → `year_built`, `stories` (always unknown in statewide layer), `property_use`, `assessed_value`, `last_sale`
 - Report builder: `lib/report/build-parcel-report.ts`
 - UI: submit an address on [`/report`](./app/report/page.tsx) to merge live parcel findings into the skeleton report (outcome still defaults to hold)
+
+## DBPR condo / SIRS (PR 3)
+
+- Snapshots: `data/dbpr/condo/*.csv` (5 regional DBPR extracts, ~weekly) and `data/dbpr/sirs/*.json` (Qlik list exports)
+- Providers: `lib/providers/dbpr/condo-registry.ts`, `lib/providers/dbpr/sirs.ts`
+- Pure mapper: `lib/rules/dbpr-findings.ts` → `dbpr_condo_project`, `sirs_filing`
+- Refresh: `npm run refresh:dbpr-condo` / `npm run refresh:dbpr-sirs`
+- Matching: house number + street tokens (ambiguous multi-project addresses → `unknown`). SIRS prefers project number, then name/city. Empty SIRS snapshots stay `unknown` (never treated as “not filed”). Wording for absence: “not found in the DBPR database” — never “non-compliant”.
 
 ## Legacy GIS property check
 

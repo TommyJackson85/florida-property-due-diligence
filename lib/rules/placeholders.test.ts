@@ -100,5 +100,8 @@ describe("groupFindingsByCategory", () => {
     expect(groups.entity.some((f) => f.key === "association_standing")).toBe(
       true,
     );
+    expect(groups.entity.some((f) => f.key === "dbpr_condo_project")).toBe(
+      true,
+    );
   });
 });
