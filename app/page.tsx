@@ -3738,6 +3738,214 @@ export default function Home() {
                 </p>
               )}
             </ResultSection>
+
+            <ResultSection
+              title="Air Quality / ARMS"
+              badge={
+                result.arms?.nearbyActiveCount
+                  ? `${result.arms.nearbyActiveCount} active nearby`
+                  : result.arms?.highestAqiCategory
+                    ? result.arms.highestAqiValue != null
+                      ? `AQI ${result.arms.highestAqiCategory} · ${result.arms.highestAqiValue}`
+                      : `AQI ${result.arms.highestAqiCategory}`
+                    : result.arms
+                      ? `${result.arms.nearbyFacilityCount} nearby`
+                      : "Unavailable"
+              }
+              tone={
+                (result.arms?.nearbyActiveCount ?? 0) > 0 ||
+                Boolean(
+                  result.arms?.highestAqiCategory &&
+                    result.arms.highestAqiCategory.toUpperCase() !== "GOOD",
+                )
+                  ? "attention"
+                  : "ok"
+              }
+              defaultOpen={sectionDefaultOpen(result, "arms")}
+            >
+              {result.arms ? (
+                <>
+                  <div>
+                    <dt className="text-muted">
+                      ARMS facilities within{" "}
+                      {result.arms.facilitySearchRadiusMiles} mi
+                    </dt>
+                    <dd
+                      className={`mt-0.5 font-semibold ${
+                        result.arms.nearbyFacilityCount > 0
+                          ? "text-danger"
+                          : "text-ok"
+                      }`}
+                    >
+                      {result.arms.nearbyFacilityCount}
+                      {result.arms.nearbyActiveCount > 0
+                        ? ` · ${result.arms.nearbyActiveCount} active`
+                        : ""}
+                    </dd>
+                  </div>
+                  {result.arms.nearestFacilities.length > 0 && (
+                    <div>
+                      <dt className="mb-1.5 text-muted">
+                        Nearest ARMS facilities
+                        {result.arms.nearbyFacilityCount >
+                        result.arms.nearestFacilities.length
+                          ? ` (showing ${result.arms.nearestFacilities.length} of ${result.arms.nearbyFacilityCount})`
+                          : ""}
+                      </dt>
+                      <dd>
+                        <ul className="space-y-2">
+                          {result.arms.nearestFacilities.map((facility) => (
+                            <li
+                              key={`${facility.airsId ?? facility.name}-${facility.distanceMiles}`}
+                              className="rounded-md border border-border/70 px-3 py-2"
+                            >
+                              <p className="font-medium text-foreground">
+                                {facility.name}
+                              </p>
+                              <p className="mt-0.5 text-muted">
+                                {facility.distanceMiles.toFixed(3)} mi
+                                {facility.status
+                                  ? ` · ${facility.status}`
+                                  : ""}
+                                {facility.facilityType
+                                  ? ` · ${facility.facilityType}`
+                                  : ""}
+                                {facility.titleV ? " · Title V" : ""}
+                              </p>
+                              {(facility.address || facility.city) && (
+                                <p className="mt-0.5 text-muted">
+                                  {[facility.address, facility.city, facility.zip]
+                                    .filter(Boolean)
+                                    .join(", ")}
+                                </p>
+                              )}
+                              {(facility.vocTons != null ||
+                                facility.noxTons != null ||
+                                facility.pm10Tons != null) && (
+                                <p className="mt-0.5 text-muted">
+                                  {[
+                                    facility.vocTons != null
+                                      ? `VOC ${facility.vocTons} tpy`
+                                      : null,
+                                    facility.noxTons != null
+                                      ? `NOx ${facility.noxTons} tpy`
+                                      : null,
+                                    facility.pm10Tons != null
+                                      ? `PM10 ${facility.pm10Tons} tpy`
+                                      : null,
+                                  ]
+                                    .filter(Boolean)
+                                    .join(" · ")}
+                                </p>
+                              )}
+                            </li>
+                          ))}
+                        </ul>
+                      </dd>
+                    </div>
+                  )}
+                  <div>
+                    <dt className="text-muted">
+                      Air quality monitors within{" "}
+                      {result.arms.airQualitySearchRadiusMiles} mi
+                    </dt>
+                    <dd
+                      className={`mt-0.5 font-semibold ${
+                        result.arms.nearbyMonitorCount > 0
+                          ? "text-accent"
+                          : "text-ok"
+                      }`}
+                    >
+                      {result.arms.nearbyMonitorCount}
+                    </dd>
+                  </div>
+                  {result.arms.highestAqiCategory && (
+                    <div>
+                      <dt className="text-muted">Highest nearby AQI</dt>
+                      <dd
+                        className={`mt-0.5 font-semibold ${
+                          result.arms.highestAqiCategory.toUpperCase() ===
+                          "GOOD"
+                            ? "text-ok"
+                            : "text-danger"
+                        }`}
+                      >
+                        {result.arms.highestAqiCategory}
+                        {result.arms.highestAqiValue != null
+                          ? ` · ${result.arms.highestAqiValue}`
+                          : ""}
+                      </dd>
+                    </div>
+                  )}
+                  {result.arms.nearestMonitors.length > 0 && (
+                    <div>
+                      <dt className="mb-1.5 text-muted">
+                        Nearest air quality monitors
+                        {result.arms.nearbyMonitorCount >
+                        result.arms.nearestMonitors.length
+                          ? ` (showing ${result.arms.nearestMonitors.length} of ${result.arms.nearbyMonitorCount})`
+                          : ""}
+                      </dt>
+                      <dd>
+                        <ul className="space-y-2">
+                          {result.arms.nearestMonitors.map((monitor) => (
+                            <li
+                              key={`${monitor.siteId ?? monitor.name}-${monitor.distanceMiles}`}
+                              className="rounded-md border border-border/70 px-3 py-2"
+                            >
+                              <p className="font-medium text-foreground">
+                                {monitor.name}
+                              </p>
+                              <p className="mt-0.5 text-muted">
+                                {monitor.distanceMiles.toFixed(3)} mi
+                                {monitor.aqiCategory
+                                  ? ` · ${monitor.aqiCategory}`
+                                  : ""}
+                                {monitor.aqiValue != null
+                                  ? ` · AQI ${monitor.aqiValue}`
+                                  : ""}
+                              </p>
+                              {monitor.responsiblePollutant && (
+                                <p className="mt-0.5 text-muted">
+                                  {monitor.responsiblePollutant}
+                                </p>
+                              )}
+                              {monitor.detailUrl && (
+                                <p className="mt-0.5 font-medium">
+                                  <a
+                                    href={monitor.detailUrl}
+                                    className="text-accent underline-offset-2 hover:underline"
+                                    target="_blank"
+                                    rel="noreferrer"
+                                  >
+                                    Hourly detail
+                                  </a>
+                                </p>
+                              )}
+                            </li>
+                          ))}
+                        </ul>
+                      </dd>
+                    </div>
+                  )}
+                  <p className="text-xs text-muted">
+                    ARMS lists air-permitted facilities; Title V marks major
+                    sources. Nearby AQI comes from FDEP current air-quality
+                    monitors and can change daily. Screening only, not a
+                    compliance or exposure assessment.
+                  </p>
+                  <SourceRows
+                    source={result.arms.source}
+                    retrievedAt={result.arms.retrievedAt}
+                  />
+                </>
+              ) : (
+                <p className="text-sm text-muted">
+                  {result.armsError ??
+                    "Air quality / ARMS data is unavailable for this location."}
+                </p>
+              )}
+            </ResultSection>
           </dl>
         </article>
       )}
