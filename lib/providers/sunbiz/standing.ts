@@ -1,0 +1,257 @@
+/**
+ * Sunbiz association standing provider — reads quarterly nonprofit snapshots
+ * under data/sunbiz (active DOMNP filtered to DBPR managing-entity names).
+ *
+ * Live search.sunbiz.org is Cloudflare-gated; quarterly SFTP npcordata.zip is
+ * the refresh path. Quarterly extracts are active-only.
+ */
+
+import { existsSync, readFileSync } from "node:fs";
+import {
+  nameSimilarity,
+  normalizeName,
+} from "@/lib/providers/dbpr/address";
+import {
+  sunbizEntitiesPath,
+  sunbizMetaPath,
+} from "@/lib/providers/sunbiz/paths";
+
+export const SUNBIZ_SOURCE =
+  "Florida Division of Corporations (Sunbiz) quarterly nonprofit corporate data";
+export const SUNBIZ_SOURCE_URL = "https://search.sunbiz.org/";
+
+export class SunbizProviderError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "SunbizProviderError";
+  }
+}
+
+export type SunbizAnnualReport = {
+  year: number;
+  filed: string | null;
+};
+
+export type SunbizEntityRecord = {
+  documentNumber: string;
+  entityName: string;
+  status: string;
+  filingType: string;
+  fileDate: string | null;
+  lastTransactionDate: string | null;
+  annualReports: SunbizAnnualReport[];
+};
+
+export type SunbizLookupResult = {
+  status: "found" | "not_found" | "unknown";
+  match: SunbizEntityRecord | null;
+  ambiguous: boolean;
+  snapshotLoaded: boolean;
+  snapshotAsOf: string | null;
+  queryName: string | null;
+  source: typeof SUNBIZ_SOURCE;
+  sourceUrl: typeof SUNBIZ_SOURCE_URL;
+  retrievedAt: string;
+};
+
+type EntitiesPayload = {
+  retrievedAt?: string | null;
+  quarterlyAsOf?: string | null;
+  entities?: SunbizEntityRecord[];
+};
+
+type MetaPayload = {
+  retrievedAt?: string | null;
+  quarterlyAsOf?: string | null;
+};
+
+const NAME_MATCH_MIN = 0.86;
+const AMBIGUOUS_NAME_DELTA = 0.05;
+
+let cache:
+  | {
+      byNorm: Map<string, SunbizEntityRecord[]>;
+      all: SunbizEntityRecord[];
+      snapshotAsOf: string | null;
+      loaded: boolean;
+    }
+  | null = null;
+
+function readJson<T>(filePath: string): T | null {
+  if (!existsSync(filePath)) return null;
+  try {
+    return JSON.parse(readFileSync(filePath, "utf8")) as T;
+  } catch {
+    return null;
+  }
+}
+
+export function clearSunbizSnapshotCache(): void {
+  cache = null;
+}
+
+function loadSnapshot(cwd?: string): NonNullable<typeof cache> {
+  if (cache) return cache;
+
+  const payload = readJson<EntitiesPayload>(sunbizEntitiesPath(cwd));
+  const meta = readJson<MetaPayload>(sunbizMetaPath(cwd));
+  const entities = payload?.entities ?? [];
+  const byNorm = new Map<string, SunbizEntityRecord[]>();
+
+  for (const entity of entities) {
+    const key = normalizeName(entity.entityName);
+    if (!key) continue;
+    const list = byNorm.get(key) ?? [];
+    list.push(entity);
+    byNorm.set(key, list);
+  }
+
+  const snapshotAsOf =
+    payload?.retrievedAt ??
+    meta?.retrievedAt ??
+    payload?.quarterlyAsOf ??
+    meta?.quarterlyAsOf ??
+    null;
+
+  cache = {
+    byNorm,
+    all: entities,
+    snapshotAsOf,
+    loaded: entities.length > 0,
+  };
+  return cache;
+}
+
+/**
+ * Public search URL for a document number or entity name (no officer PII).
+ */
+export function sunbizSearchUrl(
+  documentNumberOrName: string | null | undefined,
+): string {
+  const term = documentNumberOrName?.trim();
+  if (!term) return SUNBIZ_SOURCE_URL;
+  return `${SUNBIZ_SOURCE_URL}Inquiry/CorporationSearch/SearchResults?inquiryType=EntityName&searchTerm=${encodeURIComponent(term)}`;
+}
+
+export type SunbizLookupInput = {
+  /** Prefer DBPR managing entity name. */
+  entityName?: string | null;
+  /** Optional fallback (e.g. condo project name). */
+  fallbackName?: string | null;
+  cwd?: string;
+};
+
+function scoreCandidates(
+  query: string,
+  snapshot: NonNullable<typeof cache>,
+): Array<{ entity: SunbizEntityRecord; score: number }> {
+  const key = normalizeName(query);
+  if (!key) return [];
+
+  const exact = snapshot.byNorm.get(key);
+  if (exact && exact.length > 0) {
+    return exact.map((entity) => ({ entity, score: 1 }));
+  }
+
+  const scored: Array<{ entity: SunbizEntityRecord; score: number }> = [];
+  for (const entity of snapshot.all) {
+    const score = nameSimilarity(query, entity.entityName);
+    if (score >= NAME_MATCH_MIN) {
+      scored.push({ entity, score });
+    }
+  }
+  scored.sort((a, b) => b.score - a.score);
+  return scored;
+}
+
+/**
+ * Look up association standing by entity name against the local Sunbiz snapshot.
+ */
+export function lookupSunbizStanding(
+  input: SunbizLookupInput,
+): SunbizLookupResult {
+  const retrievedAt = new Date().toISOString();
+  const queryName =
+    input.entityName?.trim() || input.fallbackName?.trim() || null;
+
+  const base = {
+    source: SUNBIZ_SOURCE,
+    sourceUrl: SUNBIZ_SOURCE_URL,
+    retrievedAt,
+    queryName,
+  } as const;
+
+  if (!queryName) {
+    return {
+      ...base,
+      status: "unknown",
+      match: null,
+      ambiguous: false,
+      snapshotLoaded: false,
+      snapshotAsOf: null,
+    };
+  }
+
+  const snapshot = loadSnapshot(input.cwd);
+  if (!snapshot.loaded) {
+    return {
+      ...base,
+      status: "unknown",
+      match: null,
+      ambiguous: false,
+      snapshotLoaded: false,
+      snapshotAsOf: snapshot.snapshotAsOf,
+    };
+  }
+
+  let candidates = scoreCandidates(queryName, snapshot);
+
+  // If primary name missed and a distinct fallback was provided, try it.
+  if (
+    candidates.length === 0 &&
+    input.fallbackName?.trim() &&
+    input.entityName?.trim() &&
+    normalizeName(input.fallbackName) !== normalizeName(input.entityName)
+  ) {
+    candidates = scoreCandidates(input.fallbackName.trim(), snapshot);
+  }
+
+  if (candidates.length === 0) {
+    return {
+      ...base,
+      status: "not_found",
+      match: null,
+      ambiguous: false,
+      snapshotLoaded: true,
+      snapshotAsOf: snapshot.snapshotAsOf,
+    };
+  }
+
+  const best = candidates[0]!;
+  const ambiguous = candidates.some(
+    (c, i) =>
+      i > 0 &&
+      c.entity.documentNumber !== best.entity.documentNumber &&
+      best.score - c.score <= AMBIGUOUS_NAME_DELTA,
+  );
+
+  if (ambiguous) {
+    return {
+      ...base,
+      status: "unknown",
+      match: null,
+      ambiguous: true,
+      snapshotLoaded: true,
+      snapshotAsOf: snapshot.snapshotAsOf,
+    };
+  }
+
+  return {
+    ...base,
+    status: "found",
+    match: best.entity,
+    ambiguous: false,
+    snapshotLoaded: true,
+    snapshotAsOf: snapshot.snapshotAsOf,
+  };
+}

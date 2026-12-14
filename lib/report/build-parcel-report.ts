@@ -8,6 +8,7 @@ import {
   lookupParcelBuildingFacts,
   ParcelProviderError,
 } from "@/lib/providers/parcel";
+import { lookupSunbizStanding } from "@/lib/providers/sunbiz/standing";
 import {
   buildDbprFindings,
   mergeDbprFindings,
@@ -22,6 +23,10 @@ import {
   mergeParcelFindings,
 } from "@/lib/rules/parcel-findings";
 import { buildSkeletonFindings } from "@/lib/rules/placeholders";
+import {
+  buildSunbizStandingFinding,
+  mergeSunbizFinding,
+} from "@/lib/rules/sunbiz-findings";
 import type { Report } from "@/lib/types/report";
 
 export type BuildParcelReportResult =
@@ -29,8 +34,8 @@ export type BuildParcelReportResult =
   | { ok: false; error: string };
 
 /**
- * Geocode an address, load DOR parcel facts + DBPR condo/SIRS snapshots,
- * and merge into a screening Report.
+ * Geocode an address, load DOR parcel facts + DBPR condo/SIRS + Sunbiz
+ * snapshots, and merge into a screening Report.
  * Outcome stays hold until the rules engine (PR 9) owns scoring.
  */
 export async function buildParcelReport(
@@ -67,8 +72,14 @@ export async function buildParcelReport(
       county: facts.county ?? condo.match?.county ?? null,
     });
 
+    const sunbiz = lookupSunbizStanding({
+      entityName: condo.match?.managingEntityName ?? null,
+      fallbackName: condo.match?.condoName ?? null,
+    });
+
     const parcelFindings = buildParcelFindings(facts);
     const dbprFindings = buildDbprFindings(condo, sirs);
+    const sunbizFinding = buildSunbizStandingFinding(sunbiz);
     const isCondoOrCoop =
       facts.isCondo === true || condo.status === "found"
         ? true
@@ -91,6 +102,7 @@ export async function buildParcelReport(
     );
     findings = mergeDbprFindings(findings, dbprFindings);
     findings = mergeMilestoneFinding(findings, milestone);
+    findings = mergeSunbizFinding(findings, sunbizFinding);
 
     const unknownKeys = findings
       .filter((f) => f.status === "unknown")
@@ -106,6 +118,7 @@ export async function buildParcelReport(
           "Parcel and building facts loaded from Florida DOR Statewide Cadastral",
           "DBPR condo registry / SIRS status from local snapshots (refresh weekly)",
           "Milestone due date estimated from public age proxies under §553.899 — not a filing check",
+          "Association standing from Sunbiz quarterly nonprofit extract (active-only; refresh quarterly)",
           "Continue / hold / pass rules engine lands in a later PR — default outcome is hold",
           ...(unknownKeys.length > 0
             ? [`Unknown items remain: ${unknownKeys.join(", ")}`]
