@@ -55,6 +55,22 @@ export function FindingRow({ finding }: FindingRowProps) {
           </span>
         )}
       </p>
+      {finding.links && finding.links.length > 0 ? (
+        <ul className="mt-2 space-y-1 text-sm">
+          {finding.links.map((link) => (
+            <li key={link.url}>
+              <a
+                href={link.url}
+                className="font-medium text-accent underline-offset-2 hover:underline"
+                target="_blank"
+                rel="noreferrer"
+              >
+                {link.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      ) : null}
       <p className="mt-1.5 text-xs text-muted">
         Source: {finding.source}
         {finding.sourceUrl ? (
