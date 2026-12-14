@@ -75,6 +75,7 @@ import {
   AquiferError,
   type AquiferResult,
 } from "@/lib/aquifer";
+import { lookupArms, ArmsError, type ArmsResult } from "@/lib/arms";
 
 const MAX_ADDRESS_LENGTH = 200;
 
@@ -138,6 +139,8 @@ export type CheckSuccess = {
   nncError: string | null;
   aquifer: AquiferResult | null;
   aquiferError: string | null;
+  arms: ArmsResult | null;
+  armsError: string | null;
 };
 
 export type CheckError = {
@@ -232,6 +235,7 @@ export async function POST(request: Request) {
       mitigationResult,
       nncResult,
       aquiferResult,
+      armsResult,
     ] = await Promise.all([
       softLookup(
         () => lookupParcel(geo.lat, geo.lon),
@@ -365,6 +369,11 @@ export async function POST(request: Request) {
         (error): error is AquiferError => error instanceof AquiferError,
         "Aquifer DRASTIC data could not be retrieved for this location.",
       ),
+      softLookup(
+        () => lookupArms(geo.lat, geo.lon),
+        (error): error is ArmsError => error instanceof ArmsError,
+        "Air quality / ARMS data could not be retrieved for this location.",
+      ),
     ]);
 
     const result: CheckSuccess = {
@@ -427,6 +436,8 @@ export async function POST(request: Request) {
       nncError: nncResult.error,
       aquifer: aquiferResult.value,
       aquiferError: aquiferResult.error,
+      arms: armsResult.value,
+      armsError: armsResult.error,
     };
 
     return NextResponse.json(result);

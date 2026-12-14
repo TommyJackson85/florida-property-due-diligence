@@ -421,6 +421,29 @@ export function buildRiskSummary(result: CheckSuccess): RiskSummaryItem[] {
     });
   }
 
+  if (result.arms) {
+    const aqiHot = Boolean(
+      result.arms.highestAqiCategory &&
+        result.arms.highestAqiCategory.toUpperCase() !== "GOOD",
+    );
+    const hot = result.arms.nearbyActiveCount > 0 || aqiHot;
+    items.push({
+      id: "arms",
+      label: "Air quality",
+      detail:
+        result.arms.nearbyActiveCount > 0
+          ? `${result.arms.nearbyActiveCount} active ARMS nearby`
+          : result.arms.highestAqiCategory
+            ? result.arms.highestAqiValue != null
+              ? `AQI ${result.arms.highestAqiCategory} · ${result.arms.highestAqiValue}`
+              : `AQI ${result.arms.highestAqiCategory}`
+            : result.arms.nearbyFacilityCount > 0
+              ? `${result.arms.nearbyFacilityCount} ARMS nearby`
+              : "None nearby",
+      tone: hot ? "attention" : "ok",
+    });
+  }
+
   return items;
 }
 
@@ -517,6 +540,12 @@ export function sectionDefaultOpen(
       );
     case "aquifer":
       return (result.aquifer?.highestIndex ?? 0) >= 140;
+    case "arms":
+      return Boolean(
+        (result.arms?.nearbyActiveCount ?? 0) > 0 ||
+          (result.arms?.highestAqiCategory &&
+            result.arms.highestAqiCategory.toUpperCase() !== "GOOD"),
+      );
     case "landuse":
     case "parcel":
     default:
