@@ -4,6 +4,7 @@ import {
   DbprCondoProviderError,
 } from "@/lib/providers/dbpr/condo-registry";
 import { lookupSirsFiling } from "@/lib/providers/dbpr/sirs";
+import { lookupFloodForReport } from "@/lib/providers/flood";
 import {
   lookupParcelBuildingFacts,
   ParcelProviderError,
@@ -13,6 +14,10 @@ import {
   buildDbprFindings,
   mergeDbprFindings,
 } from "@/lib/rules/dbpr-findings";
+import {
+  buildFloodFinding,
+  mergeFloodFinding,
+} from "@/lib/rules/flood-findings";
 import {
   buildMilestoneFinding,
   mergeMilestoneFinding,
@@ -34,8 +39,8 @@ export type BuildParcelReportResult =
   | { ok: false; error: string };
 
 /**
- * Geocode an address, load DOR parcel facts + DBPR condo/SIRS + Sunbiz
- * snapshots, and merge into a screening Report.
+ * Geocode an address, load DOR parcel facts + DBPR condo/SIRS + Sunbiz +
+ * FEMA flood / OpenFEMA community context, and merge into a screening Report.
  * Outcome stays hold until the rules engine (PR 9) owns scoring.
  */
 export async function buildParcelReport(
@@ -64,13 +69,21 @@ export async function buildParcelReport(
       if (fallback.status === "found") condo = fallback;
     }
 
-    const sirs = await lookupSirsFiling({
-      projectNumber: condo.match?.projectNumber ?? null,
-      associationName:
-        condo.match?.managingEntityName ?? condo.match?.condoName ?? null,
-      city: facts.city,
-      county: facts.county ?? condo.match?.county ?? null,
-    });
+    const [sirs, flood] = await Promise.all([
+      lookupSirsFiling({
+        projectNumber: condo.match?.projectNumber ?? null,
+        associationName:
+          condo.match?.managingEntityName ?? condo.match?.condoName ?? null,
+        city: facts.city,
+        county: facts.county ?? condo.match?.county ?? null,
+      }),
+      lookupFloodForReport({
+        lat: geo.lat,
+        lon: geo.lon,
+        city: facts.city,
+        county: facts.county,
+      }),
+    ]);
 
     const sunbiz = lookupSunbizStanding({
       entityName: condo.match?.managingEntityName ?? null,
@@ -80,6 +93,7 @@ export async function buildParcelReport(
     const parcelFindings = buildParcelFindings(facts);
     const dbprFindings = buildDbprFindings(condo, sirs);
     const sunbizFinding = buildSunbizStandingFinding(sunbiz);
+    const floodFinding = buildFloodFinding(flood);
     const isCondoOrCoop =
       facts.isCondo === true || condo.status === "found"
         ? true
@@ -103,6 +117,7 @@ export async function buildParcelReport(
     findings = mergeDbprFindings(findings, dbprFindings);
     findings = mergeMilestoneFinding(findings, milestone);
     findings = mergeSunbizFinding(findings, sunbizFinding);
+    findings = mergeFloodFinding(findings, floodFinding);
 
     const unknownKeys = findings
       .filter((f) => f.status === "unknown")
@@ -119,6 +134,7 @@ export async function buildParcelReport(
           "DBPR condo registry / SIRS status from local snapshots (refresh weekly)",
           "Milestone due date estimated from public age proxies under §553.899 — not a filing check",
           "Association standing from Sunbiz quarterly nonprofit extract (active-only; refresh quarterly)",
+          "Flood zone from FEMA NFHL with OpenFEMA NFIP community / CRS context",
           "Continue / hold / pass rules engine lands in a later PR — default outcome is hold",
           ...(unknownKeys.length > 0
             ? [`Unknown items remain: ${unknownKeys.join(", ")}`]

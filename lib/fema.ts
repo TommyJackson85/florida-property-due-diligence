@@ -3,6 +3,9 @@ const NFHL_MAP_SERVER =
 
 const DEFAULT_TIMEOUT_MS = 12_000;
 const FLOOD_ZONE_LAYER_NAME = "Flood Hazard Zones";
+/** Known NFHL Flood Hazard Zones layer when the MapServer directory is unreachable. */
+const FLOOD_ZONE_LAYER_ID_FALLBACK = 28;
+const FETCH_ATTEMPTS = 5;
 
 export class FemaError extends Error {
   /** HTTP-ish status hint for the API route (400/404 client, 502 upstream). */
@@ -24,33 +27,47 @@ export type FloodHazardResult = {
   retrievedAt: string;
 };
 
+function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
 async function fetchWithTimeout(
   url: string,
   timeoutMs: number,
 ): Promise<Response> {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), timeoutMs);
-  try {
-    return await fetch(url, { signal: controller.signal });
-  } catch (error) {
-    if (error instanceof Error && error.name === "AbortError") {
-      throw new FemaError(
-        "The flood hazard lookup timed out. Please try again in a moment.",
-        502,
-      );
+  let lastError: unknown;
+  for (let attempt = 1; attempt <= FETCH_ATTEMPTS; attempt++) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    try {
+      return await fetch(url, { signal: controller.signal });
+    } catch (error) {
+      lastError = error;
+      if (attempt < FETCH_ATTEMPTS) {
+        await sleep(250 * attempt);
+        continue;
+      }
+    } finally {
+      clearTimeout(timer);
     }
+  }
+
+  if (lastError instanceof Error && lastError.name === "AbortError") {
     throw new FemaError(
-      "We couldn't reach the FEMA flood hazard service. Please try again later.",
+      "The flood hazard lookup timed out. Please try again in a moment.",
       502,
     );
-  } finally {
-    clearTimeout(timer);
   }
+  throw new FemaError(
+    "We couldn't reach the FEMA flood hazard service. Please try again later.",
+    502,
+  );
 }
 
 /**
  * Discover the Flood Hazard Zones layer ID from the NFHL MapServer directory
- * instead of hard-coding a layer index.
+ * instead of hard-coding a layer index. Falls back to layer 28 if the
+ * directory call fails (hazards.fema.gov is occasionally flaky).
  */
 export async function findFloodHazardZonesLayerId(
   timeoutMs = DEFAULT_TIMEOUT_MS,
@@ -61,48 +78,27 @@ export async function findFloodHazardZonesLayerId(
 
   const url = `${NFHL_MAP_SERVER}?f=json`;
 
-  let response: Response;
   try {
-    response = await fetchWithTimeout(url, timeoutMs);
-  } catch (error) {
-    if (error instanceof FemaError) throw error;
-    throw new FemaError(
-      "We couldn't reach the FEMA flood hazard service. Please try again later.",
-      502,
-    );
-  }
-
-  if (!response.ok) {
-    throw new FemaError(
-      "The FEMA flood hazard service returned an error. Please try again later.",
-      502,
-    );
-  }
-
-  let data: { layers?: Array<{ id: number; name: string }> };
-  try {
-    data = await response.json();
+    const response = await fetchWithTimeout(url, timeoutMs);
+    if (response.ok) {
+      const data = (await response.json()) as {
+        layers?: Array<{ id: number; name: string }>;
+      };
+      const layer = data.layers?.find(
+        (item) =>
+          item.name.trim().toLowerCase() === FLOOD_ZONE_LAYER_NAME.toLowerCase(),
+      );
+      if (layer) {
+        cachedFloodHazardLayerId = layer.id;
+        return layer.id;
+      }
+    }
   } catch {
-    throw new FemaError(
-      "The FEMA flood hazard service returned an unexpected response.",
-      502,
-    );
+    // Fall through to known layer id.
   }
 
-  const layer = data.layers?.find(
-    (item) =>
-      item.name.trim().toLowerCase() === FLOOD_ZONE_LAYER_NAME.toLowerCase(),
-  );
-
-  if (!layer) {
-    throw new FemaError(
-      "Could not find the Flood Hazard Zones layer in the FEMA NFHL service directory.",
-      502,
-    );
-  }
-
-  cachedFloodHazardLayerId = layer.id;
-  return layer.id;
+  cachedFloodHazardLayerId = FLOOD_ZONE_LAYER_ID_FALLBACK;
+  return FLOOD_ZONE_LAYER_ID_FALLBACK;
 }
 
 /**
