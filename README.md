@@ -9,7 +9,7 @@ Florida condo due-diligence **screening** tool for property flippers: public-rec
 | PR | Focus | Status |
 | --- | --- | --- |
 | 1 | Data model (`Finding` / `Report`) + report skeleton UI | Done |
-| 2 | Parcel and building facts | Planned |
+| 2 | Parcel and building facts | Done |
 | 3 | DBPR condo / SIRS status | Planned |
 | 4 | Milestone inspection due-date estimate | Planned |
 | 5 | Association standing (Sunbiz) | Planned |
@@ -31,6 +31,13 @@ Florida condo due-diligence **screening** tool for property flippers: public-rec
 - Placeholder findings (pure): `lib/rules/placeholders.ts`
 - Demo report: `lib/report/fixture.ts`
 - UI: [`/report`](./app/report/page.tsx) — findings grouped by Structure, Reserves, Financial, Insurance, Litigation, Flood, Entity
+
+## Parcel and building facts (PR 2)
+
+- Provider: `lib/providers/parcel.ts` — Florida DOR Statewide Cadastral (no owner names)
+- Pure mapper: `lib/rules/parcel-findings.ts` → `year_built`, `stories` (always unknown in statewide layer), `property_use`, `assessed_value`, `last_sale`
+- Report builder: `lib/report/build-parcel-report.ts`
+- UI: submit an address on [`/report`](./app/report/page.tsx) to merge live parcel findings into the skeleton report (outcome still defaults to hold)
 
 ## Legacy GIS property check
 

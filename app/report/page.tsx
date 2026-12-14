@@ -1,9 +1,11 @@
 import Link from "next/link";
+import { buildParcelReport } from "@/lib/report/build-parcel-report";
 import { buildSkeletonReport } from "@/lib/report/fixture";
 import { groupFindingsByCategory } from "@/lib/rules/placeholders";
 import {
   FINDING_CATEGORIES,
   OUTCOME_LABELS,
+  type Report,
   type ScreeningOutcome,
 } from "@/lib/types/report";
 import { CategorySection } from "./components/CategorySection";
@@ -15,8 +17,27 @@ const OUTCOME_CLASS: Record<ScreeningOutcome, string> = {
   pass: "text-danger",
 };
 
-export default function ReportPage() {
-  const report = buildSkeletonReport();
+type ReportPageProps = {
+  searchParams: Promise<{ address?: string }>;
+};
+
+export default async function ReportPage({ searchParams }: ReportPageProps) {
+  const params = await searchParams;
+  const requestedAddress = params.address?.trim() ?? "";
+
+  let report: Report = buildSkeletonReport();
+  let lookupError: string | null = null;
+
+  if (requestedAddress) {
+    const result = await buildParcelReport(requestedAddress);
+    if (result.ok) {
+      report = result.report;
+    } else {
+      lookupError = result.error;
+      report = buildSkeletonReport(requestedAddress);
+    }
+  }
+
   const grouped = groupFindingsByCategory(report.findings);
 
   return (
@@ -31,9 +52,9 @@ export default function ReportPage() {
         Screening report
       </h1>
       <p className="mt-3 max-w-lg text-base text-muted">
-        Skeleton report layout. Findings use found / not_found / unknown only —
-        missing data is never shown as safe. Provider lookups and scoring land
-        in later PRs.
+        Parcel and building facts load from Florida DOR Statewide Cadastral when
+        you submit an address. Missing fields stay unknown or not found — never
+        shown as safe.
       </p>
       <p className="mt-2 text-sm">
         <Link
@@ -43,6 +64,35 @@ export default function ReportPage() {
           ← Property GIS check
         </Link>
       </p>
+
+      <form method="get" className="mt-6 space-y-3">
+        <label className="block">
+          <span className="mb-1.5 block text-sm font-medium text-foreground">
+            Address
+          </span>
+          <input
+            type="text"
+            name="address"
+            defaultValue={requestedAddress}
+            placeholder="e.g. 100 SE 2nd St, Miami, FL"
+            autoComplete="street-address"
+            required
+            className="w-full rounded-md border border-border bg-panel px-3.5 py-2.5 text-foreground outline-none transition focus:border-accent focus:ring-2 focus:ring-accent/25"
+          />
+        </label>
+        <button
+          type="submit"
+          className="rounded-md bg-accent px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-accent-hover"
+        >
+          Load parcel facts
+        </button>
+      </form>
+
+      {lookupError && (
+        <div className="mt-4 rounded-md border border-danger/30 bg-panel px-4 py-3 text-sm text-danger">
+          {lookupError}
+        </div>
+      )}
 
       <article className="mt-8 rounded-md border border-border bg-panel p-5">
         <div>

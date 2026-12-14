@@ -56,6 +56,16 @@ export const SKELETON_FINDING_SPECS: readonly PlaceholderFindingInput[] = [
     category: "structure",
   },
   {
+    key: "stories",
+    label: "Stories",
+    category: "structure",
+  },
+  {
+    key: "property_use",
+    label: "Property use",
+    category: "structure",
+  },
+  {
     key: "sirs_filing",
     label: "SIRS filing",
     category: "reserves",
@@ -63,6 +73,16 @@ export const SKELETON_FINDING_SPECS: readonly PlaceholderFindingInput[] = [
   {
     key: "special_assessment",
     label: "Special assessments",
+    category: "financial",
+  },
+  {
+    key: "assessed_value",
+    label: "Assessed value (just value)",
+    category: "financial",
+  },
+  {
+    key: "last_sale",
+    label: "Last sale",
     category: "financial",
   },
   {
