@@ -12,8 +12,8 @@ Florida condo due-diligence **screening** tool for property flippers: public-rec
 | 2 | Parcel and building facts | Done |
 | 3 | DBPR condo / SIRS status | Done |
 | 4 | Milestone inspection due-date estimate | Done |
-| 5 | Association standing (Sunbiz) | In progress |
-| 6 | Flood (FEMA + OpenFEMA context) | Planned |
+| 5 | Association standing (Sunbiz) | Done |
+| 6 | Flood (FEMA + OpenFEMA context) | In progress |
 | 7 | Litigation (manual-assist links) | Planned |
 | 8 | Document-request checklist generator | Planned |
 | 9 | Continue / hold / pass rules engine | Planned |
@@ -63,6 +63,13 @@ Florida condo due-diligence **screening** tool for property flippers: public-rec
 - Refresh: `npm run refresh:sunbiz` (SFTP `sftp.floridados.gov` public account → `doc/quarterly/Non-Profit/npcordata.zip`; or `--zip` for a local copy)
 - Quarterly extracts are **active-only**. Absence → `not_found` with watch severity and a search.sunbiz.org link (may be inactive, renamed, or not a nonprofit) — never “non-compliant”
 - Live `search.sunbiz.org` HTML is Cloudflare-gated; prefer the quarterly dump over scraping
+
+## Flood / FEMA + OpenFEMA (PR 6)
+
+- Provider: `lib/providers/flood.ts` — FEMA NFHL point-in-polygon zone + SFHA flag; OpenFEMA `NfipCommunityStatusBook` for NFIP participation / CRS class / discounts (soft-fail)
+- Pure mapper: `lib/rules/flood-findings.ts` → `flood_zone` (plain-language zone note; VE → red_flag, SFHA/A-zones → watch)
+- Reuses `lib/fema.ts` + `floodZoneNote` from `lib/glossaries.ts`
+- Missing NFHL data stays `unknown` / `not_found` — never treated as “no flood risk”
 
 ## Legacy GIS property check
 
