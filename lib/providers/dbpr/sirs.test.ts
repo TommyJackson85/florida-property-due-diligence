@@ -1,0 +1,111 @@
+import { afterEach, describe, expect, it } from "vitest";
+import { mkdtempSync, mkdirSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import {
+  clearSirsSnapshotCache,
+  lookupSirsFiling,
+} from "./sirs";
+
+function writeFixtureRoot(): string {
+  const root = mkdtempSync(path.join(tmpdir(), "dbpr-sirs-"));
+  const sirsDir = path.join(root, "data", "dbpr", "sirs");
+  mkdirSync(sirsDir, { recursive: true });
+  writeFileSync(
+    path.join(sirsDir, "pre_july_2025.json"),
+    JSON.stringify({
+      listPeriod: "pre_july_2025",
+      retrievedAt: "2026-12-01T00:00:00.000Z",
+      rows: [
+        {
+          projectNumber: "PR1G025754",
+          associationName: "MURANO GRANDE AT PORTOFINO CONDO ASSN INC",
+          city: "MIAMI BEACH",
+          county: "Dade",
+          completedDate: "2024-11-15",
+          floors: 37,
+          constructionYear: 2003,
+        },
+      ],
+    }),
+  );
+  writeFileSync(
+    path.join(sirsDir, "july_2025_onward.json"),
+    JSON.stringify({
+      listPeriod: "july_2025_onward",
+      retrievedAt: "2026-12-01T00:00:00.000Z",
+      rows: [
+        {
+          projectNumber: null,
+          associationName: "BYRON MARINA CONDOMINIUM ASSOCIATION INC",
+          city: "MIAMI BEACH",
+          county: "Dade",
+          completedDate: null,
+          floors: null,
+          constructionYear: null,
+        },
+      ],
+    }),
+  );
+  writeFileSync(
+    path.join(sirsDir, "meta.json"),
+    JSON.stringify({
+      retrievedAt: "2026-12-01T00:00:00.000Z",
+    }),
+  );
+  return root;
+}
+
+afterEach(() => {
+  clearSirsSnapshotCache();
+});
+
+describe("lookupSirsFiling", () => {
+  it("returns unknown when production SIRS snapshots are empty", async () => {
+    const result = await lookupSirsFiling({
+      projectNumber: "PR1G025754",
+      associationName: "MURANO GRANDE",
+    });
+    expect(result.snapshotLoaded).toBe(false);
+    expect(result.status).toBe("unknown");
+  });
+
+  it("matches by project number from a fixture snapshot", async () => {
+    const root = writeFixtureRoot();
+    const result = await lookupSirsFiling(
+      { projectNumber: "PR1G025754" },
+      root,
+    );
+    expect(result.status).toBe("found");
+    expect(result.match?.completedDate).toBe("2024-11-15");
+    expect(result.match?.listPeriod).toBe("pre_july_2025");
+  });
+
+  it("matches July 2025+ rows by association name and city", async () => {
+    const root = writeFixtureRoot();
+    const result = await lookupSirsFiling(
+      {
+        associationName: "Byron Marina Condominium Association",
+        city: "Miami Beach",
+        county: "Dade",
+      },
+      root,
+    );
+    expect(result.status).toBe("found");
+    expect(result.match?.listPeriod).toBe("july_2025_onward");
+  });
+
+  it("returns not_found when snapshot is loaded and nothing matches", async () => {
+    const root = writeFixtureRoot();
+    const result = await lookupSirsFiling(
+      {
+        projectNumber: "PR999999999",
+        associationName: "Completely Unrelated Towers Association Inc",
+        city: "Orlando",
+        county: "Orange",
+      },
+      root,
+    );
+    expect(result.status).toBe("not_found");
+  });
+});

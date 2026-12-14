@@ -71,6 +71,11 @@ export const SKELETON_FINDING_SPECS: readonly PlaceholderFindingInput[] = [
     category: "reserves",
   },
   {
+    key: "dbpr_condo_project",
+    label: "DBPR condo project",
+    category: "entity",
+  },
+  {
     key: "special_assessment",
     label: "Special assessments",
     category: "financial",

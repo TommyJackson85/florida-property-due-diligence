@@ -7,7 +7,9 @@
     "build": "next build --turbopack",
     "start": "next start",
     "lint": "eslint",
-    "test": "vitest run"
+    "test": "vitest run",
+    "refresh:dbpr-condo": "node scripts/refresh-dbpr-condo-snapshots.mjs",
+    "refresh:dbpr-sirs": "node scripts/refresh-dbpr-sirs-snapshot.mjs"
   },
   "dependencies": {
     "next": "15.5.29",

@@ -52,9 +52,9 @@ export default async function ReportPage({ searchParams }: ReportPageProps) {
         Screening report
       </h1>
       <p className="mt-3 max-w-lg text-base text-muted">
-        Parcel and building facts load from Florida DOR Statewide Cadastral when
-        you submit an address. Missing fields stay unknown or not found — never
-        shown as safe.
+        Parcel facts load from Florida DOR Statewide Cadastral; condo project and
+        SIRS status come from DBPR snapshot extracts. Missing fields stay unknown
+        or not found — never shown as safe.
       </p>
       <p className="mt-2 text-sm">
         <Link
@@ -84,7 +84,7 @@ export default async function ReportPage({ searchParams }: ReportPageProps) {
           type="submit"
           className="rounded-md bg-accent px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-accent-hover"
         >
-          Load parcel facts
+          Run screening lookup
         </button>
       </form>
 

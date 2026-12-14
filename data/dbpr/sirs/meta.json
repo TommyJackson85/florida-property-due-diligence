@@ -1,0 +1,6 @@
+{
+  "source": "Florida DBPR SIRS Reporting Database",
+  "sourceUrl": "https://www2.myfloridalicense.com/condos-timeshares-mobile-homes/condominiums-and-cooperatives-sirs-reporting/",
+  "retrievedAt": null,
+  "note": "Populate via scripts/refresh-dbpr-sirs-snapshot.mjs or manual Qlik export. Empty means SIRS status is unknown, not not_found."
+}
