@@ -1,10 +1,42 @@
-# Florida Property Due Diligence — Property Check
+# Florida Property Due Diligence — Condo Screening
 
-Florida property due-diligence tool: enter an address, get FEMA flood zone data, Florida DOR parcel details, hurricane evacuation zone, FBC/ASCE wind design context, nearby FDEP cleanup / brownfield sites, Florida Geological Survey sinkhole / subsidence context, USFWS National Wetlands Inventory context, FDEP Coastal Construction Control Line proximity, FDEM/RPC storm surge (SLOSH MOM) zones, FDEP statewide FLUCCS land use / land cover, NOAA sea level rise inundation screening, FDEP FL-SOLARIS conservation / state lands context, Outstanding Florida Waters screening, FDEP Environmental Resource Permits nearby, FDEP storage tank (STCM) facilities / petroleum discharges, FDEP CHAZ hazardous-waste facilities, FDEP Institutional Controls Registry sites, FDEP Impaired Waters (IWR / TMDL) screening, FDEP Underground Injection Control wells, FDEP WAFR wastewater / NPDES stormwater facilities, FDEP Public Water Supply plants, wells, and lead service line inventories, FDEP Aquatic Preserves / public beach access, FDEP septic-system inventory points, FDEP Statewide BMAP / alternative restoration plans, FDEP Mitigation Banks, FDEP Numeric Nutrient Criteria (NNC), FDEP Aquifer DRASTIC groundwater vulnerability, FDEP Air Resource Management (ARMS) facilities / current air quality, and FDEP Clean Marinas / Clean Vessel Act pumpouts.
+Florida condo due-diligence **screening** tool for property flippers: public-records findings with a continue / hold / pass outcome and a document-request checklist. Informational only — not legal, financial, or insurance advice.
 
 **Stack:** Next.js (App Router) + TypeScript + Tailwind. No database, auth, or payments yet.
 
-## What it does
+## Condo screening roadmap
+
+| PR | Focus | Status |
+| --- | --- | --- |
+| 1 | Data model (`Finding` / `Report`) + report skeleton UI | In progress |
+| 2 | Parcel and building facts | Planned |
+| 3 | DBPR condo / SIRS status | Planned |
+| 4 | Milestone inspection due-date estimate | Planned |
+| 5 | Association standing (Sunbiz) | Planned |
+| 6 | Flood (FEMA + OpenFEMA context) | Planned |
+| 7 | Litigation (manual-assist links) | Planned |
+| 8 | Document-request checklist generator | Planned |
+| 9 | Continue / hold / pass rules engine | Planned |
+| 10 | Guardrails and hardening | Planned |
+| 11 | PDF export | Planned |
+| 12 | Validation run on real buildings | Planned |
+
+**Data rules:** every field is `found`, `not_found`, or `unknown`. Missing data is never treated as safe. Each finding stores `value`, `source`, `sourceUrl`, and `retrievedAt`. Providers live under `lib/providers/*`; scoring under `lib/rules/*` (pure, no network).
+
+**FDEP GIS layers:** further FDEP layer PRs are **paused** (low value for condo screening). Merged environmental lookups through Clean Marinas (#30) remain in the legacy `/` property check; optional collapsed “Environmental context” is deferred until after PR 12.
+
+## Report skeleton (PR 1)
+
+- Types: `lib/types/report.ts`
+- Placeholder findings (pure): `lib/rules/placeholders.ts`
+- Demo report: `lib/report/fixture.ts`
+- UI: [`/report`](./app/report/page.tsx) — findings grouped by Structure, Reserves, Financial, Insurance, Litigation, Flood, Entity
+
+## Legacy GIS property check
+
+The original address → multi-layer GIS scan remains at `/`. It still includes FEMA flood, Florida DOR parcel, evacuation, wind, contamination, sinkhole, wetlands, CCCL, storm surge, land use, sea level rise, conservation lands, OFW, ERP, tanks, hazwaste, ICR, impaired waters, UIC, WAFR, PWS, aquatic preserves, septic, BMAP, mitigation banks, NNC, aquifer DRASTIC, ARMS, and Clean Marinas / CVA pumpouts.
+
+### What the GIS check does
 
 1. Geocodes the address with the free [US Census Geocoder](https://geocoding.geo.census.gov/geocoder/).
 2. Queries the [FEMA National Flood Hazard Layer (NFHL)](https://hazards.fema.gov/arcgis/rest/services/public/NFHL/MapServer) for flood zone and Special Flood Hazard Area status.
