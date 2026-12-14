@@ -14,8 +14,8 @@ Florida condo due-diligence **screening** tool for property flippers: public-rec
 | 4 | Milestone inspection due-date estimate | Done |
 | 5 | Association standing (Sunbiz) | Done |
 | 6 | Flood (FEMA + OpenFEMA context) | Done |
-| 7 | Litigation (manual-assist links) | In progress |
-| 8 | Document-request checklist generator | Planned |
+| 7 | Litigation (manual-assist links) | Done |
+| 8 | Document-request checklist generator | In progress |
 | 9 | Continue / hold / pass rules engine | Planned |
 | 10 | Guardrails and hardening | Planned |
 | 11 | PDF export | Planned |
@@ -77,6 +77,13 @@ Florida condo due-diligence **screening** tool for property flippers: public-rec
 - Pure mapper: `lib/rules/litigation-findings.ts` → `litigation` (always `unknown` + watch; never “no cases found”)
 - Uses DBPR managing-entity name as the suggested search party; UI renders `Finding.links`
 - Clerk portals are captcha / registration gated — **no docket scraping**
+
+## Document-request checklist (PR 8)
+
+- Pure rules: `lib/rules/checklist.ts` → `Report.checklist`
+- Derived only from `Finding` status/severity (plus condo baseline when DBPR/parcel indicates a condo)
+- Never invents “cleared” / “no documents needed”
+- UI: [`/report`](./app/report/page.tsx) checklist section lists label + reason
 
 ## Legacy GIS property check
 
