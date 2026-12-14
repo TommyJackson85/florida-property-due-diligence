@@ -48,4 +48,16 @@ describe("normalizeName", () => {
       "OAKS",
     );
   });
+
+  it("treats ASSN and ASSOC like ASSOCIATION", () => {
+    expect(normalizeName("BYRON MARINA ASSN INC")).toBe("BYRON MARINA");
+    expect(
+      normalizeName("MURANO GRANDE AT PORTOFINO CONDO ASSOC.,INC."),
+    ).toBe("MURANO GRANDE AT PORTOFINO");
+    expect(
+      normalizeName(
+        "MURANO GRANDE AT PORTOFINO CONDOMINIUM ASSOCIATION, INC.",
+      ),
+    ).toBe("MURANO GRANDE AT PORTOFINO");
+  });
 });

@@ -9,7 +9,8 @@
     "lint": "eslint",
     "test": "vitest run",
     "refresh:dbpr-condo": "node scripts/refresh-dbpr-condo-snapshots.mjs",
-    "refresh:dbpr-sirs": "node scripts/refresh-dbpr-sirs-snapshot.mjs"
+    "refresh:dbpr-sirs": "node scripts/refresh-dbpr-sirs-snapshot.mjs",
+    "refresh:sunbiz": "python3 scripts/refresh-sunbiz-standing.py"
   },
   "dependencies": {
     "next": "15.5.29",

@@ -1,0 +1,10 @@
+{
+  "source": "Florida Division of Corporations (Sunbiz) quarterly nonprofit corporate data",
+  "sourceUrl": "https://search.sunbiz.org/",
+  "retrievedAt": "2026-12-14T09:47:05Z",
+  "quarterlyAsOf": "2026-10-06",
+  "entityCount": 17429,
+  "dbprNormKeysCovered": 16926,
+  "dbprManagingEntityNormKeys": 23251,
+  "note": "Active nonprofit corporations from npcordata.zip, filtered to names matching DBPR condo managing entities. Quarterly extracts are active-only; officers are omitted."
+}

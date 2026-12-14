@@ -11,8 +11,8 @@ Florida condo due-diligence **screening** tool for property flippers: public-rec
 | 1 | Data model (`Finding` / `Report`) + report skeleton UI | Done |
 | 2 | Parcel and building facts | Done |
 | 3 | DBPR condo / SIRS status | Done |
-| 4 | Milestone inspection due-date estimate | In progress |
-| 5 | Association standing (Sunbiz) | Planned |
+| 4 | Milestone inspection due-date estimate | Done |
+| 5 | Association standing (Sunbiz) | In progress |
 | 6 | Flood (FEMA + OpenFEMA context) | Planned |
 | 7 | Litigation (manual-assist links) | Planned |
 | 8 | Document-request checklist generator | Planned |
@@ -54,6 +54,15 @@ Florida condo due-diligence **screening** tool for property flippers: public-rec
 - Applies the statewide 30-year rule + 2022–2025 transition deadlines; notes the optional local 25-year rule
 - Story count usually unknown → finding stays `unknown` with “if three or more habitable stories…” wording
 - Never claims an inspection was or was not performed
+
+## Association standing / Sunbiz (PR 5)
+
+- Snapshot: `data/sunbiz/entities.json` — active Florida nonprofit corporations from the DOS quarterly `npcordata.zip`, filtered to names that match DBPR condo managing entities (~17k rows; officers omitted)
+- Provider: `lib/providers/sunbiz/standing.ts` — matches DBPR managing-entity name (ASSN/ASSOC ↔ ASSOCIATION)
+- Pure mapper: `lib/rules/sunbiz-findings.ts` → `association_standing`
+- Refresh: `npm run refresh:sunbiz` (SFTP `sftp.floridados.gov` public account → `doc/quarterly/Non-Profit/npcordata.zip`; or `--zip` for a local copy)
+- Quarterly extracts are **active-only**. Absence → `not_found` with watch severity and a search.sunbiz.org link (may be inactive, renamed, or not a nonprofit) — never “non-compliant”
+- Live `search.sunbiz.org` HTML is Cloudflare-gated; prefer the quarterly dump over scraping
 
 ## Legacy GIS property check
 
