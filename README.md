@@ -10,8 +10,8 @@ Florida condo due-diligence **screening** tool for property flippers: public-rec
 | --- | --- | --- |
 | 1 | Data model (`Finding` / `Report`) + report skeleton UI | Done |
 | 2 | Parcel and building facts | Done |
-| 3 | DBPR condo / SIRS status | In progress |
-| 4 | Milestone inspection due-date estimate | Planned |
+| 3 | DBPR condo / SIRS status | Done |
+| 4 | Milestone inspection due-date estimate | In progress |
 | 5 | Association standing (Sunbiz) | Planned |
 | 6 | Flood (FEMA + OpenFEMA context) | Planned |
 | 7 | Litigation (manual-assist links) | Planned |
@@ -46,6 +46,14 @@ Florida condo due-diligence **screening** tool for property flippers: public-rec
 - Pure mapper: `lib/rules/dbpr-findings.ts` → `dbpr_condo_project`, `sirs_filing`
 - Refresh: `npm run refresh:dbpr-condo` / `npm run refresh:dbpr-sirs`
 - Matching: house number + street tokens (ambiguous multi-project addresses → `unknown`). SIRS prefers project number, then name/city. Empty SIRS snapshots stay `unknown` (never treated as “not filed”). Wording for absence: “not found in the DBPR database” — never “non-compliant”.
+
+## Milestone due-date estimate (PR 4)
+
+- Pure rules: `lib/rules/milestone.ts` (Fla. Stat. §553.899)
+- Uses DOR year built and/or DBPR declaration year as an occupancy-year **proxy** (not a verified certificate of occupancy)
+- Applies the statewide 30-year rule + 2022–2025 transition deadlines; notes the optional local 25-year rule
+- Story count usually unknown → finding stays `unknown` with “if three or more habitable stories…” wording
+- Never claims an inspection was or was not performed
 
 ## Legacy GIS property check
 

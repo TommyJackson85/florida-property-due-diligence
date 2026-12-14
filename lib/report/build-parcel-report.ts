@@ -13,6 +13,11 @@ import {
   mergeDbprFindings,
 } from "@/lib/rules/dbpr-findings";
 import {
+  buildMilestoneFinding,
+  mergeMilestoneFinding,
+  parseDeclarationYear,
+} from "@/lib/rules/milestone";
+import {
   buildParcelFindings,
   mergeParcelFindings,
 } from "@/lib/rules/parcel-findings";
@@ -64,12 +69,28 @@ export async function buildParcelReport(
 
     const parcelFindings = buildParcelFindings(facts);
     const dbprFindings = buildDbprFindings(condo, sirs);
+    const isCondoOrCoop =
+      facts.isCondo === true || condo.status === "found"
+        ? true
+        : facts.isCondo === false && condo.status === "not_found"
+          ? false
+          : facts.isCondo;
+
+    const milestone = buildMilestoneFinding({
+      yearBuilt: facts.yearBuilt,
+      declarationYear: parseDeclarationYear(condo.match?.recordedDate),
+      // Statewide cadastral has no stories field — stay conditional.
+      storiesAtLeastThree: facts.stories != null ? facts.stories >= 3 : null,
+      isCondoOrCoop,
+      retrievedAt: facts.retrievedAt,
+    });
 
     let findings = mergeParcelFindings(
       buildSkeletonFindings(facts.retrievedAt),
       parcelFindings,
     );
     findings = mergeDbprFindings(findings, dbprFindings);
+    findings = mergeMilestoneFinding(findings, milestone);
 
     const unknownKeys = findings
       .filter((f) => f.status === "unknown")
@@ -84,6 +105,7 @@ export async function buildParcelReport(
         outcomeReasons: [
           "Parcel and building facts loaded from Florida DOR Statewide Cadastral",
           "DBPR condo registry / SIRS status from local snapshots (refresh weekly)",
+          "Milestone due date estimated from public age proxies under §553.899 — not a filing check",
           "Continue / hold / pass rules engine lands in a later PR — default outcome is hold",
           ...(unknownKeys.length > 0
             ? [`Unknown items remain: ${unknownKeys.join(", ")}`]
