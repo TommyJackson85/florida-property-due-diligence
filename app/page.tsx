@@ -127,7 +127,7 @@ export default function Home() {
           href="/report"
           className="font-medium text-accent underline-offset-2 hover:underline"
         >
-          Condo screening report skeleton →
+          Condo screening report →
         </a>
       </p>
 
