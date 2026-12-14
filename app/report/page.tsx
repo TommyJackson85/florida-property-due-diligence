@@ -53,9 +53,9 @@ export default async function ReportPage({ searchParams }: ReportPageProps) {
       </h1>
       <p className="mt-3 max-w-lg text-base text-muted">
         Parcel facts from Florida DOR, condo/SIRS from DBPR snapshots, Sunbiz
-        standing, FEMA flood zone with OpenFEMA NFIP/CRS context, and a
-        §553.899 milestone due-date estimate. Missing fields stay unknown or
-        not found — never shown as safe.
+        standing, FEMA flood zone with OpenFEMA NFIP/CRS context, litigation
+        clerk search links, and a §553.899 milestone due-date estimate. Missing
+        fields stay unknown or not found — never shown as safe.
       </p>
       <p className="mt-2 text-sm">
         <Link

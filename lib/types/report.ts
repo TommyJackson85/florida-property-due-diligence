@@ -18,6 +18,11 @@ export type FindingCategory =
 
 export type ScreeningOutcome = "continue" | "hold" | "pass";
 
+export type FindingLink = {
+  label: string;
+  url: string;
+};
+
 export type Finding = {
   key: string;
   label: string;
@@ -29,6 +34,8 @@ export type Finding = {
   source: string;
   sourceUrl: string;
   retrievedAt: string;
+  /** Optional manual-assist / related links (e.g. clerk portals). */
+  links?: FindingLink[];
 };
 
 export type ChecklistItem = {

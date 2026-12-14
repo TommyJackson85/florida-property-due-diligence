@@ -13,8 +13,8 @@ Florida condo due-diligence **screening** tool for property flippers: public-rec
 | 3 | DBPR condo / SIRS status | Done |
 | 4 | Milestone inspection due-date estimate | Done |
 | 5 | Association standing (Sunbiz) | Done |
-| 6 | Flood (FEMA + OpenFEMA context) | In progress |
-| 7 | Litigation (manual-assist links) | Planned |
+| 6 | Flood (FEMA + OpenFEMA context) | Done |
+| 7 | Litigation (manual-assist links) | In progress |
 | 8 | Document-request checklist generator | Planned |
 | 9 | Continue / hold / pass rules engine | Planned |
 | 10 | Guardrails and hardening | Planned |
@@ -70,6 +70,13 @@ Florida condo due-diligence **screening** tool for property flippers: public-rec
 - Pure mapper: `lib/rules/flood-findings.ts` → `flood_zone` (plain-language zone note; VE → red_flag, SFHA/A-zones → watch)
 - Reuses `lib/fema.ts` + `floodZoneNote` from `lib/glossaries.ts`
 - Missing NFHL data stays `unknown` / `not_found` — never treated as “no flood risk”
+
+## Litigation manual-assist (PR 7)
+
+- Provider: `lib/providers/litigation/assist.ts` — curated Florida county clerk civil-search links + statewide Florida Courts / Civitek OCRS
+- Pure mapper: `lib/rules/litigation-findings.ts` → `litigation` (always `unknown` + watch; never “no cases found”)
+- Uses DBPR managing-entity name as the suggested search party; UI renders `Finding.links`
+- Clerk portals are captcha / registration gated — **no docket scraping**
 
 ## Legacy GIS property check
 

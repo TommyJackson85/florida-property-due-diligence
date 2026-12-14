@@ -5,6 +5,7 @@ import {
 } from "@/lib/providers/dbpr/condo-registry";
 import { lookupSirsFiling } from "@/lib/providers/dbpr/sirs";
 import { lookupFloodForReport } from "@/lib/providers/flood";
+import { buildLitigationAssist } from "@/lib/providers/litigation/assist";
 import {
   lookupParcelBuildingFacts,
   ParcelProviderError,
@@ -18,6 +19,10 @@ import {
   buildFloodFinding,
   mergeFloodFinding,
 } from "@/lib/rules/flood-findings";
+import {
+  buildLitigationFinding,
+  mergeLitigationFinding,
+} from "@/lib/rules/litigation-findings";
 import {
   buildMilestoneFinding,
   mergeMilestoneFinding,
@@ -40,7 +45,8 @@ export type BuildParcelReportResult =
 
 /**
  * Geocode an address, load DOR parcel facts + DBPR condo/SIRS + Sunbiz +
- * FEMA flood / OpenFEMA community context, and merge into a screening Report.
+ * FEMA flood / OpenFEMA community context + litigation clerk assist links,
+ * and merge into a screening Report.
  * Outcome stays hold until the rules engine (PR 9) owns scoring.
  */
 export async function buildParcelReport(
@@ -90,10 +96,18 @@ export async function buildParcelReport(
       fallbackName: condo.match?.condoName ?? null,
     });
 
+    const litigationAssist = buildLitigationAssist({
+      county: facts.county ?? condo.match?.county ?? null,
+      managingEntityName: condo.match?.managingEntityName ?? null,
+      condoName: condo.match?.condoName ?? null,
+      associationName: condo.match?.managingEntityName ?? null,
+    });
+
     const parcelFindings = buildParcelFindings(facts);
     const dbprFindings = buildDbprFindings(condo, sirs);
     const sunbizFinding = buildSunbizStandingFinding(sunbiz);
     const floodFinding = buildFloodFinding(flood);
+    const litigationFinding = buildLitigationFinding(litigationAssist);
     const isCondoOrCoop =
       facts.isCondo === true || condo.status === "found"
         ? true
@@ -118,6 +132,7 @@ export async function buildParcelReport(
     findings = mergeMilestoneFinding(findings, milestone);
     findings = mergeSunbizFinding(findings, sunbizFinding);
     findings = mergeFloodFinding(findings, floodFinding);
+    findings = mergeLitigationFinding(findings, litigationFinding);
 
     const unknownKeys = findings
       .filter((f) => f.status === "unknown")
@@ -135,6 +150,7 @@ export async function buildParcelReport(
           "Milestone due date estimated from public age proxies under §553.899 — not a filing check",
           "Association standing from Sunbiz quarterly nonprofit extract (active-only; refresh quarterly)",
           "Flood zone from FEMA NFHL with OpenFEMA NFIP community / CRS context",
+          "Association litigation is manual-assist only — clerk portals are not auto-queried",
           "Continue / hold / pass rules engine lands in a later PR — default outcome is hold",
           ...(unknownKeys.length > 0
             ? [`Unknown items remain: ${unknownKeys.join(", ")}`]
