@@ -20,6 +20,7 @@ function writeFixtureRoot(): string {
         {
           projectNumber: "PR1G025754",
           associationName: "MURANO GRANDE AT PORTOFINO CONDO ASSN INC",
+          projectName: "MURANO GRANDE AT PORTOFINO, A CONDO",
           city: "MIAMI BEACH",
           county: "Dade",
           completedDate: "2024-11-15",
@@ -60,14 +61,48 @@ afterEach(() => {
   clearSirsSnapshotCache();
 });
 
+function writeEmptyRoot(): string {
+  const root = mkdtempSync(path.join(tmpdir(), "dbpr-sirs-empty-"));
+  const sirsDir = path.join(root, "data", "dbpr", "sirs");
+  mkdirSync(sirsDir, { recursive: true });
+  writeFileSync(
+    path.join(sirsDir, "pre_july_2025.json"),
+    JSON.stringify({ listPeriod: "pre_july_2025", retrievedAt: null, rows: [] }),
+  );
+  writeFileSync(
+    path.join(sirsDir, "july_2025_onward.json"),
+    JSON.stringify({
+      listPeriod: "july_2025_onward",
+      retrievedAt: null,
+      rows: [],
+    }),
+  );
+  return root;
+}
+
 describe("lookupSirsFiling", () => {
-  it("returns unknown when production SIRS snapshots are empty", async () => {
-    const result = await lookupSirsFiling({
-      projectNumber: "PR1G025754",
-      associationName: "MURANO GRANDE",
-    });
+  it("returns unknown when SIRS snapshots are empty", async () => {
+    const root = writeEmptyRoot();
+    const result = await lookupSirsFiling(
+      {
+        projectNumber: "PR1G025754",
+        associationName: "MURANO GRANDE",
+      },
+      root,
+    );
     expect(result.snapshotLoaded).toBe(false);
     expect(result.status).toBe("unknown");
+  });
+
+  it("matches Byron Marina from the live Cloudflare-exported snapshot", async () => {
+    const result = await lookupSirsFiling({
+      associationName: "BYRON MARINA ASSN INC",
+      city: "Miami Beach",
+      county: "Miami-Dade",
+    });
+    expect(result.snapshotLoaded).toBe(true);
+    expect(result.status).toBe("found");
+    expect(result.match?.associationName.toUpperCase()).toContain("BYRON MARINA");
   });
 
   it("matches by project number from a fixture snapshot", async () => {

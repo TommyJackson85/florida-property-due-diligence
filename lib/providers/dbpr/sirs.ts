@@ -1,8 +1,10 @@
 /**
  * DBPR SIRS filing provider — reads JSON snapshots under data/dbpr/sirs.
  *
- * Pre–July 2025 rows may include projectNumber, completion date, floors.
- * July 2025 onward rows are often existence-only (name/city).
+ * Qlik exports (Cloudflare-gated):
+ * - Pre–July 2025: association/project name, city, county (no PR# / completion date
+ *   in the public sheet we export)
+ * - July 2025 onward: existence-only (name/city/county)
  * Empty / missing snapshots → unknown (never treated as not filed).
  */
 
@@ -31,6 +33,7 @@ export type SirsListPeriod = "pre_july_2025" | "july_2025_onward";
 export type SirsFilingRecord = {
   projectNumber: string | null;
   associationName: string;
+  projectName: string | null;
   city: string | null;
   county: string | null;
   completedDate: string | null;
@@ -56,6 +59,7 @@ type SirsFilePayload = {
   rows: Array<{
     projectNumber?: string | null;
     associationName?: string | null;
+    projectName?: string | null;
     city?: string | null;
     county?: string | null;
     completedDate?: string | null;
@@ -89,6 +93,17 @@ function readJson<T>(filePath: string): T | null {
   }
 }
 
+/** Strip trailing ", FL" / state noise from Qlik city cells. */
+export function normalizeSirsCity(city: string | null | undefined): string | null {
+  if (!city) return null;
+  const cleaned = city
+    .trim()
+    .replace(/,\s*FL(ORIDA)?\s*$/i, "")
+    .replace(/\s+/g, " ")
+    .trim();
+  return cleaned || null;
+}
+
 function loadPeriod(
   dir: string,
   filename: string,
@@ -104,7 +119,8 @@ function loadPeriod(
     rows.push({
       projectNumber: row.projectNumber?.trim() || null,
       associationName,
-      city: row.city?.trim() || null,
+      projectName: row.projectName?.trim() || null,
+      city: normalizeSirsCity(row.city),
       county: row.county?.trim() || null,
       completedDate: row.completedDate?.trim() || null,
       listPeriod,
@@ -163,6 +179,14 @@ export type SirsLookupInput = {
   county?: string | null;
 };
 
+function bestNameScore(query: string, row: SirsFilingRecord): number {
+  const againstAssoc = nameSimilarity(query, row.associationName);
+  const againstProject = row.projectName
+    ? nameSimilarity(query, row.projectName)
+    : 0;
+  return Math.max(againstAssoc, againstProject);
+}
+
 /**
  * Look up a SIRS filing in local snapshots.
  * Empty snapshot → unknown. Loaded snapshot, no match → not_found.
@@ -194,7 +218,6 @@ export async function lookupSirsFiling(
       return { ...base, status: "found", match: hits[0] };
     }
     if (hits.length > 1) {
-      // Prefer the row with a completion date when several list rows share a license.
       const withDate = hits.find((h) => h.completedDate);
       return {
         ...base,
@@ -206,17 +229,16 @@ export async function lookupSirsFiling(
 
   const name = input.associationName?.trim() ?? "";
   if (!name || !normalizeName(name)) {
-    // Without a project number or usable name we cannot assert absence.
     return { ...base, status: "unknown" };
   }
 
   const countyKey = normalizeCounty(input.county);
-  const cityKey = (input.city ?? "").trim().toUpperCase();
+  const cityKey = (normalizeSirsCity(input.city) ?? "").toUpperCase();
 
   type Scored = { row: SirsFilingRecord; score: number };
   const scored: Scored[] = [];
   for (const row of snap.rows) {
-    let score = nameSimilarity(name, row.associationName);
+    let score = bestNameScore(name, row);
     if (score < NAME_MATCH_MIN) continue;
     if (countyKey && row.county) {
       if (normalizeCounty(row.county) === countyKey) score += 0.05;
@@ -236,7 +258,13 @@ export async function lookupSirsFiling(
   const best = scored[0];
   const second = scored[1];
   if (second && best.score - second.score < AMBIGUOUS_NAME_DELTA) {
-    return { ...base, status: "unknown", ambiguous: true };
+    // Same association listed under multiple project-name rows → still a hit.
+    const sameAssoc =
+      normalizeName(best.row.associationName) ===
+      normalizeName(second.row.associationName);
+    if (!sameAssoc) {
+      return { ...base, status: "unknown", ambiguous: true };
+    }
   }
 
   return { ...base, status: "found", match: best.row };

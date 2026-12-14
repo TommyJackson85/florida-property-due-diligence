@@ -90,7 +90,10 @@ export function buildSirsFinding(result: SirsLookupResult): Finding {
     const m = result.match;
     const bits = [
       m.associationName,
-      m.projectNumber ? `project ${m.projectNumber}` : null,
+      m.projectName && m.projectName !== m.associationName
+        ? `project ${m.projectName}`
+        : null,
+      m.projectNumber ? `license ${m.projectNumber}` : null,
       m.completedDate ? `completed ${m.completedDate}` : null,
       m.listPeriod === "pre_july_2025"
         ? "list: submitted prior to July 2025"
