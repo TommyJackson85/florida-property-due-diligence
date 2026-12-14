@@ -13,9 +13,9 @@ const fraunces = Fraunces({
 });
 
 export const metadata: Metadata = {
-  title: "Florida Property Due Diligence — Property Check",
+  title: "Florida Property Due Diligence — Condo Screening",
   description:
-    "Informational flood, parcel, evacuation, wind, contamination, sinkhole, wetlands, CCCL, storm surge, sea level rise, land use, conservation lands, Outstanding Florida Waters, ERP permit, storage tank, hazardous waste, institutional controls, impaired waters, underground injection well, wastewater / NPDES stormwater, public water supply, aquatic preserve, septic system, BMAP / restoration plan, mitigation bank, numeric nutrient criteria, aquifer DRASTIC, air quality / ARMS, and Clean Marina / CVA pumpout checks for Florida properties.",
+    "Florida condo due-diligence screening: public-records findings with continue / hold / pass outcome and a document-request checklist. Informational only — not legal, financial, or insurance advice. Legacy GIS property check remains available.",
 };
 
 const DISCLAIMER =

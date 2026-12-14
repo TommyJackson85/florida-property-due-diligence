@@ -122,6 +122,14 @@ export default function Home() {
         Enter a US street address for a Florida due-diligence scan across flood,
         parcel, storm, sea level rise, environmental, and land-use layers.
       </p>
+      <p className="mt-2 text-sm">
+        <a
+          href="/report"
+          className="font-medium text-accent underline-offset-2 hover:underline"
+        >
+          Condo screening report skeleton →
+        </a>
+      </p>
 
       <form onSubmit={onSubmit} className="mt-8 space-y-4">
         <label className="block">
