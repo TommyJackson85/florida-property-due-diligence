@@ -70,6 +70,11 @@ import {
   type MitigationResult,
 } from "@/lib/mitigation";
 import { lookupNnc, NncError, type NncResult } from "@/lib/nnc";
+import {
+  lookupAquifer,
+  AquiferError,
+  type AquiferResult,
+} from "@/lib/aquifer";
 
 const MAX_ADDRESS_LENGTH = 200;
 
@@ -131,6 +136,8 @@ export type CheckSuccess = {
   mitigationError: string | null;
   nnc: NncResult | null;
   nncError: string | null;
+  aquifer: AquiferResult | null;
+  aquiferError: string | null;
 };
 
 export type CheckError = {
@@ -224,6 +231,7 @@ export async function POST(request: Request) {
       bmapResult,
       mitigationResult,
       nncResult,
+      aquiferResult,
     ] = await Promise.all([
       softLookup(
         () => lookupParcel(geo.lat, geo.lon),
@@ -352,6 +360,11 @@ export async function POST(request: Request) {
         (error): error is NncError => error instanceof NncError,
         "Numeric nutrient criteria data could not be retrieved for this location.",
       ),
+      softLookup(
+        () => lookupAquifer(geo.lat, geo.lon),
+        (error): error is AquiferError => error instanceof AquiferError,
+        "Aquifer DRASTIC data could not be retrieved for this location.",
+      ),
     ]);
 
     const result: CheckSuccess = {
@@ -412,6 +425,8 @@ export async function POST(request: Request) {
       mitigationError: mitigationResult.error,
       nnc: nncResult.value,
       nncError: nncResult.error,
+      aquifer: aquiferResult.value,
+      aquiferError: aquiferResult.error,
     };
 
     return NextResponse.json(result);

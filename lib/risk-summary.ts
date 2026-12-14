@@ -402,6 +402,25 @@ export function buildRiskSummary(result: CheckSuccess): RiskSummaryItem[] {
     });
   }
 
+  if (result.aquifer) {
+    const hot =
+      (result.aquifer.highestIndex ?? 0) >= 140 ||
+      Boolean(
+        result.aquifer.highestVulnerability?.toLowerCase().includes("high"),
+      );
+    items.push({
+      id: "aquifer",
+      label: "Aquifer DRASTIC",
+      detail:
+        result.aquifer.highestVulnerability && result.aquifer.highestIndex != null
+          ? `${result.aquifer.highestVulnerability} · index ${result.aquifer.highestIndex}`
+          : result.aquifer.surficial
+            ? "Surficial rated"
+            : "No DRASTIC rating",
+      tone: hot ? "attention" : "ok",
+    });
+  }
+
   return items;
 }
 
@@ -496,6 +515,8 @@ export function sectionDefaultOpen(
         (result.nnc?.nearbyEstuaryCount ?? 0) > 0 ||
           (result.nnc?.nearbyCoastalCount ?? 0) > 0,
       );
+    case "aquifer":
+      return (result.aquifer?.highestIndex ?? 0) >= 140;
     case "landuse":
     case "parcel":
     default:

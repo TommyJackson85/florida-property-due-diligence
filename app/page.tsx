@@ -3609,6 +3609,135 @@ export default function Home() {
                 </p>
               )}
             </ResultSection>
+
+            <ResultSection
+              title="Aquifer DRASTIC"
+              badge={
+                result.aquifer?.highestVulnerability
+                  ? result.aquifer.highestIndex != null
+                    ? `${result.aquifer.highestVulnerability} · ${result.aquifer.highestIndex}`
+                    : result.aquifer.highestVulnerability
+                  : result.aquifer
+                    ? "Rated"
+                    : "Unavailable"
+              }
+              tone={
+                (result.aquifer?.highestIndex ?? 0) >= 140
+                  ? "attention"
+                  : "ok"
+              }
+              defaultOpen={sectionDefaultOpen(result, "aquifer")}
+            >
+              {result.aquifer ? (
+                <>
+                  {result.aquifer.highestVulnerability && (
+                    <div>
+                      <dt className="text-muted">Highest vulnerability</dt>
+                      <dd
+                        className={`mt-0.5 font-semibold ${
+                          (result.aquifer.highestIndex ?? 0) >= 140
+                            ? "text-danger"
+                            : "text-ok"
+                        }`}
+                      >
+                        {result.aquifer.highestVulnerability}
+                        {result.aquifer.highestIndex != null
+                          ? ` · index ${result.aquifer.highestIndex}`
+                          : ""}
+                      </dd>
+                    </div>
+                  )}
+                  {[
+                    {
+                      label: "Surficial aquifer (general)",
+                      rating: result.aquifer.surficial,
+                    },
+                    {
+                      label: "Surficial aquifer (pesticide)",
+                      rating: result.aquifer.pesticideSurficial,
+                    },
+                    {
+                      label: "Intermediate aquifer (general)",
+                      rating: result.aquifer.intermediate,
+                    },
+                    {
+                      label: "Intermediate aquifer (pesticide)",
+                      rating: result.aquifer.pesticideIntermediate,
+                    },
+                    {
+                      label: "Floridan aquifer (general)",
+                      rating: result.aquifer.floridan,
+                    },
+                    {
+                      label: "Floridan aquifer (pesticide)",
+                      rating: result.aquifer.pesticideFloridan,
+                    },
+                  ]
+                    .filter((row) => row.rating)
+                    .map(({ label, rating }) => (
+                      <div key={label}>
+                        <dt className="mb-1.5 text-muted">{label}</dt>
+                        <dd>
+                          <div className="rounded-md border border-border/70 px-3 py-2">
+                            <p className="font-medium text-foreground">
+                              {rating!.vulnerability ?? "Rated"}
+                              {rating!.index != null
+                                ? ` · index ${rating!.index}`
+                                : ""}
+                            </p>
+                            <p className="mt-0.5 text-muted">
+                              {[
+                                rating!.setting
+                                  ? `setting ${rating!.setting}`
+                                  : null,
+                                rating!.depthToWater != null
+                                  ? `DW ${rating!.depthToWater}`
+                                  : null,
+                                rating!.netRecharge != null
+                                  ? `NR ${rating!.netRecharge}`
+                                  : null,
+                                rating!.aquiferMedia != null
+                                  ? `AM ${rating!.aquiferMedia}`
+                                  : null,
+                                rating!.soilMedia != null
+                                  ? `SM ${rating!.soilMedia}`
+                                  : null,
+                                rating!.topography != null
+                                  ? `T ${rating!.topography}`
+                                  : null,
+                                rating!.impactVadose != null
+                                  ? `IV ${rating!.impactVadose}`
+                                  : null,
+                                rating!.hydraulicConductivity != null
+                                  ? `HC ${rating!.hydraulicConductivity}`
+                                  : null,
+                              ]
+                                .filter(Boolean)
+                                .join(" · ")}
+                            </p>
+                          </div>
+                        </dd>
+                      </div>
+                    ))}
+                  <p className="text-xs text-muted">
+                    DRASTIC rates relative groundwater contamination
+                    vulnerability (Depth to water, net Recharge, Aquifer media,
+                    Soil media, Topography, Impact of vadose zone, hydraulic
+                    Conductivity). Higher index means more vulnerable. Screening
+                    only, not a site hydrogeology study.
+                  </p>
+                  <SourceRows
+                    source={result.aquifer.source}
+                    retrievedAt={result.aquifer.retrievedAt}
+                  />
+                </>
+              ) : (
+                <p className="text-sm text-muted">
+                  {result.aquiferError ??
+                    "Aquifer DRASTIC data is unavailable for this location."}
+                </p>
+              )}
+            </ResultSection>
           </dl>
         </article>
       )}
