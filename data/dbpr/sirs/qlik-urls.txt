@@ -1,0 +1,5 @@
+Landing page: https://www2.myfloridalicense.com/condos-timeshares-mobile-homes/condominiums-and-cooperatives-sirs-reporting/#sirs-database
+SIRS Submitted Prior to July 2025:
+https://dbpr-publicrecords.myfloridalicense.com/qpr/single/?appid=14f1ed21-7b21-4272-af14-9eaad7911440&sheet=mcprvJW&opt=ctxmenu&select=clearall
+SIRS Submitted July 2025 and After:
+https://dbpr-publicrecords.myfloridalicense.com/qpr/single/?appid=d217126f-2edc-408b-bb98-2c355b6f0429&sheet=HUGAcyE&opt=ctxmenu&select=clearall

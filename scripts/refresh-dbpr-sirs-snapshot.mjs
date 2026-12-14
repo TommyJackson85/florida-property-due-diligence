@@ -2,8 +2,9 @@
 /**
  * Document / validate DBPR SIRS JSON snapshots under data/dbpr/sirs.
  *
- * DBPR publishes SIRS lists as Qlik apps (not bulk CSV). Export rows manually
- * from the public lists, then place JSON files here:
+ * DBPR publishes SIRS lists as Qlik apps (not bulk CSV), behind Cloudflare.
+ * Export rows from the public Qlik lists (right-click table → Export data),
+ * keep the raw CSVs as *.raw.csv if desired, convert to JSON, then place:
  *
  *   data/dbpr/sirs/pre_july_2025.json
  *   data/dbpr/sirs/july_2025_onward.json
