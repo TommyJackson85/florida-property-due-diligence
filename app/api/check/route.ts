@@ -76,6 +76,11 @@ import {
   type AquiferResult,
 } from "@/lib/aquifer";
 import { lookupArms, ArmsError, type ArmsResult } from "@/lib/arms";
+import {
+  lookupCleanMarina,
+  CleanMarinaError,
+  type CleanMarinaResult,
+} from "@/lib/clean-marina";
 
 const MAX_ADDRESS_LENGTH = 200;
 
@@ -141,6 +146,8 @@ export type CheckSuccess = {
   aquiferError: string | null;
   arms: ArmsResult | null;
   armsError: string | null;
+  cleanMarina: CleanMarinaResult | null;
+  cleanMarinaError: string | null;
 };
 
 export type CheckError = {
@@ -236,6 +243,7 @@ export async function POST(request: Request) {
       nncResult,
       aquiferResult,
       armsResult,
+      cleanMarinaResult,
     ] = await Promise.all([
       softLookup(
         () => lookupParcel(geo.lat, geo.lon),
@@ -374,6 +382,12 @@ export async function POST(request: Request) {
         (error): error is ArmsError => error instanceof ArmsError,
         "Air quality / ARMS data could not be retrieved for this location.",
       ),
+      softLookup(
+        () => lookupCleanMarina(geo.lat, geo.lon),
+        (error): error is CleanMarinaError =>
+          error instanceof CleanMarinaError,
+        "Clean Marina / Clean Vessel Act data could not be retrieved for this location.",
+      ),
     ]);
 
     const result: CheckSuccess = {
@@ -438,6 +452,8 @@ export async function POST(request: Request) {
       aquiferError: aquiferResult.error,
       arms: armsResult.value,
       armsError: armsResult.error,
+      cleanMarina: cleanMarinaResult.value,
+      cleanMarinaError: cleanMarinaResult.error,
     };
 
     return NextResponse.json(result);
