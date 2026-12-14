@@ -107,6 +107,8 @@ describe("risk summary", () => {
       aquiferError: null,
       arms: null,
       armsError: null,
+      cleanMarina: null,
+      cleanMarinaError: null,
     } as CheckSuccess;
 
     const items = buildRiskSummary(result);

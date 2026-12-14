@@ -444,6 +444,28 @@ export function buildRiskSummary(result: CheckSuccess): RiskSummaryItem[] {
     });
   }
 
+  if (result.cleanMarina) {
+    const marinaCount = result.cleanMarina.nearbyMarinaCount;
+    const pumpoutCount = result.cleanMarina.nearbyPumpoutCount;
+    const hot = marinaCount > 0 || pumpoutCount > 0;
+    const marinaLabel =
+      marinaCount > 0
+        ? `${marinaCount} Clean Marina${marinaCount === 1 ? "" : "s"}`
+        : null;
+    const pumpoutLabel =
+      pumpoutCount > 0
+        ? `${pumpoutCount} pumpout${pumpoutCount === 1 ? "" : "s"}`
+        : null;
+    items.push({
+      id: "cleanMarina",
+      label: "Clean Marina",
+      detail: hot
+        ? [marinaLabel, pumpoutLabel].filter(Boolean).join(" · ") + " nearby"
+        : "None nearby",
+      tone: "ok",
+    });
+  }
+
   return items;
 }
 
@@ -545,6 +567,11 @@ export function sectionDefaultOpen(
         (result.arms?.nearbyActiveCount ?? 0) > 0 ||
           (result.arms?.highestAqiCategory &&
             result.arms.highestAqiCategory.toUpperCase() !== "GOOD"),
+      );
+    case "cleanMarina":
+      return Boolean(
+        (result.cleanMarina?.nearbyMarinaCount ?? 0) > 0 ||
+          (result.cleanMarina?.nearbyPumpoutCount ?? 0) > 0,
       );
     case "landuse":
     case "parcel":

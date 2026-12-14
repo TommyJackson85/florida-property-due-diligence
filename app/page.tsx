@@ -3946,6 +3946,204 @@ export default function Home() {
                 </p>
               )}
             </ResultSection>
+
+            <ResultSection
+              title="Clean Marinas / CVA Pumpouts"
+              badge={
+                result.cleanMarina
+                  ? (result.cleanMarina.nearbyMarinaCount > 0 ||
+                      result.cleanMarina.nearbyPumpoutCount > 0)
+                    ? [
+                        result.cleanMarina.nearbyMarinaCount > 0
+                          ? `${result.cleanMarina.nearbyMarinaCount} marina${result.cleanMarina.nearbyMarinaCount === 1 ? "" : "s"}`
+                          : null,
+                        result.cleanMarina.nearbyPumpoutCount > 0
+                          ? `${result.cleanMarina.nearbyPumpoutCount} pumpout${result.cleanMarina.nearbyPumpoutCount === 1 ? "" : "s"}`
+                          : null,
+                      ]
+                        .filter(Boolean)
+                        .join(" · ")
+                    : "None nearby"
+                  : "Unavailable"
+              }
+              tone="ok"
+              defaultOpen={sectionDefaultOpen(result, "cleanMarina")}
+            >
+              {result.cleanMarina ? (
+                <>
+                  <div>
+                    <dt className="text-muted">
+                      Clean Marinas within{" "}
+                      {result.cleanMarina.searchRadiusMiles} mi
+                    </dt>
+                    <dd
+                      className={`mt-0.5 font-semibold ${
+                        result.cleanMarina.nearbyMarinaCount > 0
+                          ? "text-accent"
+                          : "text-ok"
+                      }`}
+                    >
+                      {result.cleanMarina.nearbyMarinaCount}
+                    </dd>
+                  </div>
+                  {result.cleanMarina.nearestMarinas.length > 0 && (
+                    <div>
+                      <dt className="mb-1.5 text-muted">
+                        Nearest Clean Marinas
+                        {result.cleanMarina.nearbyMarinaCount >
+                        result.cleanMarina.nearestMarinas.length
+                          ? ` (showing ${result.cleanMarina.nearestMarinas.length} of ${result.cleanMarina.nearbyMarinaCount})`
+                          : ""}
+                      </dt>
+                      <dd>
+                        <ul className="space-y-2">
+                          {result.cleanMarina.nearestMarinas.map((marina) => (
+                            <li
+                              key={`${marina.cmpId ?? marina.name}-${marina.distanceMiles}`}
+                              className="rounded-md border border-border/70 px-3 py-2"
+                            >
+                              <p className="font-medium text-foreground">
+                                {marina.name}
+                              </p>
+                              <p className="mt-0.5 text-muted">
+                                {marina.distanceMiles.toFixed(3)} mi
+                                {marina.facilityType
+                                  ? ` · ${marina.facilityType}`
+                                  : ""}
+                                {marina.waterbody
+                                  ? ` · ${marina.waterbody}`
+                                  : ""}
+                              </p>
+                              {(marina.address || marina.city) && (
+                                <p className="mt-0.5 text-muted">
+                                  {[marina.address, marina.city, marina.zip]
+                                    .filter(Boolean)
+                                    .join(", ")}
+                                </p>
+                              )}
+                              {(marina.wetSlips != null ||
+                                marina.dryStorage != null ||
+                                marina.pumpout) && (
+                                <p className="mt-0.5 text-muted">
+                                  {[
+                                    marina.wetSlips != null
+                                      ? `${marina.wetSlips} wet slips`
+                                      : null,
+                                    marina.dryStorage != null
+                                      ? `${marina.dryStorage} dry storage`
+                                      : null,
+                                    marina.pumpout
+                                      ? `Pumpout: ${marina.pumpout}${marina.pumpoutType ? ` (${marina.pumpoutType})` : ""}`
+                                      : null,
+                                  ]
+                                    .filter(Boolean)
+                                    .join(" · ")}
+                                </p>
+                              )}
+                              {marina.website && (
+                                <p className="mt-0.5 font-medium">
+                                  <a
+                                    href={
+                                      marina.website.startsWith("http")
+                                        ? marina.website
+                                        : `https://${marina.website}`
+                                    }
+                                    className="text-accent underline-offset-2 hover:underline"
+                                    target="_blank"
+                                    rel="noreferrer"
+                                  >
+                                    Facility website
+                                  </a>
+                                </p>
+                              )}
+                            </li>
+                          ))}
+                        </ul>
+                      </dd>
+                    </div>
+                  )}
+                  <div>
+                    <dt className="text-muted">
+                      CVA pumpouts within{" "}
+                      {result.cleanMarina.searchRadiusMiles} mi
+                    </dt>
+                    <dd
+                      className={`mt-0.5 font-semibold ${
+                        result.cleanMarina.nearbyPumpoutCount > 0
+                          ? "text-accent"
+                          : "text-ok"
+                      }`}
+                    >
+                      {result.cleanMarina.nearbyPumpoutCount}
+                    </dd>
+                  </div>
+                  {result.cleanMarina.nearestPumpouts.length > 0 && (
+                    <div>
+                      <dt className="mb-1.5 text-muted">
+                        Nearest CVA pumpouts
+                        {result.cleanMarina.nearbyPumpoutCount >
+                        result.cleanMarina.nearestPumpouts.length
+                          ? ` (showing ${result.cleanMarina.nearestPumpouts.length} of ${result.cleanMarina.nearbyPumpoutCount})`
+                          : ""}
+                      </dt>
+                      <dd>
+                        <ul className="space-y-2">
+                          {result.cleanMarina.nearestPumpouts.map((pumpout) => (
+                            <li
+                              key={`${pumpout.cleanVesselId ?? pumpout.address ?? pumpout.name}-${pumpout.distanceMiles}`}
+                              className="rounded-md border border-border/70 px-3 py-2"
+                            >
+                              <p className="font-medium text-foreground">
+                                {pumpout.name ??
+                                  pumpout.address ??
+                                  "CVA pumpout"}
+                              </p>
+                              <p className="mt-0.5 text-muted">
+                                {pumpout.distanceMiles.toFixed(3)} mi
+                                {pumpout.projectType
+                                  ? ` · ${pumpout.projectType}`
+                                  : ""}
+                                {pumpout.waterbody
+                                  ? ` · ${pumpout.waterbody}`
+                                  : ""}
+                              </p>
+                              {(pumpout.address || pumpout.city) && (
+                                <p className="mt-0.5 text-muted">
+                                  {[pumpout.address, pumpout.city, pumpout.zip]
+                                    .filter(Boolean)
+                                    .join(", ")}
+                                </p>
+                              )}
+                              {pumpout.coastalInland && (
+                                <p className="mt-0.5 text-muted">
+                                  {pumpout.coastalInland}
+                                </p>
+                              )}
+                            </li>
+                          ))}
+                        </ul>
+                      </dd>
+                    </div>
+                  )}
+                  <p className="text-xs text-muted">
+                    Clean Marinas are FDEP-designated facilities meeting
+                    environmental best-practice criteria. CVA pumpouts are
+                    Clean Vessel Act–funded sewage pumpout locations.
+                    Screening only — not a marina inspection or compliance
+                    finding.
+                  </p>
+                  <SourceRows
+                    source={result.cleanMarina.source}
+                    retrievedAt={result.cleanMarina.retrievedAt}
+                  />
+                </>
+              ) : (
+                <p className="text-sm text-muted">
+                  {result.cleanMarinaError ??
+                    "Clean Marina / Clean Vessel Act data is unavailable for this location."}
+                </p>
+              )}
+            </ResultSection>
           </dl>
         </article>
       )}
