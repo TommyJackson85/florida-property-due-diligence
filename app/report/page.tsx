@@ -75,6 +75,10 @@ export default async function ReportPage({ searchParams }: ReportPageProps) {
   }
 
   const grouped = groupFindingsByCategory(report.findings);
+  const canExportPdf = Boolean(requestedAddress) && !lookupError;
+  const pdfHref = canExportPdf
+    ? `/api/report/pdf?address=${encodeURIComponent(requestedAddress)}`
+    : null;
 
   return (
     <div className="animate-fade-up">
@@ -148,11 +152,21 @@ export default async function ReportPage({ searchParams }: ReportPageProps) {
       {/* Fail closed: guardrail / lookup errors must not show a scored Hold. */}
       {!lookupError && (
         <article className="mt-8 rounded-md border border-border bg-panel p-5">
-          <div>
-            <p className="text-xs font-medium uppercase tracking-wide text-muted">
-              Address
-            </p>
-            <p className="mt-1 font-medium text-foreground">{report.address}</p>
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <p className="text-xs font-medium uppercase tracking-wide text-muted">
+                Address
+              </p>
+              <p className="mt-1 font-medium text-foreground">{report.address}</p>
+            </div>
+            {pdfHref ? (
+              <a
+                href={pdfHref}
+                className="rounded-md border border-border bg-background px-3.5 py-2 text-sm font-semibold text-foreground transition hover:border-accent hover:text-accent"
+              >
+                Download PDF
+              </a>
+            ) : null}
           </div>
 
           <div className="mt-5 rounded-md border border-border/80 bg-background/40 px-4 py-3">
