@@ -19,11 +19,12 @@ Florida condo due-diligence **screening** tool for property flippers: public-rec
 | 9 | Continue / hold / pass rules engine | Done |
 | 10 | Guardrails and hardening | Done |
 | 11 | PDF export | Done |
-| 12 | Validation run on real buildings | In progress |
+| 12 | Validation run on real buildings | Done |
+| 13 | Collapsed environmental context on `/report` | In progress |
 
 **Data rules:** every field is `found`, `not_found`, or `unknown`. Missing data is never treated as safe. Each finding stores `value`, `source`, `sourceUrl`, and `retrievedAt`. Providers live under `lib/providers/*`; scoring under `lib/rules/*` (pure, no network).
 
-**FDEP GIS layers:** further FDEP layer PRs are **paused** (low value for condo screening). Merged environmental lookups through Clean Marinas (#30) remain in the legacy `/` property check; optional collapsed “Environmental context” is deferred until after PR 12.
+**FDEP GIS layers:** further FDEP layer PRs remain **paused** for condo screening. A collapsed “Environmental context” section on `/report` reuses a high-signal subset (cleanup/brownfield, tanks, wetlands, sinkhole, CCCL). Full multi-layer GIS remains on `/`.
 
 ## Report skeleton (PR 1)
 
@@ -118,6 +119,14 @@ Florida condo due-diligence **screening** tool for property flippers: public-rec
 - Snapshot: [`data/validation/latest.md`](./data/validation/latest.md) + `latest.json` from the last green run (7/7 passed)
 
 Latest run outcomes were all **Hold** for in-state screens (SFHA watches and/or hard unknowns such as milestone/story count) — consistent with “Continue is not the default.” NY failed closed on the Florida-only gate.
+
+## Environmental context (PR 13)
+
+- Category: `environmental` on `Finding` — shown collapsed under [`/report`](./app/report/page.tsx)
+- Soft-fail lookups reuse legacy modules: contamination, tanks, wetlands, sinkhole, CCCL
+- Pure mappers: `lib/rules/environmental-findings.ts`
+- Supplemental only: env unknowns are soft; watches do **not** alone force Hold/Pass (still may add checklist items)
+- Full GIS stack remains on `/`
 
 ## Legacy GIS property check
 

@@ -28,6 +28,12 @@ const SOFT_UNKNOWN_KEYS = new Set([
   "litigation", // manual-assist only today
   "assessed_value",
   "last_sale",
+  // Optional environmental context — supplemental, not a core screening gate.
+  "nearby_contamination",
+  "storage_tanks",
+  "wetlands",
+  "sinkhole_hazard",
+  "cccl_proximity",
 ]);
 
 /** Watches on these keys force hold (not pass). */

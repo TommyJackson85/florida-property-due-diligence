@@ -9,12 +9,13 @@ import { buildParcelReport } from "@/lib/report/build-parcel-report";
 import { buildSkeletonReport } from "@/lib/report/fixture";
 import { groupFindingsByCategory } from "@/lib/rules/placeholders";
 import {
-  FINDING_CATEGORIES,
   OUTCOME_LABELS,
+  PRIMARY_FINDING_CATEGORIES,
   type Report,
   type ScreeningOutcome,
 } from "@/lib/types/report";
 import { CategorySection } from "./components/CategorySection";
+import { EnvironmentalSection } from "./components/EnvironmentalSection";
 import { ReportFooter } from "./components/ReportFooter";
 
 const OUTCOME_CLASS: Record<ScreeningOutcome, string> = {
@@ -193,13 +194,14 @@ export default async function ReportPage({ searchParams }: ReportPageProps) {
           </div>
 
           <div className="mt-6 space-y-5">
-            {FINDING_CATEGORIES.map((category) => (
+            {PRIMARY_FINDING_CATEGORIES.map((category) => (
               <CategorySection
                 key={category}
                 category={category}
                 findings={grouped[category]}
               />
             ))}
+            <EnvironmentalSection findings={grouped.environmental} />
           </div>
 
           <section className="mt-6 border-t border-border pt-4">

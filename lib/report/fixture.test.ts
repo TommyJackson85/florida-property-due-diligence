@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { buildSkeletonReport, FIXTURE_RETRIEVED_AT } from "./fixture";
-import { FINDING_CATEGORIES } from "@/lib/types/report";
+import { PRIMARY_FINDING_CATEGORIES } from "@/lib/types/report";
 
 describe("buildSkeletonReport", () => {
   it("defaults outcome to hold when all findings are unknown", () => {
@@ -23,11 +23,11 @@ describe("buildSkeletonReport", () => {
     }
   });
 
-  it("has findings in every category used by the report UI", () => {
+  it("has findings in every primary category used by the report UI", () => {
     const report = buildSkeletonReport();
     const categories = new Set(report.findings.map((f) => f.category));
 
-    for (const category of FINDING_CATEGORIES) {
+    for (const category of PRIMARY_FINDING_CATEGORIES) {
       expect(categories.has(category)).toBe(true);
     }
   });
