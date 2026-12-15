@@ -1,0 +1,501 @@
+{
+  "ranAt": "2026-12-15T09:44:44.831Z",
+  "caseCount": 7,
+  "passedCount": 7,
+  "failedCount": 0,
+  "results": [
+    {
+      "id": "murano-grande-miami-beach",
+      "label": "Murano Grande (Miami Beach waterfront)",
+      "address": "40 Alton Road, Miami Beach, FL",
+      "ok": true,
+      "error": null,
+      "matchedAddress": "40 ALTON RD, MIAMI BEACH, FL, 33139",
+      "outcome": "hold",
+      "outcomeReasons": [
+        "Hold: FEMA flood zone is watch (Zone AE — inside Special Flood Hazard Area (SFHA) — A / AE zones are high-risk riverine or coastal floodplains where flood insurance is often required for federally backed loans. — NFIP community MIAMI BEACH, CITY OF (CID 120651) — participating — CRS class 5 — SFHA discount 25% — non-SFHA discount 10% — map date 02/19/27(>))",
+        "Hold: Milestone inspection status remains unknown",
+        "Also request docs for soft unknowns: Stories, Special assessments, Current association dues, Master insurance policy, Association litigation",
+        "Screening only — Hold means investigate / request documents, not a final underwriting decision"
+      ],
+      "checklistCount": 10,
+      "warnings": [],
+      "findings": [
+        {
+          "key": "dbpr_condo_project",
+          "label": "DBPR condo project",
+          "status": "found",
+          "severity": "info",
+          "value": "MURANO GRANDE AT PORTOFINO, A CONDO (PR1G025754) — 270 units — recorded 03/31/2003 — Approved / Recorded — managing entity MA00024147"
+        },
+        {
+          "key": "sirs_filing",
+          "label": "SIRS filing",
+          "status": "found",
+          "severity": "info",
+          "value": "MURANO GRANDE AT PORTOFINO CONDOMINIUM ASSOCIATION, INC. — list: submitted prior to July 2025"
+        },
+        {
+          "key": "association_standing",
+          "label": "Association entity standing",
+          "status": "found",
+          "severity": "info",
+          "value": "MURANO GRANDE AT PORTOFINO CONDOMINIUM ASSOCIATION, INC. — doc N03000000735 — ACTIVE — DOMNP — latest annual report 2026 (filed 2026-02-04) — filed 2003-01-29"
+        },
+        {
+          "key": "flood_zone",
+          "label": "FEMA flood zone",
+          "status": "found",
+          "severity": "watch",
+          "value": "Zone AE — inside Special Flood Hazard Area (SFHA) — A / AE zones are high-risk riverine or coastal floodplains where flood insurance is often required for federally backed loans. — NFIP community MIAMI BEACH, CITY OF (CID 120651) — participating — CRS class 5 — SFHA discount 25% — non-SFHA discount 10% — map date 02/19/27(>)"
+        },
+        {
+          "key": "milestone_inspection",
+          "label": "Milestone inspection status",
+          "status": "unknown",
+          "severity": "info",
+          "value": "If the building is three or more habitable stories: Under the statewide 30-year rule, a milestone inspection would be due by Dec 31, 2033 — Story count not published in statewide cadastral — confirm with seller / building docs — Age basis: DBPR declaration recorded 2003 (certificate of occupancy not verified) — Statewide rule uses a 30-year threshold; a local enforcement agency may instead require 25 years — If 25-year local rule applies, initial deadline would be Dec 31, 2028 — This estimate does not say whether a milestone inspection was performed"
+        },
+        {
+          "key": "property_use",
+          "label": "Property use",
+          "status": "found",
+          "severity": "watch",
+          "value": "DOR use code 000 — condo vs non-condo not in local lookup"
+        },
+        {
+          "key": "year_built",
+          "label": "Year built",
+          "status": "not_found",
+          "severity": "info",
+          "value": null
+        },
+        {
+          "key": "litigation",
+          "label": "Association litigation",
+          "status": "unknown",
+          "severity": "watch",
+          "value": "Not auto-queried (clerk portals are captcha / registration gated) — Search party name: “MURANO GRANDE AT PORTOFINO CONDO ASSOC.,INC.” — Start with the Miami-Dade County clerk civil search — Check civil cases as plaintiff and defendant; also ask the seller for pending claims / lawsuits disclosure"
+        }
+      ],
+      "passed": true,
+      "failures": [],
+      "elapsedMs": 1353
+    },
+    {
+      "id": "shores-long-bayou-st-pete",
+      "label": "Shores of Long Bayou VI (Pinellas)",
+      "address": "6551 Shoreline Drive, St. Petersburg, FL 33708",
+      "ok": true,
+      "error": null,
+      "matchedAddress": "6551 SHORELINE DR, ST PETERSBURG, FL, 33708",
+      "outcome": "hold",
+      "outcomeReasons": [
+        "Hold: FEMA flood zone is watch (Zone AE — inside Special Flood Hazard Area (SFHA) — A / AE zones are high-risk riverine or coastal floodplains where flood insurance is often required for federally backed loans. — NFIP community SEMINOLE, CITY OF (CID 120257) — participating — map date 08/24/21)",
+        "Hold: Milestone inspection status is watch (If the building is three or more habitable stories: Under the statewide 30-year rule, a milestone inspection would be due by Dec 31, 2026 — Story count not published in statewide cadastral — confirm with seller / building docs — Age basis: earlier of DOR year built 1996 and DBPR declaration recorded 2000 (certificate of occupancy not verified) — Statewide rule uses a 30-year threshold; a local enforcement agency may instead require 25 years — If 25-year local rule applies, initial deadline would be Dec 31, 2024 — This estimate does not say whether a milestone inspection was performed)",
+        "Hold: Milestone inspection status remains unknown",
+        "Hold: SIRS filing remains unknown",
+        "Also request docs for soft unknowns: Stories, Special assessments, Current association dues, Master insurance policy, Association litigation",
+        "Screening only — Hold means investigate / request documents, not a final underwriting decision"
+      ],
+      "checklistCount": 11,
+      "warnings": [],
+      "findings": [
+        {
+          "key": "dbpr_condo_project",
+          "label": "DBPR condo project",
+          "status": "found",
+          "severity": "info",
+          "value": "SHORES OF LONG BAYOU VI, A CONDO, THE (PR1G024928) — 30 units — recorded 01/21/2000 — Approved / Delinquent — managing entity MA00023242"
+        },
+        {
+          "key": "sirs_filing",
+          "label": "SIRS filing",
+          "status": "unknown",
+          "severity": "info",
+          "value": "Multiple SIRS list rows could match — confirm filing with the association"
+        },
+        {
+          "key": "association_standing",
+          "label": "Association entity standing",
+          "status": "found",
+          "severity": "info",
+          "value": "SHORES OF LONG BAYOU VI CONDOMINIUM ASSOCIATION, INC. — doc N99000004932 — ACTIVE — DOMNP — latest annual report 2026 (filed 2026-04-25) — filed 1999-08-13"
+        },
+        {
+          "key": "flood_zone",
+          "label": "FEMA flood zone",
+          "status": "found",
+          "severity": "watch",
+          "value": "Zone AE — inside Special Flood Hazard Area (SFHA) — A / AE zones are high-risk riverine or coastal floodplains where flood insurance is often required for federally backed loans. — NFIP community SEMINOLE, CITY OF (CID 120257) — participating — map date 08/24/21"
+        },
+        {
+          "key": "milestone_inspection",
+          "label": "Milestone inspection status",
+          "status": "unknown",
+          "severity": "watch",
+          "value": "If the building is three or more habitable stories: Under the statewide 30-year rule, a milestone inspection would be due by Dec 31, 2026 — Story count not published in statewide cadastral — confirm with seller / building docs — Age basis: earlier of DOR year built 1996 and DBPR declaration recorded 2000 (certificate of occupancy not verified) — Statewide rule uses a 30-year threshold; a local enforcement agency may instead require 25 years — If 25-year local rule applies, initial deadline would be Dec 31, 2024 — This estimate does not say whether a milestone inspection was performed"
+        },
+        {
+          "key": "property_use",
+          "label": "Property use",
+          "status": "found",
+          "severity": "watch",
+          "value": "DOR use code 009 — condo vs non-condo not in local lookup"
+        },
+        {
+          "key": "year_built",
+          "label": "Year built",
+          "status": "found",
+          "severity": "info",
+          "value": "1996 (effective 1998)"
+        },
+        {
+          "key": "litigation",
+          "label": "Association litigation",
+          "status": "unknown",
+          "severity": "watch",
+          "value": "Not auto-queried (clerk portals are captcha / registration gated) — Search party name: “SHORES OF LONG BAYOU VI CONDO ASSN INC” — Start with the Pinellas County clerk civil search — Check civil cases as plaintiff and defendant; also ask the seller for pending claims / lawsuits disclosure"
+        }
+      ],
+      "passed": true,
+      "failures": [],
+      "elapsedMs": 824
+    },
+    {
+      "id": "courtyards-orlando",
+      "label": "Courtyards of College Park (Orlando)",
+      "address": "226 Orlando Street, Orlando, FL 32806",
+      "ok": true,
+      "error": null,
+      "matchedAddress": "226 W ORLANDO ST, ORLANDO, FL, 32804",
+      "outcome": "hold",
+      "outcomeReasons": [
+        "Hold: association Sunbiz standing is not_found",
+        "Hold: SIRS not found in the DBPR database — request the study from the seller",
+        "Hold: Milestone inspection status is watch (If the building is three or more habitable stories: Under the statewide 30-year rule, the initial milestone deadline was Dec 31, 2024; the next 10-year cycle lands on Dec 31, 2034 — Story count not published in statewide cadastral — confirm with seller / building docs — Age basis: earlier of DBPR declaration recorded 1990 and DOR year built 1994 (certificate of occupancy not verified) — Statewide rule uses a 30-year threshold; a local enforcement agency may instead require 25 years — If 25-year local rule applies, initial deadline would be Dec 31, 2024 — This estimate does not say whether a milestone inspection was performed)",
+        "Hold: Milestone inspection status remains unknown",
+        "Also request docs for soft unknowns: Stories, Special assessments, Current association dues, Master insurance policy, Association litigation",
+        "Screening only — Hold means investigate / request documents, not a final underwriting decision"
+      ],
+      "checklistCount": 12,
+      "warnings": [],
+      "findings": [
+        {
+          "key": "dbpr_condo_project",
+          "label": "DBPR condo project",
+          "status": "found",
+          "severity": "info",
+          "value": "COURTYARDS OF COLLEGE PARK CONDOS (PR1L021666) — 4 units — recorded 12/26/1990 — Approved / Delinquent — managing entity MA00020105"
+        },
+        {
+          "key": "sirs_filing",
+          "label": "SIRS filing",
+          "status": "not_found",
+          "severity": "watch",
+          "value": "Not found in the DBPR database"
+        },
+        {
+          "key": "association_standing",
+          "label": "Association entity standing",
+          "status": "not_found",
+          "severity": "watch",
+          "value": "Not found among active Florida nonprofit corporations in the Sunbiz quarterly extract — verify on search.sunbiz.org (may be inactive, renamed, or not a nonprofit)"
+        },
+        {
+          "key": "flood_zone",
+          "label": "FEMA flood zone",
+          "status": "found",
+          "severity": "info",
+          "value": "Zone X — outside SFHA on the mapped floodplain — Zone X is outside the high-risk Special Flood Hazard Area on the mapped floodplain (still not a guarantee of no flooding). — NFIP community ORLANDO, CITY OF (CID 120186) — participating — CRS class 6 — SFHA discount 20% — non-SFHA discount 10% — map date 09/24/21"
+        },
+        {
+          "key": "milestone_inspection",
+          "label": "Milestone inspection status",
+          "status": "unknown",
+          "severity": "watch",
+          "value": "If the building is three or more habitable stories: Under the statewide 30-year rule, the initial milestone deadline was Dec 31, 2024; the next 10-year cycle lands on Dec 31, 2034 — Story count not published in statewide cadastral — confirm with seller / building docs — Age basis: earlier of DBPR declaration recorded 1990 and DOR year built 1994 (certificate of occupancy not verified) — Statewide rule uses a 30-year threshold; a local enforcement agency may instead require 25 years — If 25-year local rule applies, initial deadline would be Dec 31, 2024 — This estimate does not say whether a milestone inspection was performed"
+        },
+        {
+          "key": "property_use",
+          "label": "Property use",
+          "status": "found",
+          "severity": "watch",
+          "value": "Single-family residential (DOR UC 001) — not condominium"
+        },
+        {
+          "key": "year_built",
+          "label": "Year built",
+          "status": "found",
+          "severity": "info",
+          "value": "1994"
+        },
+        {
+          "key": "litigation",
+          "label": "Association litigation",
+          "status": "unknown",
+          "severity": "watch",
+          "value": "Not auto-queried (clerk portals are captcha / registration gated) — Search party name: “COURTYARDS OF COLLEGE PARK CONDO ASN INC” — Start with the Orange County clerk civil search — Check civil cases as plaintiff and defendant; also ask the seller for pending claims / lawsuits disclosure"
+        }
+      ],
+      "passed": true,
+      "failures": [],
+      "elapsedMs": 1627
+    },
+    {
+      "id": "pier-point-st-augustine-beach",
+      "label": "Pier Point South (St. Augustine Beach)",
+      "address": "390 A1A Beach Blvd, St. Augustine Beach, FL 32080",
+      "ok": true,
+      "error": null,
+      "matchedAddress": "390 A1A BEACH BLVD, ST AUGUSTINE BEACH, FL, 32080",
+      "outcome": "hold",
+      "outcomeReasons": [
+        "Hold: FEMA flood zone is watch (Zone AO — inside Special Flood Hazard Area (SFHA) — AO / AH zones are high-risk areas with shallow flooding or ponding characteristics. — OpenFEMA: Multiple NFIP communities matched equally — confirm CID on FEMA Community Status Book)",
+        "Hold: Milestone inspection status is watch (If the building is three or more habitable stories: Under the statewide 30-year rule, the initial milestone deadline was Dec 31, 2024; the next 10-year cycle lands on Dec 31, 2034 — Story count not published in statewide cadastral — confirm with seller / building docs — Age basis: DBPR declaration recorded 1982 (certificate of occupancy not verified) — Statewide rule uses a 30-year threshold; a local enforcement agency may instead require 25 years — If 25-year local rule applies, initial deadline would be Dec 31, 2024 — This estimate does not say whether a milestone inspection was performed)",
+        "Hold: Milestone inspection status remains unknown",
+        "Also request docs for soft unknowns: Stories, Special assessments, Current association dues, Master insurance policy, Association litigation",
+        "Screening only — Hold means investigate / request documents, not a final underwriting decision"
+      ],
+      "checklistCount": 11,
+      "warnings": [],
+      "findings": [
+        {
+          "key": "dbpr_condo_project",
+          "label": "DBPR condo project",
+          "status": "found",
+          "severity": "info",
+          "value": "PIER POINT SOUTH, A CONDO (PR1P008486) — 64 units — recorded 03/26/1982 — Approved / Delinquent — managing entity MA00007029"
+        },
+        {
+          "key": "sirs_filing",
+          "label": "SIRS filing",
+          "status": "found",
+          "severity": "info",
+          "value": "PIER POINT SOUTH CONDOMINIUM ASSOCIATION — project PIER POINT SOUTH CONDOMINIUM — list: submitted prior to July 2025"
+        },
+        {
+          "key": "association_standing",
+          "label": "Association entity standing",
+          "status": "found",
+          "severity": "info",
+          "value": "PIER POINT SOUTH CONDOMINIUM ASSOCIATION, INC. — doc 762283 — ACTIVE — DOMNP — latest annual report 2026 (filed 2026-01-16) — filed 1982-03-03"
+        },
+        {
+          "key": "flood_zone",
+          "label": "FEMA flood zone",
+          "status": "found",
+          "severity": "watch",
+          "value": "Zone AO — inside Special Flood Hazard Area (SFHA) — AO / AH zones are high-risk areas with shallow flooding or ponding characteristics. — OpenFEMA: Multiple NFIP communities matched equally — confirm CID on FEMA Community Status Book"
+        },
+        {
+          "key": "milestone_inspection",
+          "label": "Milestone inspection status",
+          "status": "unknown",
+          "severity": "watch",
+          "value": "If the building is three or more habitable stories: Under the statewide 30-year rule, the initial milestone deadline was Dec 31, 2024; the next 10-year cycle lands on Dec 31, 2034 — Story count not published in statewide cadastral — confirm with seller / building docs — Age basis: DBPR declaration recorded 1982 (certificate of occupancy not verified) — Statewide rule uses a 30-year threshold; a local enforcement agency may instead require 25 years — If 25-year local rule applies, initial deadline would be Dec 31, 2024 — This estimate does not say whether a milestone inspection was performed"
+        },
+        {
+          "key": "property_use",
+          "label": "Property use",
+          "status": "found",
+          "severity": "watch",
+          "value": "DOR use code 009 — condo vs non-condo not in local lookup"
+        },
+        {
+          "key": "year_built",
+          "label": "Year built",
+          "status": "not_found",
+          "severity": "info",
+          "value": null
+        },
+        {
+          "key": "litigation",
+          "label": "Association litigation",
+          "status": "unknown",
+          "severity": "watch",
+          "value": "Not auto-queried (clerk portals are captcha / registration gated) — Search party name: “PIER POINT SOUTH CONDO ASSN” — County “ST. JOHNS” has no curated clerk link yet — use Florida Courts / Civitek OCRS — Check civil cases as plaintiff and defendant; also ask the seller for pending claims / lawsuits disclosure"
+        }
+      ],
+      "passed": true,
+      "failures": [],
+      "elapsedMs": 1534
+    },
+    {
+      "id": "camelot-ambiguous-miami",
+      "label": "Camelot One/Two/Three shared address (Miami)",
+      "address": "9280 SW 150th Ave, Miami, FL 33196",
+      "ok": true,
+      "error": null,
+      "matchedAddress": "9280 SW 150TH AVE, MIAMI, FL, 33196",
+      "outcome": "hold",
+      "outcomeReasons": [
+        "Hold: property / condo identity not confirmed (DBPR project or DOR use)",
+        "Hold: Milestone inspection status remains unknown",
+        "Hold: SIRS filing remains unknown",
+        "Hold: Association entity standing remains unknown",
+        "Also request docs for soft unknowns: Stories, Special assessments, Current association dues, Master insurance policy, Association litigation",
+        "Screening only — Hold means investigate / request documents, not a final underwriting decision"
+      ],
+      "checklistCount": 10,
+      "warnings": [],
+      "findings": [
+        {
+          "key": "dbpr_condo_project",
+          "label": "DBPR condo project",
+          "status": "unknown",
+          "severity": "info",
+          "value": "Multiple DBPR projects match this address — confirm the project number with the seller"
+        },
+        {
+          "key": "sirs_filing",
+          "label": "SIRS filing",
+          "status": "unknown",
+          "severity": "info",
+          "value": "SIRS filing status unknown"
+        },
+        {
+          "key": "association_standing",
+          "label": "Association entity standing",
+          "status": "unknown",
+          "severity": "info",
+          "value": "No association / managing entity name available for a Sunbiz lookup — confirm the entity name with the seller"
+        },
+        {
+          "key": "flood_zone",
+          "label": "FEMA flood zone",
+          "status": "found",
+          "severity": "info",
+          "value": "Zone X — outside SFHA on the mapped floodplain — Zone X is outside the high-risk Special Flood Hazard Area on the mapped floodplain (still not a guarantee of no flooding). — OpenFEMA: Multiple NFIP communities matched equally — confirm CID on FEMA Community Status Book"
+        },
+        {
+          "key": "milestone_inspection",
+          "label": "Milestone inspection status",
+          "status": "unknown",
+          "severity": "info",
+          "value": "No year-built or declaration year available to estimate a milestone due date — ask seller for the certificate of occupancy"
+        },
+        {
+          "key": "property_use",
+          "label": "Property use",
+          "status": "found",
+          "severity": "watch",
+          "value": "DOR use code 009 — condo vs non-condo not in local lookup"
+        },
+        {
+          "key": "year_built",
+          "label": "Year built",
+          "status": "not_found",
+          "severity": "info",
+          "value": null
+        },
+        {
+          "key": "litigation",
+          "label": "Association litigation",
+          "status": "unknown",
+          "severity": "watch",
+          "value": "Not auto-queried (clerk portals are captcha / registration gated) — Search party name unavailable — use the association / managing entity legal name from DBPR or Sunbiz — Start with the Miami-Dade County clerk civil search — Check civil cases as plaintiff and defendant; also ask the seller for pending claims / lawsuits disclosure"
+        }
+      ],
+      "passed": true,
+      "failures": [],
+      "elapsedMs": 542
+    },
+    {
+      "id": "downtown-miami-control",
+      "label": "Downtown Miami control (Century Plaza area)",
+      "address": "100 SE 2nd St, Miami, FL",
+      "ok": true,
+      "error": null,
+      "matchedAddress": "100 SE 2ND ST, MIAMI, FL, 33131",
+      "outcome": "hold",
+      "outcomeReasons": [
+        "Hold: association Sunbiz standing is not_found",
+        "Hold: SIRS not found in the DBPR database — request the study from the seller",
+        "Hold: Milestone inspection status is watch (If the building is three or more habitable stories: Under the statewide 30-year rule, the initial milestone deadline was Dec 31, 2024; the next 10-year cycle lands on Dec 31, 2034 — Story count not published in statewide cadastral — confirm with seller / building docs — Age basis: earlier of DBPR declaration recorded 1965 and DOR year built 1981 (certificate of occupancy not verified) — Statewide rule uses a 30-year threshold; a local enforcement agency may instead require 25 years — If 25-year local rule applies, initial deadline would be Dec 31, 2024 — This estimate does not say whether a milestone inspection was performed)",
+        "Hold: Milestone inspection status remains unknown",
+        "Also request docs for soft unknowns: Stories, Special assessments, Current association dues, Master insurance policy, Association litigation",
+        "Screening only — Hold means investigate / request documents, not a final underwriting decision"
+      ],
+      "checklistCount": 11,
+      "warnings": [],
+      "findings": [
+        {
+          "key": "dbpr_condo_project",
+          "label": "DBPR condo project",
+          "status": "found",
+          "severity": "info",
+          "value": "ROMONT GARDENS ANDOVER G (PR1X015419) — 20 units — recorded 01/01/1965 — Approved / Recorded — managing entity MA00005425"
+        },
+        {
+          "key": "sirs_filing",
+          "label": "SIRS filing",
+          "status": "not_found",
+          "severity": "watch",
+          "value": "Not found in the DBPR database"
+        },
+        {
+          "key": "association_standing",
+          "label": "Association entity standing",
+          "status": "not_found",
+          "severity": "watch",
+          "value": "Not found among active Florida nonprofit corporations in the Sunbiz quarterly extract — verify on search.sunbiz.org (may be inactive, renamed, or not a nonprofit)"
+        },
+        {
+          "key": "flood_zone",
+          "label": "FEMA flood zone",
+          "status": "found",
+          "severity": "info",
+          "value": "Zone X — outside SFHA on the mapped floodplain — Zone X is outside the high-risk Special Flood Hazard Area on the mapped floodplain (still not a guarantee of no flooding). — NFIP community MIAMI, CITY OF (CID 120650) — participating — CRS class 6 — SFHA discount 20% — non-SFHA discount 10% — map date 02/19/27(>)"
+        },
+        {
+          "key": "milestone_inspection",
+          "label": "Milestone inspection status",
+          "status": "unknown",
+          "severity": "watch",
+          "value": "If the building is three or more habitable stories: Under the statewide 30-year rule, the initial milestone deadline was Dec 31, 2024; the next 10-year cycle lands on Dec 31, 2034 — Story count not published in statewide cadastral — confirm with seller / building docs — Age basis: earlier of DBPR declaration recorded 1965 and DOR year built 1981 (certificate of occupancy not verified) — Statewide rule uses a 30-year threshold; a local enforcement agency may instead require 25 years — If 25-year local rule applies, initial deadline would be Dec 31, 2024 — This estimate does not say whether a milestone inspection was performed"
+        },
+        {
+          "key": "property_use",
+          "label": "Property use",
+          "status": "found",
+          "severity": "watch",
+          "value": "Municipal — other (DOR UC 089) — not condominium"
+        },
+        {
+          "key": "year_built",
+          "label": "Year built",
+          "status": "found",
+          "severity": "info",
+          "value": "1981"
+        },
+        {
+          "key": "litigation",
+          "label": "Association litigation",
+          "status": "unknown",
+          "severity": "watch",
+          "value": "Not auto-queried (clerk portals are captcha / registration gated) — Search party name: “ROMONT GARDENS ANDOVER G CONDO ASSN INC” — Start with the Miami-Dade County clerk civil search — Check civil cases as plaintiff and defendant; also ask the seller for pending claims / lawsuits disclosure"
+        }
+      ],
+      "passed": true,
+      "failures": [],
+      "elapsedMs": 1542
+    },
+    {
+      "id": "out-of-state-ny",
+      "label": "Out-of-state control (New York)",
+      "address": "350 5th Ave, New York, NY",
+      "ok": false,
+      "error": "This screening tool covers Florida addresses only. Enter a Florida street address (with FL or Florida).",
+      "matchedAddress": null,
+      "outcome": null,
+      "outcomeReasons": [],
+      "checklistCount": 0,
+      "warnings": [],
+      "findings": [],
+      "passed": true,
+      "failures": [],
+      "elapsedMs": 107
+    }
+  ]
+}

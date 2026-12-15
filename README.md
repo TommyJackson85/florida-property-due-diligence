@@ -18,8 +18,8 @@ Florida condo due-diligence **screening** tool for property flippers: public-rec
 | 8 | Document-request checklist generator | Done |
 | 9 | Continue / hold / pass rules engine | Done |
 | 10 | Guardrails and hardening | Done |
-| 11 | PDF export | In progress |
-| 12 | Validation run on real buildings | Planned |
+| 11 | PDF export | Done |
+| 12 | Validation run on real buildings | In progress |
 
 **Data rules:** every field is `found`, `not_found`, or `unknown`. Missing data is never treated as safe. Each finding stores `value`, `source`, `sourceUrl`, and `retrievedAt`. Providers live under `lib/providers/*`; scoring under `lib/rules/*` (pure, no network).
 
@@ -109,6 +109,15 @@ Florida condo due-diligence **screening** tool for property flippers: public-rec
 - API: `GET /api/report/pdf?address=...` — runs the same Florida-gated report builder, returns `application/pdf`
 - UI: **Download PDF** on [`/report`](./app/report/page.tsx) after a successful lookup
 - Rate-limited separately (20 / minute / client IP); fail-closed on invalid / out-of-state addresses
+
+## Validation run on real buildings (PR 12)
+
+- Cases: `lib/report/validation-cases.ts` — Murano Grande, Pinellas coastal, Orlando inland, St. Augustine Beach, ambiguous Camelot address, downtown Miami control, out-of-state NY
+- Runner: `lib/report/validation-run.ts` — soft structural expectations (outcome band, key finding statuses, checklist present); never treats missing data as safe
+- Command: `npm run validate:screening` (sets `VALIDATION_WRITE=1`; skipped in default `npm test`)
+- Snapshot: [`data/validation/latest.md`](./data/validation/latest.md) + `latest.json` from the last green run (7/7 passed)
+
+Latest run outcomes were all **Hold** for in-state screens (SFHA watches and/or hard unknowns such as milestone/story count) — consistent with “Continue is not the default.” NY failed closed on the Florida-only gate.
 
 ## Legacy GIS property check
 
