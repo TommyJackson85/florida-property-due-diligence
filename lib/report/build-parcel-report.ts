@@ -11,6 +11,7 @@ import {
   ParcelProviderError,
 } from "@/lib/providers/parcel";
 import { lookupSunbizStanding } from "@/lib/providers/sunbiz/standing";
+import { buildDocumentChecklist } from "@/lib/rules/checklist";
 import {
   buildDbprFindings,
   mergeDbprFindings,
@@ -134,6 +135,8 @@ export async function buildParcelReport(
     findings = mergeFloodFinding(findings, floodFinding);
     findings = mergeLitigationFinding(findings, litigationFinding);
 
+    const checklist = buildDocumentChecklist(findings);
+
     const unknownKeys = findings
       .filter((f) => f.status === "unknown")
       .map((f) => f.label);
@@ -151,12 +154,13 @@ export async function buildParcelReport(
           "Association standing from Sunbiz quarterly nonprofit extract (active-only; refresh quarterly)",
           "Flood zone from FEMA NFHL with OpenFEMA NFIP community / CRS context",
           "Association litigation is manual-assist only — clerk portals are not auto-queried",
+          "Document-request checklist derived from findings only — not a clearance",
           "Continue / hold / pass rules engine lands in a later PR — default outcome is hold",
           ...(unknownKeys.length > 0
             ? [`Unknown items remain: ${unknownKeys.join(", ")}`]
             : []),
         ],
-        checklist: [],
+        checklist,
       },
     };
   } catch (error) {

@@ -53,9 +53,9 @@ export default async function ReportPage({ searchParams }: ReportPageProps) {
       </h1>
       <p className="mt-3 max-w-lg text-base text-muted">
         Parcel facts from Florida DOR, condo/SIRS from DBPR snapshots, Sunbiz
-        standing, FEMA flood zone with OpenFEMA NFIP/CRS context, litigation
-        clerk search links, and a §553.899 milestone due-date estimate. Missing
-        fields stay unknown or not found — never shown as safe.
+        standing, FEMA flood, litigation clerk links, a findings-based document
+        checklist, and a §553.899 milestone due-date estimate. Missing fields
+        stay unknown or not found — never shown as safe.
       </p>
       <p className="mt-2 text-sm">
         <Link
@@ -144,20 +144,28 @@ export default async function ReportPage({ searchParams }: ReportPageProps) {
           </h3>
           {report.checklist.length === 0 ? (
             <p className="mt-2 text-sm text-muted">
-              Checklist generator lands in a later PR. Items will be derived
-              from findings only — no invented clearances.
+              Run a screening lookup to generate document requests from
+              findings. Items are derived only from evidence gaps — never shown
+              as cleared.
             </p>
           ) : (
-            <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-foreground">
-              {report.checklist.map((item) => (
-                <li key={item.id}>
-                  {item.label}
-                  {item.reason ? (
-                    <span className="text-muted"> — {item.reason}</span>
-                  ) : null}
-                </li>
-              ))}
-            </ul>
+            <>
+              <p className="mt-2 text-xs text-muted">
+                {report.checklist.length} request
+                {report.checklist.length === 1 ? "" : "s"} derived from
+                findings — not a clearance list.
+              </p>
+              <ul className="mt-2 list-disc space-y-1.5 pl-5 text-sm text-foreground">
+                {report.checklist.map((item) => (
+                  <li key={item.id}>
+                    {item.label}
+                    {item.reason ? (
+                      <span className="text-muted"> — {item.reason}</span>
+                    ) : null}
+                  </li>
+                ))}
+              </ul>
+            </>
           )}
         </section>
 
