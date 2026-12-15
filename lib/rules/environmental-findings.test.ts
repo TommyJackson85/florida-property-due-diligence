@@ -5,7 +5,9 @@ import {
   buildSinkholeFinding,
   buildTanksFinding,
   buildWetlandsFinding,
+  ENV_DATA_UNAVAILABLE_LABEL,
   mergeEnvironmentalFindings,
+  unknownEnvironmentalFinding,
 } from "./environmental-findings";
 import type { Finding } from "@/lib/types/report";
 
@@ -97,6 +99,22 @@ describe("environmental findings mappers", () => {
     expect(finding.status).toBe("found");
     expect(finding.severity).toBe("watch");
     expect(finding.value).toContain("0.10 mi");
+  });
+
+  it("unknownEnvironmentalFinding is info unknown with unavailable label", () => {
+    const finding = unknownEnvironmentalFinding(
+      "wetlands",
+      "timed out",
+      "2026-01-01T00:00:00.000Z",
+    );
+    expect(finding.status).toBe("unknown");
+    expect(finding.severity).toBe("info");
+    expect(finding.category).toBe("environmental");
+    expect(finding.value).toBe(
+      `${ENV_DATA_UNAVAILABLE_LABEL} (timed out)`,
+    );
+    expect(finding.sourceUrl).toContain("wetlands");
+    expect(finding.severity).not.toBe("red_flag");
   });
 
   it("mergeEnvironmentalFindings replaces prior env keys", () => {

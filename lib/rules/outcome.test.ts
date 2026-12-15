@@ -118,4 +118,87 @@ describe("evaluateScreeningOutcome", () => {
     expect(result.outcome).toBe("hold");
     expect(result.reasons.some((r) => /standing/i.test(r))).toBe(true);
   });
+
+  it("env all-OK / all-unknown / all-watch leave outcome unchanged", () => {
+    const base = condoReadyBase();
+    const envOk: Finding[] = [
+      {
+        key: "nearby_contamination",
+        label: "Cleanup / brownfield sites",
+        category: "environmental",
+        status: "not_found",
+        value: "No sites",
+        severity: "info",
+        source: "test",
+        sourceUrl: "",
+        retrievedAt,
+      },
+      {
+        key: "storage_tanks",
+        label: "Storage tanks / discharges",
+        category: "environmental",
+        status: "not_found",
+        value: "No tanks",
+        severity: "info",
+        source: "test",
+        sourceUrl: "",
+        retrievedAt,
+      },
+      {
+        key: "wetlands",
+        label: "Wetlands (NWI)",
+        category: "environmental",
+        status: "not_found",
+        value: "No wetlands",
+        severity: "info",
+        source: "test",
+        sourceUrl: "",
+        retrievedAt,
+      },
+      {
+        key: "sinkhole_hazard",
+        label: "Sinkhole / subsidence",
+        category: "environmental",
+        status: "not_found",
+        value: "No sinkholes",
+        severity: "info",
+        source: "test",
+        sourceUrl: "",
+        retrievedAt,
+      },
+      {
+        key: "cccl_proximity",
+        label: "Coastal Construction Control Line",
+        category: "environmental",
+        status: "not_found",
+        value: "No CCCL",
+        severity: "info",
+        source: "test",
+        sourceUrl: "",
+        retrievedAt,
+      },
+    ];
+
+    const envUnknown = envOk.map((f) => ({
+      ...f,
+      status: "unknown" as const,
+      value: "Not checked - data unavailable (timed out)",
+      severity: "info" as const,
+    }));
+
+    const envWatch = envOk.map((f) => ({
+      ...f,
+      status: "found" as const,
+      value: "Nearby feature",
+      severity: "watch" as const,
+    }));
+
+    const ok = evaluateScreeningOutcome([...base, ...envOk]);
+    const unknown = evaluateScreeningOutcome([...base, ...envUnknown]);
+    const watch = evaluateScreeningOutcome([...base, ...envWatch]);
+
+    expect(ok.outcome).toBe("continue");
+    expect(unknown.outcome).toBe(ok.outcome);
+    expect(watch.outcome).toBe(ok.outcome);
+  });
 });

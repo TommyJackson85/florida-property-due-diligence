@@ -1,3 +1,4 @@
+import { inflateSync } from "node:zlib";
 import { PDFDocument } from "pdf-lib";
 import { describe, expect, it } from "vitest";
 import { buildSkeletonReport } from "@/lib/report/fixture";
@@ -5,8 +6,41 @@ import {
   pdfFilenameForReport,
   renderReportPdf,
 } from "@/lib/report/render-pdf";
+import {
+  ENV_DATA_UNAVAILABLE_LABEL,
+  unknownEnvironmentalFinding,
+} from "@/lib/rules/environmental-findings";
 import { evaluateScreeningOutcome } from "@/lib/rules/outcome";
 import type { Finding, Report } from "@/lib/types/report";
+
+/** Best-effort text scrape from pdf-lib output (FlateDecode + hex Tj). */
+function pdfTextApprox(bytes: Uint8Array): string {
+  const buf = Buffer.from(bytes);
+  const binary = buf.toString("binary");
+  const parts: string[] = [];
+  let pos = 0;
+  while (true) {
+    const start = binary.indexOf("stream", pos);
+    if (start < 0) break;
+    let dataStart = start + "stream".length;
+    if (binary[dataStart] === "\r") dataStart += 1;
+    if (binary[dataStart] === "\n") dataStart += 1;
+    const end = binary.indexOf("endstream", dataStart);
+    if (end < 0) break;
+    const chunk = buf.subarray(dataStart, end);
+    try {
+      const inflated = inflateSync(chunk).toString("latin1");
+      parts.push(inflated);
+      for (const match of inflated.matchAll(/<([0-9A-Fa-f]+)>/g)) {
+        parts.push(Buffer.from(match[1]!, "hex").toString("latin1"));
+      }
+    } catch {
+      /* not a flate stream */
+    }
+    pos = end + "endstream".length;
+  }
+  return parts.join("\n");
+}
 
 function sampleReport(): Report {
   const base = buildSkeletonReport("40 Alton Road, Miami Beach, FL");
@@ -64,5 +98,38 @@ describe("renderReportPdf", () => {
   it("renders a skeleton report without throwing", async () => {
     const bytes = await renderReportPdf(buildSkeletonReport());
     expect(bytes.byteLength).toBeGreaterThan(400);
+  });
+
+  it("labels unknown env findings as not checked / data unavailable", async () => {
+    const base = sampleReport();
+    const envUnknown = [
+      unknownEnvironmentalFinding(
+        "nearby_contamination",
+        "timed out",
+        "2026-01-01T00:00:00.000Z",
+      ),
+      unknownEnvironmentalFinding(
+        "wetlands",
+        "service unavailable",
+        "2026-01-01T00:00:00.000Z",
+      ),
+    ];
+    const findings = [...base.findings, ...envUnknown];
+    const scored = evaluateScreeningOutcome(findings);
+    const report: Report = {
+      ...base,
+      findings,
+      outcome: scored.outcome,
+      outcomeReasons: scored.reasons,
+    };
+
+    const bytes = await renderReportPdf(report, {
+      generatedAt: "2026-12-15T12:00:00.000Z",
+    });
+    expect(bytes.byteLength).toBeGreaterThan(500);
+
+    const asText = pdfTextApprox(bytes);
+    expect(asText).toContain(ENV_DATA_UNAVAILABLE_LABEL);
+    expect(asText).toContain("Cleanup / brownfield sites");
   });
 });
