@@ -145,83 +145,86 @@ export default async function ReportPage({ searchParams }: ReportPageProps) {
         </div>
       )}
 
-      <article className="mt-8 rounded-md border border-border bg-panel p-5">
-        <div>
-          <p className="text-xs font-medium uppercase tracking-wide text-muted">
-            Address
-          </p>
-          <p className="mt-1 font-medium text-foreground">{report.address}</p>
-        </div>
-
-        <div className="mt-5 rounded-md border border-border/80 bg-background/40 px-4 py-3">
-          <p className="text-xs font-medium uppercase tracking-wide text-muted">
-            Screening outcome
-          </p>
-          <p
-            className={`mt-1 text-xl font-semibold ${OUTCOME_CLASS[report.outcome]}`}
-            style={{ fontFamily: "var(--font-display), Georgia, serif" }}
-          >
-            {OUTCOME_LABELS[report.outcome]}
-          </p>
-          {report.outcomeReasons.length > 0 && (
-            <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-muted">
-              {report.outcomeReasons.map((reason) => (
-                <li key={reason}>{reason}</li>
-              ))}
-            </ul>
-          )}
-          <p className="mt-2 text-xs text-muted">
-            Screening only — Continue is not a clean bill of health. Continue /
-            Hold / Pass is not legal, financial, or insurance advice.
-          </p>
-        </div>
-
-        <div className="mt-6 space-y-5">
-          {FINDING_CATEGORIES.map((category) => (
-            <CategorySection
-              key={category}
-              category={category}
-              findings={grouped[category]}
-            />
-          ))}
-        </div>
-
-        <section className="mt-6 border-t border-border pt-4">
-          <h3
-            className="text-sm font-semibold text-foreground"
-            style={{ fontFamily: "var(--font-display), Georgia, serif" }}
-          >
-            Document-request checklist
-          </h3>
-          {report.checklist.length === 0 ? (
-            <p className="mt-2 text-sm text-muted">
-              Run a screening lookup to generate document requests from
-              findings. Items are derived only from evidence gaps — never shown
-              as cleared.
+      {/* Fail closed: guardrail / lookup errors must not show a scored Hold. */}
+      {!lookupError && (
+        <article className="mt-8 rounded-md border border-border bg-panel p-5">
+          <div>
+            <p className="text-xs font-medium uppercase tracking-wide text-muted">
+              Address
             </p>
-          ) : (
-            <>
-              <p className="mt-2 text-xs text-muted">
-                {report.checklist.length} request
-                {report.checklist.length === 1 ? "" : "s"} derived from
-                findings — not a clearance list.
-              </p>
-              <ul className="mt-2 list-disc space-y-1.5 pl-5 text-sm text-foreground">
-                {report.checklist.map((item) => (
-                  <li key={item.id}>
-                    {item.label}
-                    {item.reason ? (
-                      <span className="text-muted"> — {item.reason}</span>
-                    ) : null}
-                  </li>
+            <p className="mt-1 font-medium text-foreground">{report.address}</p>
+          </div>
+
+          <div className="mt-5 rounded-md border border-border/80 bg-background/40 px-4 py-3">
+            <p className="text-xs font-medium uppercase tracking-wide text-muted">
+              Screening outcome
+            </p>
+            <p
+              className={`mt-1 text-xl font-semibold ${OUTCOME_CLASS[report.outcome]}`}
+              style={{ fontFamily: "var(--font-display), Georgia, serif" }}
+            >
+              {OUTCOME_LABELS[report.outcome]}
+            </p>
+            {report.outcomeReasons.length > 0 && (
+              <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-muted">
+                {report.outcomeReasons.map((reason) => (
+                  <li key={reason}>{reason}</li>
                 ))}
               </ul>
-            </>
-          )}
-        </section>
+            )}
+            <p className="mt-2 text-xs text-muted">
+              Screening only — Continue is not a clean bill of health. Continue /
+              Hold / Pass is not legal, financial, or insurance advice.
+            </p>
+          </div>
 
-        <ReportFooter />
-      </article>
+          <div className="mt-6 space-y-5">
+            {FINDING_CATEGORIES.map((category) => (
+              <CategorySection
+                key={category}
+                category={category}
+                findings={grouped[category]}
+              />
+            ))}
+          </div>
+
+          <section className="mt-6 border-t border-border pt-4">
+            <h3
+              className="text-sm font-semibold text-foreground"
+              style={{ fontFamily: "var(--font-display), Georgia, serif" }}
+            >
+              Document-request checklist
+            </h3>
+            {report.checklist.length === 0 ? (
+              <p className="mt-2 text-sm text-muted">
+                Run a screening lookup to generate document requests from
+                findings. Items are derived only from evidence gaps — never shown
+                as cleared.
+              </p>
+            ) : (
+              <>
+                <p className="mt-2 text-xs text-muted">
+                  {report.checklist.length} request
+                  {report.checklist.length === 1 ? "" : "s"} derived from
+                  findings — not a clearance list.
+                </p>
+                <ul className="mt-2 list-disc space-y-1.5 pl-5 text-sm text-foreground">
+                  {report.checklist.map((item) => (
+                    <li key={item.id}>
+                      {item.label}
+                      {item.reason ? (
+                        <span className="text-muted"> — {item.reason}</span>
+                      ) : null}
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
+          </section>
+
+          <ReportFooter />
+        </article>
+      )}
     </div>
   );
 }
