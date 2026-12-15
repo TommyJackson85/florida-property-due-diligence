@@ -29,6 +29,7 @@ import {
   mergeMilestoneFinding,
   parseDeclarationYear,
 } from "@/lib/rules/milestone";
+import { evaluateScreeningOutcome } from "@/lib/rules/outcome";
 import {
   buildParcelFindings,
   mergeParcelFindings,
@@ -47,8 +48,7 @@ export type BuildParcelReportResult =
 /**
  * Geocode an address, load DOR parcel facts + DBPR condo/SIRS + Sunbiz +
  * FEMA flood / OpenFEMA community context + litigation clerk assist links,
- * and merge into a screening Report.
- * Outcome stays hold until the rules engine (PR 9) owns scoring.
+ * build the document checklist, and score continue / hold / pass.
  */
 export async function buildParcelReport(
   address: string,
@@ -136,30 +136,15 @@ export async function buildParcelReport(
     findings = mergeLitigationFinding(findings, litigationFinding);
 
     const checklist = buildDocumentChecklist(findings);
-
-    const unknownKeys = findings
-      .filter((f) => f.status === "unknown")
-      .map((f) => f.label);
+    const scored = evaluateScreeningOutcome(findings);
 
     return {
       ok: true,
       report: {
         address: geo.address,
         findings,
-        outcome: "hold",
-        outcomeReasons: [
-          "Parcel and building facts loaded from Florida DOR Statewide Cadastral",
-          "DBPR condo registry / SIRS status from local snapshots (refresh weekly)",
-          "Milestone due date estimated from public age proxies under §553.899 — not a filing check",
-          "Association standing from Sunbiz quarterly nonprofit extract (active-only; refresh quarterly)",
-          "Flood zone from FEMA NFHL with OpenFEMA NFIP community / CRS context",
-          "Association litigation is manual-assist only — clerk portals are not auto-queried",
-          "Document-request checklist derived from findings only — not a clearance",
-          "Continue / hold / pass rules engine lands in a later PR — default outcome is hold",
-          ...(unknownKeys.length > 0
-            ? [`Unknown items remain: ${unknownKeys.join(", ")}`]
-            : []),
-        ],
+        outcome: scored.outcome,
+        outcomeReasons: scored.reasons,
         checklist,
       },
     };

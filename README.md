@@ -15,8 +15,8 @@ Florida condo due-diligence **screening** tool for property flippers: public-rec
 | 5 | Association standing (Sunbiz) | Done |
 | 6 | Flood (FEMA + OpenFEMA context) | Done |
 | 7 | Litigation (manual-assist links) | Done |
-| 8 | Document-request checklist generator | In progress |
-| 9 | Continue / hold / pass rules engine | Planned |
+| 8 | Document-request checklist generator | Done |
+| 9 | Continue / hold / pass rules engine | In progress |
 | 10 | Guardrails and hardening | Planned |
 | 11 | PDF export | Planned |
 | 12 | Validation run on real buildings | Planned |
@@ -84,6 +84,14 @@ Florida condo due-diligence **screening** tool for property flippers: public-rec
 - Derived only from `Finding` status/severity (plus condo baseline when DBPR/parcel indicates a condo)
 - Never invents “cleared” / “no documents needed”
 - UI: [`/report`](./app/report/page.tsx) checklist section lists label + reason
+
+## Continue / hold / pass rules (PR 9)
+
+- Pure rules: `lib/rules/outcome.ts` → `Report.outcome` + `outcomeReasons`
+- **pass** on any `red_flag` (e.g. inactive Sunbiz, VE flood)
+- **hold** on material watches/gaps (SFHA flood, missing flood/identity/standing, SIRS not found for condos, hard unknowns)
+- **continue** only when gates pass; soft unknowns (dues, insurance, litigation assist, etc.) stay on the checklist
+- Missing evidence is never treated as safe; Continue is not a clean bill of health
 
 ## Legacy GIS property check
 
