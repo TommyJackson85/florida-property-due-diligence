@@ -52,10 +52,9 @@ export default async function ReportPage({ searchParams }: ReportPageProps) {
         Screening report
       </h1>
       <p className="mt-3 max-w-lg text-base text-muted">
-        Parcel facts from Florida DOR, condo/SIRS from DBPR snapshots, Sunbiz
-        standing, FEMA flood, litigation clerk links, a findings-based document
-        checklist, and a §553.899 milestone due-date estimate. Missing fields
-        stay unknown or not found — never shown as safe.
+        Public-record findings score to continue / hold / pass, with a
+        findings-based document checklist. Missing fields stay unknown or not
+        found — never shown as safe.
       </p>
       <p className="mt-2 text-sm">
         <Link
@@ -121,7 +120,8 @@ export default async function ReportPage({ searchParams }: ReportPageProps) {
             </ul>
           )}
           <p className="mt-2 text-xs text-muted">
-            Screening only, not a clean bill of health.
+            Screening only — Continue / Hold / Pass is not legal, financial, or
+            insurance advice.
           </p>
         </div>
 
