@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
+    "validate:screening": "VALIDATION_WRITE=1 vitest run lib/report/validation-run.test.ts",
     "refresh:dbpr-condo": "node scripts/refresh-dbpr-condo-snapshots.mjs",
     "refresh:dbpr-sirs": "node scripts/refresh-dbpr-sirs-snapshot.mjs",
     "refresh:sunbiz": "python3 scripts/refresh-sunbiz-standing.py"
