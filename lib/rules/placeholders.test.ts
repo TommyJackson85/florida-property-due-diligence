@@ -5,7 +5,10 @@ import {
   groupFindingsByCategory,
   SKELETON_FINDING_SPECS,
 } from "./placeholders";
-import { FINDING_CATEGORIES } from "@/lib/types/report";
+import {
+  FINDING_CATEGORIES,
+  PRIMARY_FINDING_CATEGORIES,
+} from "@/lib/types/report";
 
 describe("createPlaceholderFinding", () => {
   it("defaults missing evidence to unknown with provenance fields", () => {
@@ -74,13 +77,15 @@ describe("buildSkeletonFindings", () => {
     }
   });
 
-  it("covers every report category at least once", () => {
+  it("covers every primary screening category at least once", () => {
     const findings = buildSkeletonFindings();
     const categories = new Set(findings.map((f) => f.category));
 
-    for (const category of FINDING_CATEGORIES) {
+    // Environmental context is live-only (collapsed section) — not in the skeleton.
+    for (const category of PRIMARY_FINDING_CATEGORIES) {
       expect(categories.has(category)).toBe(true);
     }
+    expect(categories.has("environmental")).toBe(false);
   });
 });
 

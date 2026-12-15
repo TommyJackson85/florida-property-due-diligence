@@ -146,6 +146,7 @@ export function groupFindingsByCategory(
     litigation: [],
     flood: [],
     entity: [],
+    environmental: [],
   };
 
   for (const finding of findings) {

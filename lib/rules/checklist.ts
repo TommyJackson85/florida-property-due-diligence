@@ -194,5 +194,51 @@ export function buildDocumentChecklist(findings: Finding[]): ChecklistItem[] {
     });
   }
 
+  const contamination = byKey.get("nearby_contamination");
+  if (
+    contamination &&
+    (contamination.status === "unknown" ||
+      contamination.severity === "watch" ||
+      contamination.severity === "red_flag")
+  ) {
+    pushUnique(items, seen, {
+      id: "phase_i_esa",
+      label: "Phase I environmental site assessment (and any Phase II if recommended)",
+      reason: `${contamination.label}: ${contamination.status}${
+        contamination.severity !== "info" ? ` (${contamination.severity})` : ""
+      }`,
+    });
+  }
+
+  const tanks = byKey.get("storage_tanks");
+  if (
+    tanks &&
+    (tanks.status === "unknown" ||
+      tanks.severity === "watch" ||
+      tanks.severity === "red_flag")
+  ) {
+    pushUnique(items, seen, {
+      id: "tank_records",
+      label: "Storage-tank / discharge records and any tank removal documentation",
+      reason: `${tanks.label}: ${tanks.status}${
+        tanks.severity !== "info" ? ` (${tanks.severity})` : ""
+      }`,
+    });
+  }
+
+  const wetlands = byKey.get("wetlands");
+  if (
+    wetlands &&
+    (wetlands.status === "unknown" || wetlands.severity === "watch")
+  ) {
+    pushUnique(items, seen, {
+      id: "wetland_delineation",
+      label: "Wetland delineation / jurisdictional determination (if development contemplated)",
+      reason: `${wetlands.label}: ${wetlands.status}${
+        wetlands.severity !== "info" ? ` (${wetlands.severity})` : ""
+      }`,
+    });
+  }
+
   return items;
 }

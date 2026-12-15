@@ -14,7 +14,8 @@ export type FindingCategory =
   | "insurance"
   | "litigation"
   | "flood"
-  | "entity";
+  | "entity"
+  | "environmental";
 
 export type ScreeningOutcome = "continue" | "hold" | "pass";
 
@@ -61,6 +62,18 @@ export const FINDING_CATEGORIES: readonly FindingCategory[] = [
   "litigation",
   "flood",
   "entity",
+  "environmental",
+] as const;
+
+/** Core condo-screening categories shown expanded by default. */
+export const PRIMARY_FINDING_CATEGORIES: readonly FindingCategory[] = [
+  "structure",
+  "reserves",
+  "financial",
+  "insurance",
+  "litigation",
+  "flood",
+  "entity",
 ] as const;
 
 export const CATEGORY_LABELS: Record<FindingCategory, string> = {
@@ -71,6 +84,7 @@ export const CATEGORY_LABELS: Record<FindingCategory, string> = {
   litigation: "Litigation",
   flood: "Flood",
   entity: "Entity",
+  environmental: "Environmental context",
 };
 
 export const OUTCOME_LABELS: Record<ScreeningOutcome, string> = {

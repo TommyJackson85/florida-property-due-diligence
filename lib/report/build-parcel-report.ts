@@ -13,6 +13,11 @@ import {
 } from "@/lib/guardrails/florida";
 import { softLookup, softSync } from "@/lib/guardrails/soft";
 import { geocodeAddress, GeocodeError } from "@/lib/geocode";
+import { lookupCccl, CcclError } from "@/lib/cccl";
+import {
+  lookupContamination,
+  ContaminationError,
+} from "@/lib/contamination";
 import { FemaError } from "@/lib/fema";
 import {
   DBPR_CONDO_SOURCE,
@@ -42,11 +47,22 @@ import {
   lookupSunbizStanding,
   SunbizProviderError,
 } from "@/lib/providers/sunbiz/standing";
+import { lookupSinkhole, SinkholeError } from "@/lib/sinkhole";
+import { lookupTanks, TanksError } from "@/lib/tanks";
+import { lookupWetlands, WetlandsError } from "@/lib/wetlands";
 import { buildDocumentChecklist } from "@/lib/rules/checklist";
 import {
   buildDbprFindings,
   mergeDbprFindings,
 } from "@/lib/rules/dbpr-findings";
+import {
+  buildCcclFinding,
+  buildContaminationFinding,
+  buildSinkholeFinding,
+  buildTanksFinding,
+  buildWetlandsFinding,
+  mergeEnvironmentalFindings,
+} from "@/lib/rules/environmental-findings";
 import {
   buildFloodFinding,
   mergeFloodFinding,
@@ -94,6 +110,26 @@ function isFloodError(error: unknown): error is Error {
 
 function isSunbizError(error: unknown): error is Error {
   return error instanceof SunbizProviderError;
+}
+
+function isContaminationError(error: unknown): error is Error {
+  return error instanceof ContaminationError;
+}
+
+function isTanksError(error: unknown): error is Error {
+  return error instanceof TanksError;
+}
+
+function isWetlandsError(error: unknown): error is Error {
+  return error instanceof WetlandsError;
+}
+
+function isSinkholeError(error: unknown): error is Error {
+  return error instanceof SinkholeError;
+}
+
+function isCcclError(error: unknown): error is Error {
+  return error instanceof CcclError;
 }
 
 function emptyParcelFacts(retrievedAt: string): ParcelBuildingFacts {
@@ -209,7 +245,15 @@ async function assembleParcelReport(
     ? condoResult.value
     : unknownCondoResult(new Date().toISOString());
 
-  const [sirsResult, floodResult] = await Promise.all([
+  const [
+    sirsResult,
+    floodResult,
+    contaminationResult,
+    tanksResult,
+    wetlandsResult,
+    sinkholeResult,
+    ccclResult,
+  ] = await Promise.all([
     softLookup(
       () =>
         lookupSirsFiling({
@@ -233,10 +277,40 @@ async function assembleParcelReport(
       isFloodError,
       "Flood hazard data could not be retrieved for this location.",
     ),
+    softLookup(
+      () => lookupContamination(geo.lat, geo.lon),
+      isContaminationError,
+      "Cleanup / brownfield data could not be retrieved for this location.",
+    ),
+    softLookup(
+      () => lookupTanks(geo.lat, geo.lon),
+      isTanksError,
+      "Storage tank data could not be retrieved for this location.",
+    ),
+    softLookup(
+      () => lookupWetlands(geo.lat, geo.lon),
+      isWetlandsError,
+      "Wetlands data could not be retrieved for this location.",
+    ),
+    softLookup(
+      () => lookupSinkhole(geo.lat, geo.lon),
+      isSinkholeError,
+      "Sinkhole / subsidence data could not be retrieved for this location.",
+    ),
+    softLookup(
+      () => lookupCccl(geo.lat, geo.lon),
+      isCcclError,
+      "Coastal Construction Control Line data could not be retrieved for this location.",
+    ),
   ]);
 
   if (!sirsResult.ok) warnings.push(sirsResult.error);
   if (!floodResult.ok) warnings.push(floodResult.error);
+  if (!contaminationResult.ok) warnings.push(contaminationResult.error);
+  if (!tanksResult.ok) warnings.push(tanksResult.error);
+  if (!wetlandsResult.ok) warnings.push(wetlandsResult.error);
+  if (!sinkholeResult.ok) warnings.push(sinkholeResult.error);
+  if (!ccclResult.ok) warnings.push(ccclResult.error);
 
   const sirs = sirsResult.ok
     ? sirsResult.value
@@ -299,6 +373,28 @@ async function assembleParcelReport(
   }
   findings = mergeLitigationFinding(findings, litigationFinding);
 
+  const environmentalFindings: Finding[] = [];
+  if (contaminationResult.ok) {
+    environmentalFindings.push(
+      buildContaminationFinding(contaminationResult.value),
+    );
+  }
+  if (tanksResult.ok) {
+    environmentalFindings.push(buildTanksFinding(tanksResult.value));
+  }
+  if (wetlandsResult.ok) {
+    environmentalFindings.push(buildWetlandsFinding(wetlandsResult.value));
+  }
+  if (sinkholeResult.ok) {
+    environmentalFindings.push(buildSinkholeFinding(sinkholeResult.value));
+  }
+  if (ccclResult.ok) {
+    environmentalFindings.push(buildCcclFinding(ccclResult.value));
+  }
+  if (environmentalFindings.length > 0) {
+    findings = mergeEnvironmentalFindings(findings, environmentalFindings);
+  }
+
   const checklist = buildDocumentChecklist(findings);
   const scored = evaluateScreeningOutcome(findings);
 
@@ -316,11 +412,13 @@ async function assembleParcelReport(
 
 /**
  * Geocode an address, load DOR parcel facts + DBPR condo/SIRS + Sunbiz +
- * FEMA flood / OpenFEMA community context + litigation clerk assist links,
+ * FEMA flood / OpenFEMA community context + litigation clerk assist links +
+ * collapsed environmental context (contamination, tanks, wetlands, sinkhole, CCCL),
  * build the document checklist, and score continue / hold / pass.
  *
  * Guardrails: address length, Florida-only gate, per-provider soft-fail,
  * and a wall-clock deadline. Soft failures leave findings unknown — never safe.
+ * Environmental findings are supplemental and do not alone force Hold/Pass.
  */
 export async function buildParcelReport(
   address: string,
