@@ -1,4 +1,10 @@
+import { headers } from "next/headers";
 import Link from "next/link";
+import { MAX_ADDRESS_LENGTH } from "@/lib/guardrails/address";
+import {
+  consumeRateLimit,
+  RateLimitError,
+} from "@/lib/guardrails/rate-limit";
 import { buildParcelReport } from "@/lib/report/build-parcel-report";
 import { buildSkeletonReport } from "@/lib/report/fixture";
 import { groupFindingsByCategory } from "@/lib/rules/placeholders";
@@ -21,20 +27,50 @@ type ReportPageProps = {
   searchParams: Promise<{ address?: string }>;
 };
 
+function clientKeyFromHeaders(headerList: Headers): string {
+  const forwarded = headerList.get("x-forwarded-for");
+  if (forwarded) {
+    const first = forwarded.split(",")[0]?.trim();
+    if (first) return `ip:${first}`;
+  }
+  const realIp = headerList.get("x-real-ip")?.trim();
+  if (realIp) return `ip:${realIp}`;
+  return "ip:anonymous";
+}
+
 export default async function ReportPage({ searchParams }: ReportPageProps) {
   const params = await searchParams;
   const requestedAddress = params.address?.trim() ?? "";
 
   let report: Report = buildSkeletonReport();
   let lookupError: string | null = null;
+  let warnings: string[] = [];
 
   if (requestedAddress) {
-    const result = await buildParcelReport(requestedAddress);
-    if (result.ok) {
-      report = result.report;
-    } else {
-      lookupError = result.error;
-      report = buildSkeletonReport(requestedAddress);
+    try {
+      const headerList = await headers();
+      consumeRateLimit(clientKeyFromHeaders(headerList), {
+        limit: 30,
+        windowMs: 60_000,
+      });
+
+      const result = await buildParcelReport(requestedAddress);
+      if (result.ok) {
+        report = result.report;
+        warnings = result.warnings;
+      } else {
+        lookupError = result.error;
+        report = buildSkeletonReport(requestedAddress);
+      }
+    } catch (error) {
+      if (error instanceof RateLimitError) {
+        lookupError = error.message;
+        report = buildSkeletonReport(requestedAddress);
+      } else {
+        lookupError =
+          "Something went wrong while starting this screening lookup.";
+        report = buildSkeletonReport(requestedAddress);
+      }
     }
   }
 
@@ -54,7 +90,7 @@ export default async function ReportPage({ searchParams }: ReportPageProps) {
       <p className="mt-3 max-w-lg text-base text-muted">
         Public-record findings score to continue / hold / pass, with a
         findings-based document checklist. Missing fields stay unknown or not
-        found — never shown as safe.
+        found — never shown as safe. Florida addresses only.
       </p>
       <p className="mt-2 text-sm">
         <Link
@@ -68,7 +104,7 @@ export default async function ReportPage({ searchParams }: ReportPageProps) {
       <form method="get" className="mt-6 space-y-3">
         <label className="block">
           <span className="mb-1.5 block text-sm font-medium text-foreground">
-            Address
+            Florida address
           </span>
           <input
             type="text"
@@ -77,6 +113,7 @@ export default async function ReportPage({ searchParams }: ReportPageProps) {
             placeholder="e.g. 100 SE 2nd St, Miami, FL"
             autoComplete="street-address"
             required
+            maxLength={MAX_ADDRESS_LENGTH}
             className="w-full rounded-md border border-border bg-panel px-3.5 py-2.5 text-foreground outline-none transition focus:border-accent focus:ring-2 focus:ring-accent/25"
           />
         </label>
@@ -91,6 +128,20 @@ export default async function ReportPage({ searchParams }: ReportPageProps) {
       {lookupError && (
         <div className="mt-4 rounded-md border border-danger/30 bg-panel px-4 py-3 text-sm text-danger">
           {lookupError}
+        </div>
+      )}
+
+      {warnings.length > 0 && !lookupError && (
+        <div className="mt-4 rounded-md border border-accent/30 bg-panel px-4 py-3 text-sm text-muted">
+          <p className="font-medium text-foreground">
+            Some sources were unavailable — those findings stay unknown (not
+            treated as safe).
+          </p>
+          <ul className="mt-2 list-disc space-y-1 pl-5">
+            {warnings.map((warning) => (
+              <li key={warning}>{warning}</li>
+            ))}
+          </ul>
         </div>
       )}
 
@@ -120,8 +171,8 @@ export default async function ReportPage({ searchParams }: ReportPageProps) {
             </ul>
           )}
           <p className="mt-2 text-xs text-muted">
-            Screening only — Continue / Hold / Pass is not legal, financial, or
-            insurance advice.
+            Screening only — Continue is not a clean bill of health. Continue /
+            Hold / Pass is not legal, financial, or insurance advice.
           </p>
         </div>
 

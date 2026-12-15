@@ -16,8 +16,8 @@ Florida condo due-diligence **screening** tool for property flippers: public-rec
 | 6 | Flood (FEMA + OpenFEMA context) | Done |
 | 7 | Litigation (manual-assist links) | Done |
 | 8 | Document-request checklist generator | Done |
-| 9 | Continue / hold / pass rules engine | In progress |
-| 10 | Guardrails and hardening | Planned |
+| 9 | Continue / hold / pass rules engine | Done |
+| 10 | Guardrails and hardening | In progress |
 | 11 | PDF export | Planned |
 | 12 | Validation run on real buildings | Planned |
 
@@ -92,6 +92,16 @@ Florida condo due-diligence **screening** tool for property flippers: public-rec
 - **hold** on material watches/gaps (SFHA flood, missing flood/identity/standing, SIRS not found for condos, hard unknowns)
 - **continue** only when gates pass; soft unknowns (dues, insurance, litigation assist, etc.) stay on the checklist
 - Missing evidence is never treated as safe; Continue is not a clean bill of health
+
+## Guardrails and hardening (PR 10)
+
+- Address input: `lib/guardrails/address.ts` — trim + max 200 chars (shared by `/report` and `/api/check`)
+- Florida-only gate: `lib/guardrails/florida.ts` — matched address + lat/lon must look like Florida before scoring
+- Soft provider isolation: parcel / DBPR / SIRS / flood / Sunbiz failures leave findings `unknown` (never safe) and surface as warnings
+- Wall-clock deadline: `lib/guardrails/deadline.ts` (45s default) around report assembly
+- Best-effort rate limit: 30 screening lookups / minute / client IP on `/report`
+- Response headers: `nosniff`, `Referrer-Policy`, `Permissions-Policy`, `X-Frame-Options`; `poweredByHeader` off
+- `public/robots.txt` disallows crawling parameterized `/report?*` URLs
 
 ## Legacy GIS property check
 

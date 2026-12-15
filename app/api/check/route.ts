@@ -1,4 +1,8 @@
 import { NextResponse } from "next/server";
+import {
+  AddressGuardError,
+  normalizeAddressInput,
+} from "@/lib/guardrails/address";
 import { geocodeAddress, GeocodeError } from "@/lib/geocode";
 import { lookupFloodHazard, FemaError } from "@/lib/fema";
 import { lookupParcel, ParcelError, type ParcelResult } from "@/lib/parcel";
@@ -81,8 +85,6 @@ import {
   CleanMarinaError,
   type CleanMarinaResult,
 } from "@/lib/clean-marina";
-
-const MAX_ADDRESS_LENGTH = 200;
 
 export type CheckSuccess = {
   address: string;
@@ -180,35 +182,21 @@ export async function POST(request: Request) {
     );
   }
 
-  const address =
-    typeof body === "object" &&
-    body !== null &&
-    "address" in body &&
-    typeof (body as { address: unknown }).address === "string"
-      ? (body as { address: string }).address
-      : null;
-
-  if (address === null) {
-    return NextResponse.json<CheckError>(
-      { error: "Please provide an address string." },
-      { status: 400 },
-    );
-  }
-
-  if (address.trim().length === 0) {
-    return NextResponse.json<CheckError>(
-      { error: "Please enter an address to check." },
-      { status: 400 },
-    );
-  }
-
-  if (address.length > MAX_ADDRESS_LENGTH) {
-    return NextResponse.json<CheckError>(
-      {
-        error: `Please enter an address of ${MAX_ADDRESS_LENGTH} characters or fewer.`,
-      },
-      { status: 400 },
-    );
+  let address: string;
+  try {
+    const raw =
+      typeof body === "object" &&
+      body !== null &&
+      "address" in body
+        ? (body as { address: unknown }).address
+        : null;
+    address = normalizeAddressInput(raw);
+  } catch (error) {
+    const message =
+      error instanceof AddressGuardError
+        ? error.message
+        : "Please provide an address string.";
+    return NextResponse.json<CheckError>({ error: message }, { status: 400 });
   }
 
   try {
