@@ -99,7 +99,7 @@ Florida condo due-diligence **screening** tool for property flippers: public-rec
 - Address input: `lib/guardrails/address.ts` — trim + max 200 chars (shared by `/report` and `/api/check`)
 - Florida-only gate: `lib/guardrails/florida.ts` — matched address + lat/lon must look like Florida before scoring
 - Soft provider isolation: parcel / DBPR / SIRS / flood / Sunbiz failures leave findings `unknown` (never safe) and surface as warnings
-- Wall-clock deadline: `lib/guardrails/deadline.ts` (45s default) around report assembly
+- Wall-clock deadline: `lib/guardrails/deadline.ts` (45s default) around **core** report assembly (env GIS is outside that race; see below)
 - Best-effort rate limit: 30 screening lookups / minute / client IP on `/report`
 - Response headers: `nosniff`, `Referrer-Policy`, `Permissions-Policy`, `X-Frame-Options`; `poweredByHeader` off
 - `public/robots.txt` disallows crawling parameterized `/report?*` URLs
@@ -127,6 +127,13 @@ Latest run outcomes were all **Hold** for in-state screens (SFHA watches and/or 
 - Pure mappers: `lib/rules/environmental-findings.ts`
 - Supplemental only: env unknowns are soft; watches do **not** alone force Hold/Pass (still may add checklist items)
 - Full GIS stack remains on `/`
+
+### Env isolation follow-up
+
+- Core screening (geocode → parcel → condo → SIRS → flood → Sunbiz → outcome) uses the **45s** wall-clock deadline alone
+- Environmental GIS runs **outside** that race: started after geocode, `Promise.allSettled`, **12s per lookup**
+- Failure or timeout always emits a Finding with `status: unknown`, severity `info`, and value `Not checked - data unavailable (…)`, plus a warning — never omit the layer and never treat it as safe
+- Slow FDEP/NWI services cannot abort `/report` or PDF export
 
 ## Legacy GIS property check
 

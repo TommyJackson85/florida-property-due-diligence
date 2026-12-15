@@ -22,6 +22,70 @@ const SINKHOLE_SOURCE_URL =
 const CCCL_SOURCE_URL =
   "https://geodata.dep.state.fl.us/datasets/FDEP::coastal-construction-control-line/about";
 
+/** Shown in UI + PDF when an env layer soft-fails or times out. */
+export const ENV_DATA_UNAVAILABLE_LABEL = "Not checked - data unavailable";
+
+export type EnvironmentalFindingKey =
+  | "nearby_contamination"
+  | "storage_tanks"
+  | "wetlands"
+  | "sinkhole_hazard"
+  | "cccl_proximity";
+
+const ENV_LAYER_META: Record<
+  EnvironmentalFindingKey,
+  { label: string; source: string; sourceUrl: string }
+> = {
+  nearby_contamination: {
+    label: "Cleanup / brownfield sites",
+    source: "FDEP Open Data Cleanup / Brownfields",
+    sourceUrl: CONTAMINATION_SOURCE_URL,
+  },
+  storage_tanks: {
+    label: "Storage tanks / discharges",
+    source: "FDEP Storage Tank Contamination Monitoring (STCM)",
+    sourceUrl: TANKS_SOURCE_URL,
+  },
+  wetlands: {
+    label: "Wetlands (NWI)",
+    source: "USFWS National Wetlands Inventory",
+    sourceUrl: WETLANDS_SOURCE_URL,
+  },
+  sinkhole_hazard: {
+    label: "Sinkhole / subsidence",
+    source: "Florida Geological Survey (FDEP Open Data)",
+    sourceUrl: SINKHOLE_SOURCE_URL,
+  },
+  cccl_proximity: {
+    label: "Coastal Construction Control Line",
+    source: "FDEP Coastal Construction Control Line",
+    sourceUrl: CCCL_SOURCE_URL,
+  },
+};
+
+/**
+ * Explicit unknown for a failed / timed-out env layer (never omit, never "safe").
+ */
+export function unknownEnvironmentalFinding(
+  key: EnvironmentalFindingKey,
+  reason: string,
+  retrievedAt: string = new Date().toISOString(),
+): Finding {
+  const meta = ENV_LAYER_META[key];
+  const detail = reason.trim() || "service unavailable";
+  return {
+    key,
+    label: meta.label,
+    category: "environmental",
+    status: "unknown",
+    value: `${ENV_DATA_UNAVAILABLE_LABEL} (${detail})`,
+    severity: "info",
+    source: meta.source,
+    sourceUrl: meta.sourceUrl,
+    retrievedAt,
+  };
+}
+
 function miles(n: number): string {
   return `${n.toFixed(2)} mi`;
 }

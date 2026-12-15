@@ -62,6 +62,8 @@ import {
   buildTanksFinding,
   buildWetlandsFinding,
   mergeEnvironmentalFindings,
+  unknownEnvironmentalFinding,
+  type EnvironmentalFindingKey,
 } from "@/lib/rules/environmental-findings";
 import {
   buildFloodFinding,
@@ -91,6 +93,16 @@ import type { Finding, Report } from "@/lib/types/report";
 export type BuildParcelReportResult =
   | { ok: true; report: Report; warnings: string[] }
   | { ok: false; error: string };
+
+/** Per-lookup wall-clock for supplemental GIS (outside the core 45s race). */
+export const ENV_LOOKUP_TIMEOUT_MS = 12_000;
+
+export type BuildParcelReportOptions = {
+  /** Core assembly deadline (geo → parcel → condo → SIRS → flood → score). */
+  deadlineMs?: number;
+  /** Per environmental lookup timeout (default 12s). */
+  envLookupTimeoutMs?: number;
+};
 
 function isParcelError(error: unknown): error is Error {
   return error instanceof ParcelProviderError;
@@ -183,9 +195,151 @@ function unknownSirsResult(retrievedAt: string): SirsLookupResult {
   };
 }
 
-async function assembleParcelReport(
+type EnvLayerLoad = {
+  key: EnvironmentalFindingKey;
+  finding: Finding;
+  warning: string | null;
+};
+
+async function runEnvLayer<T>(input: {
+  key: EnvironmentalFindingKey;
+  run: () => Promise<T>;
+  isExpectedError: (error: unknown) => error is Error;
+  warningMessage: string;
+  toFinding: (value: T) => Finding;
+  timeoutMs: number;
+}): Promise<EnvLayerLoad> {
+  const retrievedAt = new Date().toISOString();
+  try {
+    const value = await withDeadline(
+      input.run(),
+      input.timeoutMs,
+      "timed out",
+    );
+    return {
+      key: input.key,
+      finding: input.toFinding(value),
+      warning: null,
+    };
+  } catch (error) {
+    const reason =
+      error instanceof DeadlineError ? "timed out" : "service unavailable";
+    const warning =
+      error instanceof DeadlineError
+        ? `${input.warningMessage} (timed out)`
+        : input.isExpectedError(error)
+          ? error.message
+          : input.warningMessage;
+    return {
+      key: input.key,
+      finding: unknownEnvironmentalFinding(input.key, reason, retrievedAt),
+      warning,
+    };
+  }
+}
+
+/**
+ * Supplemental environmental lookups — never throw.
+ * Each layer has its own timeout; failures become unknown findings + warnings.
+ */
+export async function loadEnvironmentalContext(
+  lat: number,
+  lon: number,
+  timeoutMs: number = ENV_LOOKUP_TIMEOUT_MS,
+): Promise<{ findings: Finding[]; warnings: string[] }> {
+  const keys: EnvironmentalFindingKey[] = [
+    "nearby_contamination",
+    "storage_tanks",
+    "wetlands",
+    "sinkhole_hazard",
+    "cccl_proximity",
+  ];
+
+  const settled = await Promise.allSettled([
+    runEnvLayer({
+      key: "nearby_contamination",
+      run: () => lookupContamination(lat, lon),
+      isExpectedError: isContaminationError,
+      warningMessage:
+        "Cleanup / brownfield data could not be retrieved for this location.",
+      toFinding: buildContaminationFinding,
+      timeoutMs,
+    }),
+    runEnvLayer({
+      key: "storage_tanks",
+      run: () => lookupTanks(lat, lon),
+      isExpectedError: isTanksError,
+      warningMessage:
+        "Storage tank data could not be retrieved for this location.",
+      toFinding: buildTanksFinding,
+      timeoutMs,
+    }),
+    runEnvLayer({
+      key: "wetlands",
+      run: () => lookupWetlands(lat, lon),
+      isExpectedError: isWetlandsError,
+      warningMessage:
+        "Wetlands data could not be retrieved for this location.",
+      toFinding: buildWetlandsFinding,
+      timeoutMs,
+    }),
+    runEnvLayer({
+      key: "sinkhole_hazard",
+      run: () => lookupSinkhole(lat, lon),
+      isExpectedError: isSinkholeError,
+      warningMessage:
+        "Sinkhole / subsidence data could not be retrieved for this location.",
+      toFinding: buildSinkholeFinding,
+      timeoutMs,
+    }),
+    runEnvLayer({
+      key: "cccl_proximity",
+      run: () => lookupCccl(lat, lon),
+      isExpectedError: isCcclError,
+      warningMessage:
+        "Coastal Construction Control Line data could not be retrieved for this location.",
+      toFinding: buildCcclFinding,
+      timeoutMs,
+    }),
+  ]);
+
+  const findings: Finding[] = [];
+  const warnings: string[] = [];
+  const retrievedAt = new Date().toISOString();
+
+  for (let i = 0; i < keys.length; i++) {
+    const key = keys[i]!;
+    const result = settled[i]!;
+    if (result.status === "fulfilled") {
+      findings.push(result.value.finding);
+      if (result.value.warning) warnings.push(result.value.warning);
+      continue;
+    }
+    // Defensive: runEnvLayer should not reject; still emit unknown.
+    warnings.push(`Environmental layer ${key} failed unexpectedly.`);
+    findings.push(
+      unknownEnvironmentalFinding(key, "service unavailable", retrievedAt),
+    );
+  }
+
+  return { findings, warnings };
+}
+
+type CoreAssembly = {
+  lat: number;
+  lon: number;
+  warnings: string[];
+  report: Report;
+};
+
+/**
+ * Core screening path only (no environmental GIS).
+ * Starts `onGeocoded` as soon as coordinates are known so callers can overlap env work.
+ */
+async function assembleCoreParcelReport(
   address: string,
-): Promise<{ report: Report; warnings: string[] }> {
+  onGeocoded?: (lat: number, lon: number) => void,
+): Promise<CoreAssembly> {
   const warnings: string[] = [];
   const geo = await geocodeAddress(address);
   assertFloridaScreeningTarget({
@@ -193,6 +347,7 @@ async function assembleParcelReport(
     lat: geo.lat,
     lon: geo.lon,
   });
+  onGeocoded?.(geo.lat, geo.lon);
 
   const parcelResult = await softLookup(
     () => lookupParcelBuildingFacts(geo.lat, geo.lon),
@@ -245,15 +400,7 @@ async function assembleParcelReport(
     ? condoResult.value
     : unknownCondoResult(new Date().toISOString());
 
-  const [
-    sirsResult,
-    floodResult,
-    contaminationResult,
-    tanksResult,
-    wetlandsResult,
-    sinkholeResult,
-    ccclResult,
-  ] = await Promise.all([
+  const [sirsResult, floodResult] = await Promise.all([
     softLookup(
       () =>
         lookupSirsFiling({
@@ -277,40 +424,10 @@ async function assembleParcelReport(
       isFloodError,
       "Flood hazard data could not be retrieved for this location.",
     ),
-    softLookup(
-      () => lookupContamination(geo.lat, geo.lon),
-      isContaminationError,
-      "Cleanup / brownfield data could not be retrieved for this location.",
-    ),
-    softLookup(
-      () => lookupTanks(geo.lat, geo.lon),
-      isTanksError,
-      "Storage tank data could not be retrieved for this location.",
-    ),
-    softLookup(
-      () => lookupWetlands(geo.lat, geo.lon),
-      isWetlandsError,
-      "Wetlands data could not be retrieved for this location.",
-    ),
-    softLookup(
-      () => lookupSinkhole(geo.lat, geo.lon),
-      isSinkholeError,
-      "Sinkhole / subsidence data could not be retrieved for this location.",
-    ),
-    softLookup(
-      () => lookupCccl(geo.lat, geo.lon),
-      isCcclError,
-      "Coastal Construction Control Line data could not be retrieved for this location.",
-    ),
   ]);
 
   if (!sirsResult.ok) warnings.push(sirsResult.error);
   if (!floodResult.ok) warnings.push(floodResult.error);
-  if (!contaminationResult.ok) warnings.push(contaminationResult.error);
-  if (!tanksResult.ok) warnings.push(tanksResult.error);
-  if (!wetlandsResult.ok) warnings.push(wetlandsResult.error);
-  if (!sinkholeResult.ok) warnings.push(sinkholeResult.error);
-  if (!ccclResult.ok) warnings.push(ccclResult.error);
 
   const sirs = sirsResult.ok
     ? sirsResult.value
@@ -373,32 +490,12 @@ async function assembleParcelReport(
   }
   findings = mergeLitigationFinding(findings, litigationFinding);
 
-  const environmentalFindings: Finding[] = [];
-  if (contaminationResult.ok) {
-    environmentalFindings.push(
-      buildContaminationFinding(contaminationResult.value),
-    );
-  }
-  if (tanksResult.ok) {
-    environmentalFindings.push(buildTanksFinding(tanksResult.value));
-  }
-  if (wetlandsResult.ok) {
-    environmentalFindings.push(buildWetlandsFinding(wetlandsResult.value));
-  }
-  if (sinkholeResult.ok) {
-    environmentalFindings.push(buildSinkholeFinding(sinkholeResult.value));
-  }
-  if (ccclResult.ok) {
-    environmentalFindings.push(buildCcclFinding(ccclResult.value));
-  }
-  if (environmentalFindings.length > 0) {
-    findings = mergeEnvironmentalFindings(findings, environmentalFindings);
-  }
-
   const checklist = buildDocumentChecklist(findings);
   const scored = evaluateScreeningOutcome(findings);
 
   return {
+    lat: geo.lat,
+    lon: geo.lon,
     warnings,
     report: {
       address: geo.address,
@@ -417,20 +514,52 @@ async function assembleParcelReport(
  * build the document checklist, and score continue / hold / pass.
  *
  * Guardrails: address length, Florida-only gate, per-provider soft-fail,
- * and a wall-clock deadline. Soft failures leave findings unknown — never safe.
- * Environmental findings are supplemental and do not alone force Hold/Pass.
+ * and a wall-clock deadline on the **core** path only. Environmental GIS runs
+ * outside that race with a shorter per-lookup timeout; failures become unknown
+ * findings (never omit, never safe) and cannot abort the report or PDF.
  */
 export async function buildParcelReport(
   address: string,
-  options: { deadlineMs?: number } = {},
+  options: BuildParcelReportOptions = {},
 ): Promise<BuildParcelReportResult> {
   try {
     const normalized = normalizeAddressInput(address);
-    const assembled = await withDeadline(
-      assembleParcelReport(normalized),
-      options.deadlineMs ?? DEFAULT_REPORT_DEADLINE_MS,
+    const deadlineMs = options.deadlineMs ?? DEFAULT_REPORT_DEADLINE_MS;
+    const envLookupTimeoutMs =
+      options.envLookupTimeoutMs ?? ENV_LOOKUP_TIMEOUT_MS;
+
+    let envPromise: Promise<{ findings: Finding[]; warnings: string[] }> | null =
+      null;
+
+    const core = await withDeadline(
+      assembleCoreParcelReport(normalized, (lat, lon) => {
+        envPromise = loadEnvironmentalContext(lat, lon, envLookupTimeoutMs);
+      }),
+      deadlineMs,
     );
-    return { ok: true, report: assembled.report, warnings: assembled.warnings };
+
+    // Env runs outside the core deadline race (started at geocode when possible).
+    const envResult = await (envPromise ??
+      loadEnvironmentalContext(core.lat, core.lon, envLookupTimeoutMs));
+
+    const findings = mergeEnvironmentalFindings(
+      core.report.findings,
+      envResult.findings,
+    );
+    const checklist = buildDocumentChecklist(findings);
+    const scored = evaluateScreeningOutcome(findings);
+
+    return {
+      ok: true,
+      warnings: [...core.warnings, ...envResult.warnings],
+      report: {
+        ...core.report,
+        findings,
+        checklist,
+        outcome: scored.outcome,
+        outcomeReasons: scored.reasons,
+      },
+    };
   } catch (error) {
     if (
       error instanceof AddressGuardError ||
