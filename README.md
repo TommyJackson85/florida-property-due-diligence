@@ -17,8 +17,8 @@ Florida condo due-diligence **screening** tool for property flippers: public-rec
 | 7 | Litigation (manual-assist links) | Done |
 | 8 | Document-request checklist generator | Done |
 | 9 | Continue / hold / pass rules engine | Done |
-| 10 | Guardrails and hardening | In progress |
-| 11 | PDF export | Planned |
+| 10 | Guardrails and hardening | Done |
+| 11 | PDF export | In progress |
 | 12 | Validation run on real buildings | Planned |
 
 **Data rules:** every field is `found`, `not_found`, or `unknown`. Missing data is never treated as safe. Each finding stores `value`, `source`, `sourceUrl`, and `retrievedAt`. Providers live under `lib/providers/*`; scoring under `lib/rules/*` (pure, no network).
@@ -102,6 +102,13 @@ Florida condo due-diligence **screening** tool for property flippers: public-rec
 - Best-effort rate limit: 30 screening lookups / minute / client IP on `/report`
 - Response headers: `nosniff`, `Referrer-Policy`, `Permissions-Policy`, `X-Frame-Options`; `poweredByHeader` off
 - `public/robots.txt` disallows crawling parameterized `/report?*` URLs
+
+## PDF export (PR 11)
+
+- Pure renderer: `lib/report/render-pdf.ts` (pdf-lib) — outcome, findings by category, checklist, shared disclaimer
+- API: `GET /api/report/pdf?address=...` — runs the same Florida-gated report builder, returns `application/pdf`
+- UI: **Download PDF** on [`/report`](./app/report/page.tsx) after a successful lookup
+- Rate-limited separately (20 / minute / client IP); fail-closed on invalid / out-of-state addresses
 
 ## Legacy GIS property check
 
