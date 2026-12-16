@@ -1,8 +1,16 @@
+import {
+  esriPolygonToGeoJson,
+  type EsriGeometry,
+  type MapPolygonGeoJson,
+} from "@/lib/map/esri-geojson";
+
 const EVAC_FEATURE_SERVER =
   "https://services.arcgis.com/3wFbqsFPLeKqOlIK/ArcGIS/rest/services/Evacuation_Zones_20230608/FeatureServer";
 
 const DEFAULT_TIMEOUT_MS = 12_000;
 const LAYER_NAME_PREFIX = "Evacuation_Zones";
+/** Soften large zone polygons for the report map payload. */
+const MAP_GEOMETRY_OFFSET = 0.0003;
 
 const OUT_FIELDS = ["EZone", "County_Nam", "STATUS", "Region", "COUNTY_ZON"].join(
   ",",
@@ -206,4 +214,54 @@ export async function lookupEvacuationZone(
     source: "Florida Know Your Zone (FDEM)",
     retrievedAt,
   };
+}
+
+/**
+ * Soft map helper: intersecting Know Your Zone polygon as GeoJSON.
+ * Never throws — returns null on any failure (report map is best-effort).
+ */
+export async function lookupEvacuationZonePolygon(
+  lat: number,
+  lon: number,
+  timeoutMs = DEFAULT_TIMEOUT_MS,
+): Promise<MapPolygonGeoJson | null> {
+  try {
+    const layerId = await findEvacuationLayerId(timeoutMs);
+    const geometry = JSON.stringify({
+      x: lon,
+      y: lat,
+      spatialReference: { wkid: 4326 },
+    });
+
+    const url = new URL(`${EVAC_FEATURE_SERVER}/${layerId}/query`);
+    url.searchParams.set("geometry", geometry);
+    url.searchParams.set("geometryType", "esriGeometryPoint");
+    url.searchParams.set("inSR", "4326");
+    url.searchParams.set("outSR", "4326");
+    url.searchParams.set("spatialRel", "esriSpatialRelIntersects");
+    url.searchParams.set("outFields", "EZone");
+    url.searchParams.set("returnGeometry", "true");
+    url.searchParams.set("returnZ", "false");
+    url.searchParams.set("returnM", "false");
+    url.searchParams.set("maxAllowableOffset", String(MAP_GEOMETRY_OFFSET));
+    url.searchParams.set("f", "json");
+
+    const response = await fetchWithTimeout(url.toString(), timeoutMs);
+    if (!response.ok) return null;
+
+    const data = (await response.json()) as {
+      error?: unknown;
+      features?: Array<{
+        attributes?: EvacAttributes;
+        geometry?: EsriGeometry;
+      }>;
+    };
+    if (data.error) return null;
+
+    const feature = data.features?.[0];
+    if (!feature?.attributes || !clean(feature.attributes.EZone)) return null;
+    return esriPolygonToGeoJson(feature.geometry);
+  } catch {
+    return null;
+  }
 }

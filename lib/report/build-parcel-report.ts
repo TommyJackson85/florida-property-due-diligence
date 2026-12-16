@@ -18,6 +18,9 @@ import {
   lookupContamination,
   ContaminationError,
 } from "@/lib/contamination";
+import {
+  lookupEvacuationZonePolygon,
+} from "@/lib/evac";
 import { FemaError, lookupFloodZonePolygon } from "@/lib/fema";
 import {
   DBPR_CONDO_SOURCE,
@@ -50,7 +53,11 @@ import {
 } from "@/lib/providers/sunbiz/standing";
 import { lookupSinkhole, SinkholeError } from "@/lib/sinkhole";
 import { lookupTanks, TanksError } from "@/lib/tanks";
-import { lookupWetlands, WetlandsError } from "@/lib/wetlands";
+import {
+  lookupWetlandPolygon,
+  lookupWetlands,
+  WetlandsError,
+} from "@/lib/wetlands";
 import { buildDocumentChecklist } from "@/lib/rules/checklist";
 import {
   buildDbprFindings,
@@ -431,12 +438,15 @@ async function assembleCoreParcelReport(
   if (!floodResult.ok) warnings.push(floodResult.error);
 
   // Best-effort map overlays — never fail the core report.
-  const [floodZoneGeometry, parcelGeometry] = await Promise.all([
-    floodResult.ok && floodResult.value.status === "found"
-      ? lookupFloodZonePolygon(geo.lat, geo.lon)
-      : Promise.resolve(null),
-    lookupParcelPolygon(geo.lat, geo.lon),
-  ]);
+  const [floodZoneGeometry, parcelGeometry, evacZoneGeometry, wetlandGeometry] =
+    await Promise.all([
+      floodResult.ok && floodResult.value.status === "found"
+        ? lookupFloodZonePolygon(geo.lat, geo.lon)
+        : Promise.resolve(null),
+      lookupParcelPolygon(geo.lat, geo.lon),
+      lookupEvacuationZonePolygon(geo.lat, geo.lon),
+      lookupWetlandPolygon(geo.lat, geo.lon),
+    ]);
 
   const sirs = sirsResult.ok
     ? sirsResult.value
@@ -515,6 +525,8 @@ async function assembleCoreParcelReport(
       location: { lat: geo.lat, lon: geo.lon },
       floodZoneGeometry,
       parcelGeometry,
+      evacZoneGeometry,
+      wetlandGeometry,
     },
   };
 }

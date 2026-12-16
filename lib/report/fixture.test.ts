@@ -48,5 +48,7 @@ describe("buildSkeletonReport", () => {
     expect(report.location).toBeNull();
     expect(report.floodZoneGeometry).toBeNull();
     expect(report.parcelGeometry).toBeNull();
+    expect(report.evacZoneGeometry).toBeNull();
+    expect(report.wetlandGeometry).toBeNull();
   });
 });

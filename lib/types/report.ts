@@ -76,6 +76,10 @@ export type Report = {
   floodZoneGeometry?: ReportPolygonGeoJson | null;
   /** Optional DOR cadastral parcel outline for the map; null if unavailable. */
   parcelGeometry?: ReportPolygonGeoJson | null;
+  /** Optional Know Your Zone evacuation polygon; null if unavailable. */
+  evacZoneGeometry?: ReportPolygonGeoJson | null;
+  /** Optional nearest NWI wetland polygon (≤0.5 mi); null if unavailable. */
+  wetlandGeometry?: ReportPolygonGeoJson | null;
 };
 
 export const FINDING_CATEGORIES: readonly FindingCategory[] = [

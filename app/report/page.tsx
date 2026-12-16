@@ -199,6 +199,8 @@ export default async function ReportPage({ searchParams }: ReportPageProps) {
               location={report.location}
               floodZoneGeometry={report.floodZoneGeometry ?? null}
               parcelGeometry={report.parcelGeometry ?? null}
+              evacZoneGeometry={report.evacZoneGeometry ?? null}
+              wetlandGeometry={report.wetlandGeometry ?? null}
             />
           ) : null}
 

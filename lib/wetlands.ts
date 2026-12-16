@@ -1,3 +1,9 @@
+import {
+  esriPolygonToGeoJson,
+  type EsriGeometry,
+  type MapPolygonGeoJson,
+} from "@/lib/map/esri-geojson";
+
 const WETLANDS_MAP_SERVER =
   "https://fwspublicservices.wim.usgs.gov/wetlandsmapservice/rest/services/Wetlands/MapServer";
 
@@ -313,4 +319,61 @@ export async function lookupWetlands(
     source: "USFWS National Wetlands Inventory",
     retrievedAt: new Date().toISOString(),
   };
+}
+
+/**
+ * Soft map helper: nearest NWI wetland polygon within 0.5 mi (or on-point).
+ * Never throws — returns null on any failure (report map is best-effort).
+ */
+export async function lookupWetlandPolygon(
+  lat: number,
+  lon: number,
+  timeoutMs = DEFAULT_TIMEOUT_MS,
+): Promise<MapPolygonGeoJson | null> {
+  try {
+    const layerId = await findLayerId(timeoutMs);
+    const url = new URL(`${WETLANDS_MAP_SERVER}/${layerId}/query`);
+    url.searchParams.set("geometry", `${lon},${lat}`);
+    url.searchParams.set("geometryType", "esriGeometryPoint");
+    url.searchParams.set("inSR", "4326");
+    url.searchParams.set("outSR", "4326");
+    url.searchParams.set("spatialRel", "esriSpatialRelIntersects");
+    url.searchParams.set("distance", String(SEARCH_RADIUS_MILES));
+    url.searchParams.set("units", "esriSRUnit_StatuteMile");
+    url.searchParams.set("outFields", OUT_FIELDS);
+    url.searchParams.set("returnGeometry", "true");
+    url.searchParams.set("maxAllowableOffset", String(GEOMETRY_SIMPLIFY_OFFSET));
+    url.searchParams.set("resultRecordCount", "5");
+    url.searchParams.set("f", "json");
+
+    const data = await queryJson(url.toString(), timeoutMs);
+    if (data.error) return null;
+
+    type Scored = { distance: number; geometry?: EsriGeometry };
+    const scored: Scored[] = [];
+    for (const feature of (data.features ?? []) as WetlandFeature[]) {
+      const wetlandType = clean(feature.attributes?.WETLAND_TYPE);
+      if (!wetlandType) continue;
+      const distanceMiles = distanceToRingsMiles(
+        lat,
+        lon,
+        feature.geometry?.rings,
+      );
+      const distance =
+        distanceMiles == null
+          ? SEARCH_RADIUS_MILES
+          : Math.max(0, distanceMiles);
+      if (distance > SEARCH_RADIUS_MILES + 0.05) continue;
+      scored.push({
+        distance,
+        geometry: feature.geometry as EsriGeometry | undefined,
+      });
+    }
+    scored.sort((a, b) => a.distance - b.distance);
+    const best = scored[0];
+    if (!best) return null;
+    return esriPolygonToGeoJson(best.geometry);
+  } catch {
+    return null;
+  }
 }

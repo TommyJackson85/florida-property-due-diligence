@@ -22,7 +22,8 @@ Florida condo due-diligence **screening** tool for property flippers: public-rec
 | 12 | Validation run on real buildings | Done |
 | 13 | Collapsed environmental context on `/report` | Done |
 | 14 | Small Leaflet map on `/report` (pin + flood zone) | Done |
-| 15 | Parcel boundary outline on report map | In progress |
+| 15 | Parcel boundary outline on report map | Done |
+| 16 | Map layer toggles (evac / wetlands) | In progress |
 
 **Data rules:** every field is `found`, `not_found`, or `unknown`. Missing data is never treated as safe. Each finding stores `value`, `source`, `sourceUrl`, and `retrievedAt`. Providers live under `lib/providers/*`; scoring under `lib/rules/*` (pure, no network).
 
@@ -151,6 +152,13 @@ Latest run outcomes were all **Hold** for in-state screens (SFHA watches and/or 
 - Shared Esri → GeoJSON helper: `lib/map/esri-geojson.ts`
 - Report field: `parcelGeometry` — teal outline on the map; failures stay `null` and never abort the report
 - Map frames to the parcel when present (tighter than the flood zone)
+
+## Map layer toggles (PR 16)
+
+- Soft overlays: `lookupEvacuationZonePolygon` (`lib/evac.ts`) and `lookupWetlandPolygon` (`lib/wetlands.ts` — nearest NWI within 0.5 mi)
+- Report fields: `evacZoneGeometry`, `wetlandGeometry` (null on failure; never abort the report)
+- Client checkboxes on `/report` map: Parcel + Flood on by default; Evac + Wetlands off until toggled
+- Framing stays on parcel/flood so large zone polygons do not yank the view
 
 ## Legacy GIS property check
 
