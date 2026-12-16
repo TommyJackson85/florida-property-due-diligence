@@ -200,19 +200,17 @@ export function estimateMilestoneInspection(
   const next30 = nextCycleDeadlineYear(d30.deadlineYear, asOfYear);
   const pastInitial = asOfYear > d30.deadlineYear;
 
+  /** Compact caveats — keep Finding.value scannable (not a statute dump). */
   const caveats: string[] = [
-    `Age basis: ${basis.label} (certificate of occupancy not verified)`,
-    "Statewide rule uses a 30-year threshold; a local enforcement agency may instead require 25 years",
-    `If 25-year local rule applies, initial deadline would be Dec 31, ${d25.deadlineYear}`,
+    `Age basis: ${basis.label} (CO not verified)`,
+    `Statewide 30-year rule (local 25-year option: Dec 31, ${d25.deadlineYear})`,
   ];
   if (d30.ambiguous2022) {
     caveats.push(
-      "Occupancy year implies age 30 in 2022 — deadline is Dec 31, 2024 if CO was before July 1, 2022, otherwise Dec 31, 2025",
+      "Age 30 in 2022: Dec 31, 2024 if CO before Jul 1, 2022, else Dec 31, 2025",
     );
   }
-  caveats.push(
-    "This estimate does not say whether a milestone inspection was performed",
-  );
+  caveats.push("Does not say whether an inspection was performed");
 
   let headline: string;
   let severity: FindingSeverity = "info";
@@ -222,9 +220,9 @@ export function estimateMilestoneInspection(
       status: "not_found",
       severity: "info",
       value: [
-        "Building appears under three habitable stories — §553.899 milestone inspection generally would not apply",
+        "Under three habitable stories — §553.899 milestone inspection generally would not apply",
         ...caveats,
-      ].join(" — "),
+      ].join(" · "),
       occupancyYear: basis.year,
       initialDeadlineYear30: d30.deadlineYear,
       nextDeadlineYear30: next30,
@@ -232,13 +230,13 @@ export function estimateMilestoneInspection(
   }
 
   if (pastInitial) {
-    headline = `Under the statewide 30-year rule, the initial milestone deadline was Dec 31, ${d30.deadlineYear}; the next 10-year cycle lands on Dec 31, ${next30}`;
+    headline = `Initial deadline was Dec 31, ${d30.deadlineYear}; next 10-year cycle Dec 31, ${next30}`;
     severity = "watch";
   } else if (next30 === asOfYear) {
-    headline = `Under the statewide 30-year rule, a milestone inspection would be due by Dec 31, ${next30}`;
+    headline = `Due by Dec 31, ${next30} under the statewide 30-year rule`;
     severity = "watch";
   } else {
-    headline = `Under the statewide 30-year rule, a milestone inspection would be due by Dec 31, ${next30}`;
+    headline = `Due by Dec 31, ${next30} under the statewide 30-year rule`;
     severity = "info";
   }
 
@@ -247,10 +245,10 @@ export function estimateMilestoneInspection(
       status: "unknown",
       severity,
       value: [
-        `If the building is three or more habitable stories: ${headline}`,
-        "Story count not published in statewide cadastral — confirm with seller / building docs",
+        `If ≥3 habitable stories: ${headline}`,
+        "Confirm story count with seller / building docs",
         ...caveats,
-      ].join(" — "),
+      ].join(" · "),
       occupancyYear: basis.year,
       initialDeadlineYear30: d30.deadlineYear,
       nextDeadlineYear30: next30,
@@ -261,7 +259,7 @@ export function estimateMilestoneInspection(
   return {
     status: "found",
     severity,
-    value: [headline, ...caveats].join(" — "),
+    value: [headline, ...caveats].join(" · "),
     occupancyYear: basis.year,
     initialDeadlineYear30: d30.deadlineYear,
     nextDeadlineYear30: next30,
