@@ -32,7 +32,8 @@ Florida condo due-diligence **screening** tool for property flippers: public-rec
 | 22 | Report UX — scan-friendly outcome / attention | Done |
 | 23 | Milestone clarity (short copy, no duplicate Holds) | Done |
 | 24 | PDF scan parity (outcome / attention / checklist order) | Done |
-| 25 | Sunbiz depth (ASN/CONDOS normalize, condo-name keys, clearer misses) | In progress |
+| 25 | Sunbiz depth (ASN/CONDOS normalize, condo-name keys, clearer misses) | Done |
+| 26 | Validation re-run after milestone / PDF / Sunbiz stack | In progress |
 
 **Data rules:** every field is `found`, `not_found`, or `unknown`. Missing data is never treated as safe. Each finding stores `value`, `source`, `sourceUrl`, and `retrievedAt`. Providers live under `lib/providers/*`; scoring under `lib/rules/*` (pure, no network).
 
