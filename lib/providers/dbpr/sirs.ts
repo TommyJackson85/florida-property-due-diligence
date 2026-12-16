@@ -12,6 +12,7 @@ import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import {
   nameSimilarity,
+  normalizeCityName,
   normalizeCounty,
   normalizeName,
 } from "@/lib/providers/dbpr/address";
@@ -175,9 +176,26 @@ export function clearSirsSnapshotCache(): void {
 export type SirsLookupInput = {
   projectNumber?: string | null;
   associationName?: string | null;
+  /** Extra names to try (e.g. DBPR condo project name alongside managing entity). */
+  alternateNames?: Array<string | null | undefined>;
   city?: string | null;
   county?: string | null;
 };
+
+function queryNames(input: SirsLookupInput): string[] {
+  const names = [input.associationName, ...(input.alternateNames ?? [])]
+    .map((n) => n?.trim() ?? "")
+    .filter((n) => n.length > 0 && Boolean(normalizeName(n)));
+  const seen = new Set<string>();
+  const unique: string[] = [];
+  for (const name of names) {
+    const key = normalizeName(name);
+    if (seen.has(key)) continue;
+    seen.add(key);
+    unique.push(name);
+  }
+  return unique;
+}
 
 function bestNameScore(query: string, row: SirsFilingRecord): number {
   const againstAssoc = nameSimilarity(query, row.associationName);
@@ -185,6 +203,17 @@ function bestNameScore(query: string, row: SirsFilingRecord): number {
     ? nameSimilarity(query, row.projectName)
     : 0;
   return Math.max(againstAssoc, againstProject);
+}
+
+function bestScoreAcrossQueries(
+  queries: string[],
+  row: SirsFilingRecord,
+): number {
+  let best = 0;
+  for (const query of queries) {
+    best = Math.max(best, bestNameScore(query, row));
+  }
+  return best;
 }
 
 /**
@@ -227,25 +256,25 @@ export async function lookupSirsFiling(
     }
   }
 
-  const name = input.associationName?.trim() ?? "";
-  if (!name || !normalizeName(name)) {
+  const names = queryNames(input);
+  if (names.length === 0) {
     return { ...base, status: "unknown" };
   }
 
   const countyKey = normalizeCounty(input.county);
-  const cityKey = (normalizeSirsCity(input.city) ?? "").toUpperCase();
+  const cityKey = normalizeCityName(normalizeSirsCity(input.city));
 
   type Scored = { row: SirsFilingRecord; score: number };
   const scored: Scored[] = [];
   for (const row of snap.rows) {
-    let score = bestNameScore(name, row);
+    let score = bestScoreAcrossQueries(names, row);
     if (score < NAME_MATCH_MIN) continue;
     if (countyKey && row.county) {
       if (normalizeCounty(row.county) === countyKey) score += 0.05;
       else continue;
     }
     if (cityKey && row.city) {
-      if (row.city.trim().toUpperCase() === cityKey) score += 0.05;
+      if (normalizeCityName(row.city) === cityKey) score += 0.05;
     }
     scored.push({ row, score });
   }
@@ -255,16 +284,21 @@ export async function lookupSirsFiling(
     return { ...base, status: "not_found" };
   }
 
-  const best = scored[0];
-  const second = scored[1];
+  // Collapse duplicate association rows before the ambiguity check so two
+  // copies of the same wrong/right phase do not look like a unique winner.
+  const deduped: Scored[] = [];
+  const seenAssoc = new Set<string>();
+  for (const item of scored) {
+    const key = normalizeName(item.row.associationName);
+    if (seenAssoc.has(key)) continue;
+    seenAssoc.add(key);
+    deduped.push(item);
+  }
+
+  const best = deduped[0]!;
+  const second = deduped[1];
   if (second && best.score - second.score < AMBIGUOUS_NAME_DELTA) {
-    // Same association listed under multiple project-name rows → still a hit.
-    const sameAssoc =
-      normalizeName(best.row.associationName) ===
-      normalizeName(second.row.associationName);
-    if (!sameAssoc) {
-      return { ...base, status: "unknown", ambiguous: true };
-    }
+    return { ...base, status: "unknown", ambiguous: true };
   }
 
   return { ...base, status: "found", match: best.row };

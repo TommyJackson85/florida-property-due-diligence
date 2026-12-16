@@ -27,6 +27,28 @@ function writeFixtureRoot(): string {
           floors: 37,
           constructionYear: 2003,
         },
+        {
+          projectNumber: null,
+          associationName: "SHORES OF LONG BAYOU IV CONDO ASSN INC",
+          projectName: "SHORES OF LONG BAYOU IV",
+          city: "ST PETERSBURG",
+          county: "Pinellas",
+          completedDate: "2024-06-01",
+          floors: 4,
+          constructionYear: 1980,
+        },
+        // Duplicate association row (different projectName) — must not
+        // look like two distinct winners for the ambiguity check.
+        {
+          projectNumber: null,
+          associationName: "SHORES OF LONG BAYOU IV CONDO ASSN INC",
+          projectName: "SHORES OF LONG BAYOU PHASE IV",
+          city: "SAINT PETERSBURG",
+          county: "Pinellas",
+          completedDate: "2024-06-01",
+          floors: 4,
+          constructionYear: 1980,
+        },
       ],
     }),
   );
@@ -142,5 +164,48 @@ describe("lookupSirsFiling", () => {
       root,
     );
     expect(result.status).toBe("not_found");
+  });
+
+  it("does not match Long Bayou VI against Long Bayou IV", async () => {
+    const root = writeFixtureRoot();
+    const result = await lookupSirsFiling(
+      {
+        associationName: "SHORES OF LONG BAYOU VI CONDO ASSN INC",
+        city: "Saint Petersburg",
+        county: "Pinellas",
+      },
+      root,
+    );
+    expect(result.status).toBe("not_found");
+  });
+
+  it("matches Long Bayou IV and collapses duplicate association rows", async () => {
+    const root = writeFixtureRoot();
+    const result = await lookupSirsFiling(
+      {
+        associationName: "SHORES OF LONG BAYOU IV CONDO ASSN INC",
+        city: "St. Petersburg",
+        county: "Pinellas",
+      },
+      root,
+    );
+    expect(result.status).toBe("found");
+    expect(result.ambiguous).toBeFalsy();
+    expect(result.match?.associationName).toContain("IV");
+  });
+
+  it("matches via alternateNames when managing entity lacks the phase", async () => {
+    const root = writeFixtureRoot();
+    const result = await lookupSirsFiling(
+      {
+        associationName: "SHORES OF LONG BAYOU CONDO ASSN INC",
+        alternateNames: ["SHORES OF LONG BAYOU IV, A CONDO"],
+        city: "Saint Petersburg",
+        county: "Pinellas",
+      },
+      root,
+    );
+    expect(result.status).toBe("found");
+    expect(result.match?.associationName).toContain("IV");
   });
 });

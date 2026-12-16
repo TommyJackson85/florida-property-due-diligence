@@ -112,6 +112,42 @@ export function normalizeName(name: string): string {
     .trim();
 }
 
+/** Collapse Saint/St./ST variants for city matching. */
+export function normalizeCityName(city: string | null | undefined): string {
+  if (!city) return "";
+  return city
+    .toUpperCase()
+    .replace(/\bSAINT\b/g, "ST")
+    .replace(/\bST\./g, "ST")
+    .replace(/[^A-Z0-9]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+/**
+ * Phase / building-number tokens (roman or arabic) that distinguish
+ * "Long Bayou VI" from "Long Bayou IV".
+ */
+const PHASE_TOKEN_RE = /^(?:[0-9]{1,4}|[IVX]{1,6})$/;
+
+export function phaseTokens(tokens: string[]): string[] {
+  return tokens.filter((t) => PHASE_TOKEN_RE.test(t));
+}
+
+/**
+ * When the query names a phase (VI, 4, …), the candidate must share it.
+ * Queries without a phase stay compatible with any candidate.
+ */
+export function phasesCompatible(
+  queryTokens: string[],
+  candidateTokens: string[],
+): boolean {
+  const required = phaseTokens(queryTokens);
+  if (required.length === 0) return true;
+  const available = new Set(phaseTokens(candidateTokens));
+  return required.every((p) => available.has(p));
+}
+
 export function tokenOverlapScore(a: string[], b: string[]): number {
   if (a.length === 0 || b.length === 0) return 0;
   const setB = new Set(b);
@@ -125,5 +161,6 @@ export function tokenOverlapScore(a: string[], b: string[]): number {
 export function nameSimilarity(a: string, b: string): number {
   const ta = normalizeName(a).split(" ").filter(Boolean);
   const tb = normalizeName(b).split(" ").filter(Boolean);
+  if (!phasesCompatible(ta, tb)) return 0;
   return tokenOverlapScore(ta, tb);
 }

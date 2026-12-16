@@ -2,8 +2,10 @@ import { describe, expect, it } from "vitest";
 import {
   nameSimilarity,
   normalizeAddressLine,
+  normalizeCityName,
   normalizeCounty,
   normalizeName,
+  phasesCompatible,
   tokenOverlapScore,
 } from "./address";
 
@@ -27,6 +29,34 @@ describe("normalizeAddressLine", () => {
   });
 });
 
+describe("normalizeCityName", () => {
+  it("collapses Saint / St. / ST variants", () => {
+    expect(normalizeCityName("Saint Petersburg")).toBe("ST PETERSBURG");
+    expect(normalizeCityName("St. Petersburg")).toBe("ST PETERSBURG");
+    expect(normalizeCityName("ST PETERSBURG")).toBe("ST PETERSBURG");
+  });
+});
+
+describe("phasesCompatible", () => {
+  it("requires matching roman or arabic phase tokens", () => {
+    expect(
+      phasesCompatible(
+        ["SHORES", "LONG", "BAYOU", "VI"],
+        ["SHORES", "LONG", "BAYOU", "IV"],
+      ),
+    ).toBe(false);
+    expect(
+      phasesCompatible(
+        ["SHORES", "LONG", "BAYOU", "IV"],
+        ["SHORES", "LONG", "BAYOU", "IV"],
+      ),
+    ).toBe(true);
+    expect(
+      phasesCompatible(["COURTYARDS"], ["COURTYARDS", "II"]),
+    ).toBe(true);
+  });
+});
+
 describe("nameSimilarity", () => {
   it("scores overlapping condo names highly", () => {
     expect(
@@ -35,6 +65,15 @@ describe("nameSimilarity", () => {
         "MURANO GRANDE AT PORTOFINO CONDOMINIUM ASSOCIATION INC",
       ),
     ).toBeGreaterThanOrEqual(0.5);
+  });
+
+  it("rejects roman phase mismatches that would otherwise score high", () => {
+    expect(
+      nameSimilarity(
+        "SHORES OF LONG BAYOU VI CONDO ASSN INC",
+        "SHORES OF LONG BAYOU IV CONDO ASSN INC",
+      ),
+    ).toBe(0);
   });
 
   it("tokenOverlapScore is symmetric for identical sets", () => {
