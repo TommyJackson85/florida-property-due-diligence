@@ -38,7 +38,7 @@ SFTP_PASS = "PubAccess1845!"
 SFTP_REMOTE = "doc/quarterly/Non-Profit/npcordata.zip"
 
 STOP = re.compile(
-    r"\b(A|AN|THE|CONDO|CONDOMINIUM|ASSN|ASSOC|ASOC|ASSOCIATION|"
+    r"\b(A|AN|THE|CONDO|CONDOS|CONDOMINIUM|ASSN|ASSOC|ASOC|ASN|ASSOCIATION|"
     r"INC|INCORPORATED|CO|COMPANY)\b"
 )
 
@@ -65,16 +65,23 @@ def parse_report(year: str, date: str) -> dict | None:
 
 
 def load_dbpr_norm_keys() -> dict[str, str]:
+    """Norm keys from managing-entity names and condo project names.
+
+    Project names catch associations that file under the project-style
+    legal name while DBPR's managing-entity string uses ASN / shorthand.
+    """
     keys: dict[str, str] = {}
     for path in glob.glob(DBPR_GLOB):
         with open(path, newline="", encoding="utf-8", errors="replace") as fh:
             reader = csv.DictReader(fh)
             for row in reader:
-                for col, val in row.items():
-                    if col and "Managing Entity Name" in col:
-                        name = (val or "").strip()
-                        if name:
-                            keys.setdefault(normalize_name(name), name)
+                for col in ("Managing Entity Name", "Condo Name"):
+                    name = (row.get(col) or "").strip()
+                    if not name:
+                        continue
+                    key = normalize_name(name)
+                    if key:
+                        keys.setdefault(key, name)
     return keys
 
 
@@ -216,8 +223,8 @@ def write_snapshot(zip_path: Path, ma_keys: dict[str, str]) -> int:
     retrieved_at = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     note = (
         "Active nonprofit corporations from npcordata.zip, filtered to names "
-        "matching DBPR condo managing entities. Quarterly extracts are "
-        "active-only; officers are omitted."
+        "matching DBPR condo managing-entity or condo project names. "
+        "Quarterly extracts are active-only; officers are omitted."
     )
     payload = {
         "source": "Florida Division of Corporations (Sunbiz) quarterly nonprofit corporate data",

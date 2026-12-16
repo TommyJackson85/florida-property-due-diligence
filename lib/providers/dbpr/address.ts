@@ -181,7 +181,7 @@ export function normalizeName(name: string): string {
     .toUpperCase()
     .replace(/[^A-Z0-9]+/g, " ")
     .replace(
-      /\b(A|AN|THE|CONDO|CONDOMINIUM|ASSN|ASSOC|ASOC|ASSOCIATION|INC|INCORPORATED|CO|COMPANY)\b/g,
+      /\b(A|AN|THE|CONDO|CONDOS|CONDOMINIUM|ASSN|ASSOC|ASOC|ASN|ASSOCIATION|INC|INCORPORATED|CO|COMPANY)\b/g,
       " ",
     )
     .replace(/\s+/g, " ")

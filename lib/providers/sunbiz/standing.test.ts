@@ -79,6 +79,17 @@ describe("lookupSunbizStanding", () => {
     expect(result.match?.documentNumber).toBe("N03000000735");
   });
 
+  it("matches ASN shorthand via alternateNames / condo project name", () => {
+    const root = writeFixtureRoot();
+    const result = lookupSunbizStanding({
+      entityName: "MURANO GRANDE AT PORTOFINO CONDO ASN INC",
+      alternateNames: ["MURANO GRANDE AT PORTOFINO, A CONDO"],
+      cwd: root,
+    });
+    expect(result.status).toBe("found");
+    expect(result.match?.documentNumber).toBe("N03000000735");
+  });
+
   it("returns not_found for unknown names when snapshot is loaded", () => {
     const root = writeFixtureRoot();
     const result = lookupSunbizStanding({

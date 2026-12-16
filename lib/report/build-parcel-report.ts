@@ -462,6 +462,10 @@ async function assembleCoreParcelReport(
       lookupSunbizStanding({
         entityName: condo.match?.managingEntityName ?? null,
         fallbackName: condo.match?.condoName ?? null,
+        alternateNames: [
+          condo.match?.condoName,
+          condo.match?.managingEntityName,
+        ],
       }),
     isSunbizError,
     "Sunbiz standing data could not be retrieved for this association.",

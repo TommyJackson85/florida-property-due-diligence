@@ -138,8 +138,29 @@ export type SunbizLookupInput = {
   entityName?: string | null;
   /** Optional fallback (e.g. condo project name). */
   fallbackName?: string | null;
+  /** Extra names to score (same role as SIRS alternateNames). */
+  alternateNames?: Array<string | null | undefined>;
   cwd?: string;
 };
+
+function queryNames(input: SunbizLookupInput): string[] {
+  const names = [
+    input.entityName,
+    input.fallbackName,
+    ...(input.alternateNames ?? []),
+  ]
+    .map((n) => n?.trim() ?? "")
+    .filter((n) => n.length > 0 && Boolean(normalizeName(n)));
+  const seen = new Set<string>();
+  const unique: string[] = [];
+  for (const name of names) {
+    const key = normalizeName(name);
+    if (seen.has(key)) continue;
+    seen.add(key);
+    unique.push(name);
+  }
+  return unique;
+}
 
 function scoreCandidates(
   query: string,
@@ -164,6 +185,22 @@ function scoreCandidates(
   return scored;
 }
 
+function bestCandidates(
+  queries: string[],
+  snapshot: NonNullable<typeof cache>,
+): Array<{ entity: SunbizEntityRecord; score: number }> {
+  const byDoc = new Map<string, { entity: SunbizEntityRecord; score: number }>();
+  for (const query of queries) {
+    for (const hit of scoreCandidates(query, snapshot)) {
+      const prev = byDoc.get(hit.entity.documentNumber);
+      if (!prev || hit.score > prev.score) {
+        byDoc.set(hit.entity.documentNumber, hit);
+      }
+    }
+  }
+  return [...byDoc.values()].sort((a, b) => b.score - a.score);
+}
+
 /**
  * Look up association standing by entity name against the local Sunbiz snapshot.
  */
@@ -171,8 +208,8 @@ export function lookupSunbizStanding(
   input: SunbizLookupInput,
 ): SunbizLookupResult {
   const retrievedAt = new Date().toISOString();
-  const queryName =
-    input.entityName?.trim() || input.fallbackName?.trim() || null;
+  const names = queryNames(input);
+  const queryName = names[0] ?? null;
 
   const base = {
     source: SUNBIZ_SOURCE,
@@ -181,7 +218,7 @@ export function lookupSunbizStanding(
     queryName,
   } as const;
 
-  if (!queryName) {
+  if (names.length === 0) {
     return {
       ...base,
       status: "unknown",
@@ -204,17 +241,7 @@ export function lookupSunbizStanding(
     };
   }
 
-  let candidates = scoreCandidates(queryName, snapshot);
-
-  // If primary name missed and a distinct fallback was provided, try it.
-  if (
-    candidates.length === 0 &&
-    input.fallbackName?.trim() &&
-    input.entityName?.trim() &&
-    normalizeName(input.fallbackName) !== normalizeName(input.entityName)
-  ) {
-    candidates = scoreCandidates(input.fallbackName.trim(), snapshot);
-  }
+  const candidates = bestCandidates(names, snapshot);
 
   if (candidates.length === 0) {
     return {
