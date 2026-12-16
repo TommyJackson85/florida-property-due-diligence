@@ -119,6 +119,25 @@ describe("evaluateScreeningOutcome", () => {
     expect(result.reasons.some((r) => /standing/i.test(r))).toBe(true);
   });
 
+  it("holds once on milestone watch without duplicating unknown", () => {
+    let findings = condoReadyBase();
+    findings = patch(findings, "milestone_inspection", {
+      status: "unknown",
+      severity: "watch",
+      value:
+        "If ≥3 habitable stories: Initial deadline was Dec 31, 2024; next 10-year cycle Dec 31, 2034 · Age basis: DOR year built 1982 (CO not verified)",
+    });
+    const result = evaluateScreeningOutcome(findings);
+    expect(result.outcome).toBe("hold");
+    const milestoneLines = result.reasons.filter((r) =>
+      /milestone/i.test(r),
+    );
+    expect(milestoneLines).toHaveLength(1);
+    expect(milestoneLines[0]).toMatch(/^Hold: Milestone inspection estimate is watch —/);
+    expect(milestoneLines[0]?.length).toBeLessThan(160);
+    expect(result.reasons.some((r) => /remains unknown/i.test(r))).toBe(false);
+  });
+
   it("env all-OK / all-unknown / all-watch leave outcome unchanged", () => {
     const base = condoReadyBase();
     const envOk: Finding[] = [

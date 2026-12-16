@@ -29,7 +29,8 @@ Florida condo due-diligence **screening** tool for property flippers: public-rec
 | 19 | SIRS phase-aware name matching | Done |
 | 20 | DBPR street-core address matching (no city false hits) | Done |
 | 21 | Re-run validation after matcher fixes | Done |
-| 22 | Report UX — scan-friendly outcome / attention | In progress |
+| 22 | Report UX — scan-friendly outcome / attention | Done |
+| 23 | Milestone clarity (short copy, no duplicate Holds) | In progress |
 
 **Data rules:** every field is `found`, `not_found`, or `unknown`. Missing data is never treated as safe. Each finding stores `value`, `source`, `sourceUrl`, and `retrievedAt`. Providers live under `lib/providers/*`; scoring under `lib/rules/*` (pure, no network).
 
@@ -65,6 +66,7 @@ Florida condo due-diligence **screening** tool for property flippers: public-rec
 - Applies the statewide 30-year rule + 2022–2025 transition deadlines; notes the optional local 25-year rule
 - Story gate: uses `resolveStories` (≥3 when SIRS found / exact floors when submitted); otherwise conditional “if three or more habitable stories…” wording
 - Never claims an inspection was or was not performed
+- Finding value stays short (headline · compact caveats); Hold reasons use one short milestone line — no duplicate “remains unknown” when severity is already watch
 
 ## Association standing / Sunbiz (PR 5)
 

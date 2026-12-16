@@ -135,6 +135,9 @@ export function evaluateScreeningOutcome(
     }
   }
 
+  /** Keys that already contributed a Hold from a watch — skip duplicate unknown lines. */
+  const watchHoldKeys = new Set<string>();
+
   for (const finding of findings) {
     if (finding.severity !== "watch") continue;
     if (!HOLD_WATCH_KEYS.has(finding.key)) continue;
@@ -148,15 +151,28 @@ export function evaluateScreeningOutcome(
     ) {
       continue;
     }
+    if (finding.key === "milestone_inspection") {
+      // Keep Hold short — full caveats stay on the finding row.
+      const dueHint = finding.value?.split(" · ")[0]?.trim();
+      reasons.push(
+        dueHint
+          ? `Hold: Milestone inspection estimate is watch — ${dueHint}`
+          : "Hold: Milestone inspection estimate is watch — request CO / milestone report",
+      );
+      watchHoldKeys.add(finding.key);
+      continue;
+    }
     reasons.push(
       `Hold: ${finding.label} is watch (${finding.value ?? finding.status})`,
     );
+    watchHoldKeys.add(finding.key);
   }
 
   const hardUnknowns = findings.filter(
     (f) =>
       f.status === "unknown" &&
       !SOFT_UNKNOWN_KEYS.has(f.key) &&
+      !watchHoldKeys.has(f.key) &&
       f.key !== "flood_zone" && // already handled
       !(condo && f.key === "association_standing") &&
       f.key !== "dbpr_condo_project" &&

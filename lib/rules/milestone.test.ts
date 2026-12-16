@@ -78,9 +78,13 @@ describe("estimateMilestoneInspection", () => {
     expect(est.severity).toBe("watch");
     expect(est.initialDeadlineYear30).toBe(2024);
     expect(est.nextDeadlineYear30).toBe(2034);
-    expect(est.value.toLowerCase()).toContain("if the building is three");
+    expect(est.value.toLowerCase()).toContain("if ≥3 habitable stories");
+    expect(est.value.toLowerCase()).toContain("dec 31, 2034");
     expect(est.value.toLowerCase()).not.toMatch(/\b(non-compliant|you should)\b/);
     expect(est.value.toLowerCase()).toContain("does not say whether");
+    // Scannable: no multi-sentence statute dump joined by em dashes.
+    expect(est.value.split(" — ").length).toBe(1);
+    expect(est.value.length).toBeLessThan(340);
   });
 
   it("marks found when stories are known >= 3", () => {
