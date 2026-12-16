@@ -24,5 +24,7 @@ export function buildSkeletonReport(
     location: null,
     floodZoneGeometry: null,
     parcelGeometry: null,
+    evacZoneGeometry: null,
+    wetlandGeometry: null,
   };
 }

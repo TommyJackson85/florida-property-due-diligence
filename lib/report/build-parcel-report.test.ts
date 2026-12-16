@@ -57,6 +57,7 @@ const lookupSunbizStanding = vi.fn();
 const lookupContamination = vi.fn();
 const lookupTanks = vi.fn();
 const lookupWetlands = vi.fn();
+const lookupWetlandPolygon = vi.fn();
 const lookupSinkhole = vi.fn();
 const lookupCccl = vi.fn();
 
@@ -152,6 +153,7 @@ vi.mock("@/lib/wetlands", async (importOriginal) => {
   return {
     ...actual,
     lookupWetlands: (...args: unknown[]) => lookupWetlands(...args),
+    lookupWetlandPolygon: (...args: unknown[]) => lookupWetlandPolygon(...args),
   };
 });
 
@@ -172,6 +174,7 @@ vi.mock("@/lib/cccl", async (importOriginal) => {
 });
 
 const lookupFloodZonePolygon = vi.fn();
+const lookupEvacuationZonePolygon = vi.fn();
 
 vi.mock("@/lib/fema", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/lib/fema")>();
@@ -179,6 +182,15 @@ vi.mock("@/lib/fema", async (importOriginal) => {
     ...actual,
     lookupFloodZonePolygon: (...args: unknown[]) =>
       lookupFloodZonePolygon(...args),
+  };
+});
+
+vi.mock("@/lib/evac", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/lib/evac")>();
+  return {
+    ...actual,
+    lookupEvacuationZonePolygon: (...args: unknown[]) =>
+      lookupEvacuationZonePolygon(...args),
   };
 });
 
@@ -377,11 +389,13 @@ describe("buildParcelReport env isolation", () => {
     clearEnv();
     lookupFloodZonePolygon.mockResolvedValue(null);
     lookupParcelPolygon.mockResolvedValue(null);
+    lookupEvacuationZonePolygon.mockResolvedValue(null);
+    lookupWetlandPolygon.mockResolvedValue(null);
   });
 
-  it("attaches geocode location and optional flood / parcel geometry", async () => {
-    lookupFloodZonePolygon.mockResolvedValue({
-      type: "Polygon",
+  it("attaches geocode location and optional map overlay geometries", async () => {
+    const samplePoly = {
+      type: "Polygon" as const,
       coordinates: [
         [
           [-80.14, 25.79],
@@ -391,7 +405,8 @@ describe("buildParcelReport env isolation", () => {
           [-80.14, 25.79],
         ],
       ],
-    });
+    };
+    lookupFloodZonePolygon.mockResolvedValue(samplePoly);
     lookupParcelPolygon.mockResolvedValue({
       type: "Polygon",
       coordinates: [
@@ -404,6 +419,8 @@ describe("buildParcelReport env isolation", () => {
         ],
       ],
     });
+    lookupEvacuationZonePolygon.mockResolvedValue(samplePoly);
+    lookupWetlandPolygon.mockResolvedValue(samplePoly);
 
     const result = await buildParcelReport("40 Alton Road, Miami Beach, FL", {
       deadlineMs: 2_000,
@@ -414,11 +431,15 @@ describe("buildParcelReport env isolation", () => {
     expect(result.report.location).toEqual({ lat: 25.7905, lon: -80.13 });
     expect(result.report.floodZoneGeometry?.type).toBe("Polygon");
     expect(result.report.parcelGeometry?.type).toBe("Polygon");
+    expect(result.report.evacZoneGeometry?.type).toBe("Polygon");
+    expect(result.report.wetlandGeometry?.type).toBe("Polygon");
   });
 
   it("keeps the report when map polygon lookups return null", async () => {
     lookupFloodZonePolygon.mockResolvedValue(null);
     lookupParcelPolygon.mockResolvedValue(null);
+    lookupEvacuationZonePolygon.mockResolvedValue(null);
+    lookupWetlandPolygon.mockResolvedValue(null);
     const result = await buildParcelReport("40 Alton Road, Miami Beach, FL", {
       deadlineMs: 2_000,
       envLookupTimeoutMs: 200,
@@ -428,6 +449,8 @@ describe("buildParcelReport env isolation", () => {
     expect(result.report.location).toBeTruthy();
     expect(result.report.floodZoneGeometry).toBeNull();
     expect(result.report.parcelGeometry).toBeNull();
+    expect(result.report.evacZoneGeometry).toBeNull();
+    expect(result.report.wetlandGeometry).toBeNull();
     expect(result.report.findings.some((f) => f.key === "flood_zone")).toBe(
       true,
     );

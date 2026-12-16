@@ -17,6 +17,11 @@ type ReportMapInnerProps = {
   location: ReportLocation;
   floodZoneGeometry: ReportPolygonGeoJson | null;
   parcelGeometry: ReportPolygonGeoJson | null;
+  evacZoneGeometry: ReportPolygonGeoJson | null;
+  wetlandGeometry: ReportPolygonGeoJson | null;
+  /** Stable framing sources — not affected by overlay toggles. */
+  fitParcelGeometry: ReportPolygonGeoJson | null;
+  fitFloodGeometry: ReportPolygonGeoJson | null;
 };
 
 const pinIcon = L.divIcon({
@@ -57,9 +62,13 @@ function collectPoints(
 
 function FitBounds({
   location,
-  floodZoneGeometry,
-  parcelGeometry,
-}: ReportMapInnerProps) {
+  fitParcelGeometry,
+  fitFloodGeometry,
+}: {
+  location: ReportLocation;
+  fitParcelGeometry: ReportPolygonGeoJson | null;
+  fitFloodGeometry: ReportPolygonGeoJson | null;
+}) {
   const map = useMap();
 
   useEffect(() => {
@@ -68,21 +77,20 @@ function FitBounds({
     const t = window.setTimeout(invalidate, 100);
 
     const points: L.LatLngExpression[] = [[location.lat, location.lon]];
-    // Prefer parcel for framing when present (tighter than flood zone).
-    collectPoints(parcelGeometry, points);
-    if (!parcelGeometry) collectPoints(floodZoneGeometry, points);
+    collectPoints(fitParcelGeometry, points);
+    if (!fitParcelGeometry) collectPoints(fitFloodGeometry, points);
 
     if (points.length === 1) {
       map.setView(points[0]!, 17);
     } else {
       map.fitBounds(L.latLngBounds(points), {
         padding: [28, 28],
-        maxZoom: parcelGeometry ? 18 : 16,
+        maxZoom: fitParcelGeometry ? 18 : 16,
       });
     }
 
     return () => window.clearTimeout(t);
-  }, [map, location, floodZoneGeometry, parcelGeometry]);
+  }, [map, location, fitParcelGeometry, fitFloodGeometry]);
 
   return null;
 }
@@ -130,6 +138,10 @@ export default function ReportMapInner({
   location,
   floodZoneGeometry,
   parcelGeometry,
+  evacZoneGeometry,
+  wetlandGeometry,
+  fitParcelGeometry,
+  fitFloodGeometry,
 }: ReportMapInnerProps) {
   const center: L.LatLngExpression = [location.lat, location.lon];
   const [tilesFailed, setTilesFailed] = useState(false);
@@ -137,6 +149,10 @@ export default function ReportMapInner({
     floodZoneGeometry != null ? polygonPositions(floodZoneGeometry) : null;
   const parcelPositions =
     parcelGeometry != null ? polygonPositions(parcelGeometry) : null;
+  const evacPositions =
+    evacZoneGeometry != null ? polygonPositions(evacZoneGeometry) : null;
+  const wetlandPositions =
+    wetlandGeometry != null ? polygonPositions(wetlandGeometry) : null;
 
   return (
     <div className="relative h-full w-full">
@@ -154,9 +170,31 @@ export default function ReportMapInner({
         <TileLoadGuard onFailed={() => setTilesFailed(true)} />
         <FitBounds
           location={location}
-          floodZoneGeometry={floodZoneGeometry}
-          parcelGeometry={parcelGeometry}
+          fitParcelGeometry={fitParcelGeometry}
+          fitFloodGeometry={fitFloodGeometry}
         />
+        {evacPositions ? (
+          <Polygon
+            positions={evacPositions}
+            pathOptions={{
+              color: "#1d4ed8",
+              weight: 1.5,
+              fillColor: "#3b82f6",
+              fillOpacity: 0.18,
+            }}
+          />
+        ) : null}
+        {wetlandPositions ? (
+          <Polygon
+            positions={wetlandPositions}
+            pathOptions={{
+              color: "#166534",
+              weight: 1.5,
+              fillColor: "#22c55e",
+              fillOpacity: 0.22,
+            }}
+          />
+        ) : null}
         {floodPositions ? (
           <Polygon
             positions={floodPositions}
