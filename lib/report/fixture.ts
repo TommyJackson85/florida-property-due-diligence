@@ -23,5 +23,6 @@ export function buildSkeletonReport(
     checklist: [],
     location: null,
     floodZoneGeometry: null,
+    parcelGeometry: null,
   };
 }

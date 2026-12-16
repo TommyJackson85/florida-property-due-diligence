@@ -40,6 +40,7 @@ import {
 import { buildLitigationAssist } from "@/lib/providers/litigation/assist";
 import {
   lookupParcelBuildingFacts,
+  lookupParcelPolygon,
   ParcelProviderError,
   type ParcelBuildingFacts,
 } from "@/lib/providers/parcel";
@@ -429,13 +430,13 @@ async function assembleCoreParcelReport(
   if (!sirsResult.ok) warnings.push(sirsResult.error);
   if (!floodResult.ok) warnings.push(floodResult.error);
 
-  // Best-effort map outline — never fails the core report.
-  let floodZoneGeometry: Awaited<
-    ReturnType<typeof lookupFloodZonePolygon>
-  > = null;
-  if (floodResult.ok && floodResult.value.status === "found") {
-    floodZoneGeometry = await lookupFloodZonePolygon(geo.lat, geo.lon);
-  }
+  // Best-effort map overlays — never fail the core report.
+  const [floodZoneGeometry, parcelGeometry] = await Promise.all([
+    floodResult.ok && floodResult.value.status === "found"
+      ? lookupFloodZonePolygon(geo.lat, geo.lon)
+      : Promise.resolve(null),
+    lookupParcelPolygon(geo.lat, geo.lon),
+  ]);
 
   const sirs = sirsResult.ok
     ? sirsResult.value
@@ -513,6 +514,7 @@ async function assembleCoreParcelReport(
       checklist,
       location: { lat: geo.lat, lon: geo.lon },
       floodZoneGeometry,
+      parcelGeometry,
     },
   };
 }

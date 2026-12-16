@@ -72,6 +72,8 @@ vi.mock("@/lib/geocode", () => ({
   geocodeAddress: (...args: unknown[]) => geocodeAddress(...args),
 }));
 
+const lookupParcelPolygon = vi.fn();
+
 vi.mock("@/lib/providers/parcel", () => ({
   ParcelProviderError: class ParcelProviderError extends Error {
     constructor(message: string) {
@@ -81,6 +83,7 @@ vi.mock("@/lib/providers/parcel", () => ({
   },
   lookupParcelBuildingFacts: (...args: unknown[]) =>
     lookupParcelBuildingFacts(...args),
+  lookupParcelPolygon: (...args: unknown[]) => lookupParcelPolygon(...args),
 }));
 
 vi.mock("@/lib/providers/dbpr/condo-registry", async (importOriginal) => {
@@ -373,9 +376,10 @@ describe("buildParcelReport env isolation", () => {
     stubCoreHappyPath();
     clearEnv();
     lookupFloodZonePolygon.mockResolvedValue(null);
+    lookupParcelPolygon.mockResolvedValue(null);
   });
 
-  it("attaches geocode location and optional flood geometry", async () => {
+  it("attaches geocode location and optional flood / parcel geometry", async () => {
     lookupFloodZonePolygon.mockResolvedValue({
       type: "Polygon",
       coordinates: [
@@ -388,6 +392,18 @@ describe("buildParcelReport env isolation", () => {
         ],
       ],
     });
+    lookupParcelPolygon.mockResolvedValue({
+      type: "Polygon",
+      coordinates: [
+        [
+          [-80.131, 25.79],
+          [-80.129, 25.79],
+          [-80.129, 25.791],
+          [-80.131, 25.791],
+          [-80.131, 25.79],
+        ],
+      ],
+    });
 
     const result = await buildParcelReport("40 Alton Road, Miami Beach, FL", {
       deadlineMs: 2_000,
@@ -397,10 +413,12 @@ describe("buildParcelReport env isolation", () => {
     if (!result.ok) return;
     expect(result.report.location).toEqual({ lat: 25.7905, lon: -80.13 });
     expect(result.report.floodZoneGeometry?.type).toBe("Polygon");
+    expect(result.report.parcelGeometry?.type).toBe("Polygon");
   });
 
-  it("keeps the report when flood polygon lookup returns null", async () => {
+  it("keeps the report when map polygon lookups return null", async () => {
     lookupFloodZonePolygon.mockResolvedValue(null);
+    lookupParcelPolygon.mockResolvedValue(null);
     const result = await buildParcelReport("40 Alton Road, Miami Beach, FL", {
       deadlineMs: 2_000,
       envLookupTimeoutMs: 200,
@@ -409,6 +427,7 @@ describe("buildParcelReport env isolation", () => {
     if (!result.ok) return;
     expect(result.report.location).toBeTruthy();
     expect(result.report.floodZoneGeometry).toBeNull();
+    expect(result.report.parcelGeometry).toBeNull();
     expect(result.report.findings.some((f) => f.key === "flood_zone")).toBe(
       true,
     );

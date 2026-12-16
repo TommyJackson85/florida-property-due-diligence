@@ -9,13 +9,14 @@ import {
   useMap,
 } from "react-leaflet";
 import L from "leaflet";
-import type { FloodZoneGeoJson, ReportLocation } from "@/lib/types/report";
+import type { ReportLocation, ReportPolygonGeoJson } from "@/lib/types/report";
 import { mapTileAttribution, mapTileUrl } from "@/lib/map/tiles";
 import "leaflet/dist/leaflet.css";
 
 type ReportMapInnerProps = {
   location: ReportLocation;
-  floodZoneGeometry: FloodZoneGeoJson | null;
+  floodZoneGeometry: ReportPolygonGeoJson | null;
+  parcelGeometry: ReportPolygonGeoJson | null;
 };
 
 const pinIcon = L.divIcon({
@@ -28,47 +29,60 @@ const pinIcon = L.divIcon({
   iconAnchor: [7, 7],
 });
 
+function collectPoints(
+  geometry: ReportPolygonGeoJson | null,
+  into: L.LatLngExpression[],
+) {
+  if (!geometry) return;
+  try {
+    if (geometry.type === "Polygon") {
+      for (const ring of geometry.coordinates as number[][][]) {
+        for (const [lon, lat] of ring) {
+          if (lat != null && lon != null) into.push([lat, lon]);
+        }
+      }
+    } else if (geometry.type === "MultiPolygon") {
+      for (const poly of geometry.coordinates as number[][][][]) {
+        for (const ring of poly) {
+          for (const [lon, lat] of ring) {
+            if (lat != null && lon != null) into.push([lat, lon]);
+          }
+        }
+      }
+    }
+  } catch {
+    // Bad geometry: ignore for bounds.
+  }
+}
+
 function FitBounds({
   location,
   floodZoneGeometry,
+  parcelGeometry,
 }: ReportMapInnerProps) {
   const map = useMap();
 
   useEffect(() => {
-    // Leaflet often mounts before the flex/height layout settles.
     const invalidate = () => map.invalidateSize();
     invalidate();
     const t = window.setTimeout(invalidate, 100);
 
     const points: L.LatLngExpression[] = [[location.lat, location.lon]];
-    try {
-      if (floodZoneGeometry?.type === "Polygon") {
-        for (const ring of floodZoneGeometry.coordinates as number[][][]) {
-          for (const [lon, lat] of ring) {
-            if (lat != null && lon != null) points.push([lat, lon]);
-          }
-        }
-      } else if (floodZoneGeometry?.type === "MultiPolygon") {
-        for (const poly of floodZoneGeometry.coordinates as number[][][][]) {
-          for (const ring of poly) {
-            for (const [lon, lat] of ring) {
-              if (lat != null && lon != null) points.push([lat, lon]);
-            }
-          }
-        }
-      }
-    } catch {
-      // Bad geometry: keep pin-only view.
-    }
+    // Prefer parcel for framing when present (tighter than flood zone).
+    collectPoints(parcelGeometry, points);
+    if (!parcelGeometry) collectPoints(floodZoneGeometry, points);
 
     if (points.length === 1) {
-      map.setView(points[0]!, 15);
+      map.setView(points[0]!, 17);
     } else {
-      map.fitBounds(L.latLngBounds(points), { padding: [24, 24], maxZoom: 16 });
+      map.fitBounds(L.latLngBounds(points), {
+        padding: [28, 28],
+        maxZoom: parcelGeometry ? 18 : 16,
+      });
     }
 
     return () => window.clearTimeout(t);
-  }, [map, location, floodZoneGeometry]);
+  }, [map, location, floodZoneGeometry, parcelGeometry]);
 
   return null;
 }
@@ -93,7 +107,7 @@ function TileLoadGuard({ onFailed }: { onFailed: () => void }) {
 }
 
 function polygonPositions(
-  geometry: FloodZoneGeoJson,
+  geometry: ReportPolygonGeoJson,
 ): L.LatLngExpression[] | L.LatLngExpression[][] | null {
   try {
     if (geometry.type === "Polygon") {
@@ -102,7 +116,6 @@ function polygonPositions(
         ring.map(([lon, lat]) => [lat!, lon!] as L.LatLngExpression),
       );
     }
-    // MultiPolygon: first polygon only for Leaflet Polygon simplicity.
     const polys = geometry.coordinates as number[][][][];
     const first = polys[0] ?? [];
     return first.map((ring) =>
@@ -116,17 +129,20 @@ function polygonPositions(
 export default function ReportMapInner({
   location,
   floodZoneGeometry,
+  parcelGeometry,
 }: ReportMapInnerProps) {
   const center: L.LatLngExpression = [location.lat, location.lon];
   const [tilesFailed, setTilesFailed] = useState(false);
-  const positions =
+  const floodPositions =
     floodZoneGeometry != null ? polygonPositions(floodZoneGeometry) : null;
+  const parcelPositions =
+    parcelGeometry != null ? polygonPositions(parcelGeometry) : null;
 
   return (
     <div className="relative h-full w-full">
       <MapContainer
         center={center}
-        zoom={15}
+        zoom={17}
         scrollWheelZoom
         className="h-full w-full"
         style={{ height: "100%", minHeight: 280 }}
@@ -139,10 +155,11 @@ export default function ReportMapInner({
         <FitBounds
           location={location}
           floodZoneGeometry={floodZoneGeometry}
+          parcelGeometry={parcelGeometry}
         />
-        {positions ? (
+        {floodPositions ? (
           <Polygon
-            positions={positions}
+            positions={floodPositions}
             pathOptions={{
               color: "#b45309",
               weight: 1.5,
@@ -151,11 +168,22 @@ export default function ReportMapInner({
             }}
           />
         ) : null}
+        {parcelPositions ? (
+          <Polygon
+            positions={parcelPositions}
+            pathOptions={{
+              color: "#0f766e",
+              weight: 2.5,
+              fillColor: "#0f766e",
+              fillOpacity: 0.08,
+            }}
+          />
+        ) : null}
         <Marker position={center} icon={pinIcon} />
       </MapContainer>
       {tilesFailed ? (
         <div className="pointer-events-none absolute inset-x-0 bottom-0 z-[500] bg-background/90 px-3 py-2 text-center text-[11px] text-muted">
-          Basemap tiles blocked or unreachable — pin and flood outline may still
+          Basemap tiles blocked or unreachable — pin and outlines may still
           show. Try another network or set{" "}
           <code className="text-foreground">NEXT_PUBLIC_MAP_TILE_URL</code>.
         </div>

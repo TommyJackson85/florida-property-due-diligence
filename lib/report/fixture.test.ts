@@ -43,9 +43,10 @@ describe("buildSkeletonReport", () => {
     }
   });
 
-  it("leaves map location and flood geometry null on the skeleton", () => {
+  it("leaves map location and overlay geometries null on the skeleton", () => {
     const report = buildSkeletonReport();
     expect(report.location).toBeNull();
     expect(report.floodZoneGeometry).toBeNull();
+    expect(report.parcelGeometry).toBeNull();
   });
 });

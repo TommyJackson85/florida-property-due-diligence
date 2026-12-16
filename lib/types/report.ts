@@ -52,13 +52,16 @@ export type ReportLocation = {
 };
 
 /**
- * GeoJSON polygon/multipolygon for the FEMA flood hazard zone at the point.
+ * GeoJSON polygon/multipolygon for report map overlays.
  * Null when unknown / not retrieved — map shows the pin only.
  */
-export type FloodZoneGeoJson = {
+export type ReportPolygonGeoJson = {
   type: "Polygon" | "MultiPolygon";
   coordinates: number[][][] | number[][][][];
 };
+
+/** @deprecated Prefer ReportPolygonGeoJson — kept as an alias for flood overlays. */
+export type FloodZoneGeoJson = ReportPolygonGeoJson;
 
 export type Report = {
   address: string;
@@ -70,7 +73,9 @@ export type Report = {
   /** Geocoded point for the report map; null on skeleton / failed lookups. */
   location?: ReportLocation | null;
   /** Optional FEMA zone outline for the map; null if unavailable. */
-  floodZoneGeometry?: FloodZoneGeoJson | null;
+  floodZoneGeometry?: ReportPolygonGeoJson | null;
+  /** Optional DOR cadastral parcel outline for the map; null if unavailable. */
+  parcelGeometry?: ReportPolygonGeoJson | null;
 };
 
 export const FINDING_CATEGORIES: readonly FindingCategory[] = [
