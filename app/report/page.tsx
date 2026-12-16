@@ -16,6 +16,7 @@ import {
 import { AttentionSection } from "./components/AttentionSection";
 import { CategorySection } from "./components/CategorySection";
 import { ChecklistSection } from "./components/ChecklistSection";
+import { CopyReportLink } from "./components/CopyReportLink";
 import { EnvironmentalSection } from "./components/EnvironmentalSection";
 import { OutcomeSummary } from "./components/OutcomeSummary";
 import { RecentLookups } from "./components/RecentLookups";
@@ -167,14 +168,19 @@ export default async function ReportPage({ searchParams }: ReportPageProps) {
               </p>
               <p className="mt-1 font-medium text-foreground">{report.address}</p>
             </div>
-            {pdfHref ? (
-              <a
-                href={pdfHref}
-                className="rounded-md border border-border bg-background px-3.5 py-2 text-sm font-semibold text-foreground transition hover:border-accent hover:text-accent"
-              >
-                Download PDF
-              </a>
-            ) : null}
+            <div className="flex flex-wrap gap-2">
+              {requestedAddress ? (
+                <CopyReportLink address={report.address} />
+              ) : null}
+              {pdfHref ? (
+                <a
+                  href={pdfHref}
+                  className="rounded-md border border-border bg-background px-3.5 py-2 text-sm font-semibold text-foreground transition hover:border-accent hover:text-accent"
+                >
+                  Download PDF
+                </a>
+              ) : null}
+            </div>
           </div>
 
           <OutcomeSummary summary={scan} />
