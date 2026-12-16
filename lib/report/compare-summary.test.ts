@@ -1,0 +1,87 @@
+import { describe, expect, it } from "vitest";
+import type { Finding, Report } from "@/lib/types/report";
+import {
+  buildCompareRows,
+  buildCompareSideSummary,
+} from "./compare-summary";
+
+function finding(
+  partial: Partial<Finding> & Pick<Finding, "key" | "label" | "category">,
+): Finding {
+  return {
+    status: "unknown",
+    value: null,
+    severity: "info",
+    source: "test",
+    sourceUrl: "https://example.com",
+    retrievedAt: "2026-12-16T00:00:00.000Z",
+    ...partial,
+  };
+}
+
+function report(overrides: Partial<Report> & { address: string }): Report {
+  return {
+    findings: [],
+    outcome: "hold",
+    outcomeReasons: ["Hold: missing flood confirmation"],
+    checklist: [{ id: "estoppel", label: "Estoppel" }],
+    ...overrides,
+  };
+}
+
+describe("compare-summary", () => {
+  it("builds side summaries and marks differing rows", () => {
+    const left = buildCompareSideSummary(
+      report({
+        address: "A St, Miami, FL",
+        outcome: "hold",
+        findings: [
+          finding({
+            key: "flood_zone",
+            label: "Flood zone",
+            category: "flood",
+            status: "found",
+            value: "AE",
+            severity: "watch",
+          }),
+        ],
+      }),
+    );
+    const right = buildCompareSideSummary(
+      report({
+        address: "B St, Miami, FL",
+        outcome: "pass",
+        outcomeReasons: ["Pass: inactive association"],
+        findings: [
+          finding({
+            key: "flood_zone",
+            label: "Flood zone",
+            category: "flood",
+            status: "found",
+            value: "X",
+            severity: "info",
+          }),
+        ],
+        checklist: [
+          { id: "estoppel", label: "Estoppel" },
+          { id: "flood_docs", label: "Flood docs" },
+        ],
+      }),
+    );
+
+    expect(left.outcomeLabel).toBe("Hold");
+    expect(right.outcomeLabel).toBe("Pass");
+
+    const rows = buildCompareRows(left, right);
+    const outcome = rows.find((r) => r.key === "outcome");
+    const flood = rows.find((r) => r.key === "flood_zone");
+    const checklist = rows.find((r) => r.key === "checklist");
+
+    expect(outcome?.differs).toBe(true);
+    expect(flood?.left).toBe("AE");
+    expect(flood?.right).toBe("X");
+    expect(flood?.differs).toBe(true);
+    expect(checklist?.left).toBe("1");
+    expect(checklist?.right).toBe("2");
+  });
+});

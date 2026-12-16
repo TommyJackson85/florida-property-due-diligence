@@ -21,7 +21,13 @@ export default function Home() {
         hold / pass outcome, and a document-request checklist. Missing data stays
         unknown or not found — never treated as safe.
       </p>
-      <p className="mt-2 text-sm">
+      <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm">
+        <Link
+          href="/compare"
+          className="font-medium text-accent underline-offset-2 hover:underline"
+        >
+          Compare two addresses
+        </Link>
         <Link
           href="/gis"
           className="font-medium text-accent underline-offset-2 hover:underline"

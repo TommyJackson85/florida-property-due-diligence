@@ -105,6 +105,12 @@ export default async function ReportPage({ searchParams }: ReportPageProps) {
           ← Home
         </Link>
         <Link
+          href="/compare"
+          className="font-medium text-accent underline-offset-2 hover:underline"
+        >
+          Compare
+        </Link>
+        <Link
           href="/gis"
           className="font-medium text-accent underline-offset-2 hover:underline"
         >
