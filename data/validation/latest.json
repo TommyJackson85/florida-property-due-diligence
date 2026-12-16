@@ -1,5 +1,5 @@
 {
-  "ranAt": "2026-12-15T09:44:44.831Z",
+  "ranAt": "2026-12-16T20:34:42.561Z",
   "caseCount": 7,
   "passedCount": 7,
   "failedCount": 0,
@@ -14,11 +14,10 @@
       "outcome": "hold",
       "outcomeReasons": [
         "Hold: FEMA flood zone is watch (Zone AE — inside Special Flood Hazard Area (SFHA) — A / AE zones are high-risk riverine or coastal floodplains where flood insurance is often required for federally backed loans. — NFIP community MIAMI BEACH, CITY OF (CID 120651) — participating — CRS class 5 — SFHA discount 25% — non-SFHA discount 10% — map date 02/19/27(>))",
-        "Hold: Milestone inspection status remains unknown",
-        "Also request docs for soft unknowns: Stories, Special assessments, Current association dues, Master insurance policy, Association litigation",
+        "Also request docs for soft unknowns: Special assessments, Current association dues, Master insurance policy, Association litigation",
         "Screening only — Hold means investigate / request documents, not a final underwriting decision"
       ],
-      "checklistCount": 10,
+      "checklistCount": 11,
       "warnings": [],
       "findings": [
         {
@@ -52,9 +51,9 @@
         {
           "key": "milestone_inspection",
           "label": "Milestone inspection status",
-          "status": "unknown",
+          "status": "found",
           "severity": "info",
-          "value": "If the building is three or more habitable stories: Under the statewide 30-year rule, a milestone inspection would be due by Dec 31, 2033 — Story count not published in statewide cadastral — confirm with seller / building docs — Age basis: DBPR declaration recorded 2003 (certificate of occupancy not verified) — Statewide rule uses a 30-year threshold; a local enforcement agency may instead require 25 years — If 25-year local rule applies, initial deadline would be Dec 31, 2028 — This estimate does not say whether a milestone inspection was performed"
+          "value": "Under the statewide 30-year rule, a milestone inspection would be due by Dec 31, 2033 — Age basis: DBPR declaration recorded 2003 (certificate of occupancy not verified) — Statewide rule uses a 30-year threshold; a local enforcement agency may instead require 25 years — If 25-year local rule applies, initial deadline would be Dec 31, 2028 — This estimate does not say whether a milestone inspection was performed"
         },
         {
           "key": "property_use",
@@ -80,7 +79,7 @@
       ],
       "passed": true,
       "failures": [],
-      "elapsedMs": 1353
+      "elapsedMs": 5524
     },
     {
       "id": "shores-long-bayou-st-pete",
@@ -92,9 +91,9 @@
       "outcome": "hold",
       "outcomeReasons": [
         "Hold: FEMA flood zone is watch (Zone AE — inside Special Flood Hazard Area (SFHA) — A / AE zones are high-risk riverine or coastal floodplains where flood insurance is often required for federally backed loans. — NFIP community SEMINOLE, CITY OF (CID 120257) — participating — map date 08/24/21)",
+        "Hold: SIRS not found in the DBPR database — request the study from the seller",
         "Hold: Milestone inspection status is watch (If the building is three or more habitable stories: Under the statewide 30-year rule, a milestone inspection would be due by Dec 31, 2026 — Story count not published in statewide cadastral — confirm with seller / building docs — Age basis: earlier of DOR year built 1996 and DBPR declaration recorded 2000 (certificate of occupancy not verified) — Statewide rule uses a 30-year threshold; a local enforcement agency may instead require 25 years — If 25-year local rule applies, initial deadline would be Dec 31, 2024 — This estimate does not say whether a milestone inspection was performed)",
         "Hold: Milestone inspection status remains unknown",
-        "Hold: SIRS filing remains unknown",
         "Also request docs for soft unknowns: Stories, Special assessments, Current association dues, Master insurance policy, Association litigation",
         "Screening only — Hold means investigate / request documents, not a final underwriting decision"
       ],
@@ -111,9 +110,9 @@
         {
           "key": "sirs_filing",
           "label": "SIRS filing",
-          "status": "unknown",
-          "severity": "info",
-          "value": "Multiple SIRS list rows could match — confirm filing with the association"
+          "status": "not_found",
+          "severity": "watch",
+          "value": "Not found in the DBPR database"
         },
         {
           "key": "association_standing",
@@ -160,7 +159,7 @@
       ],
       "passed": true,
       "failures": [],
-      "elapsedMs": 824
+      "elapsedMs": 4909
     },
     {
       "id": "courtyards-orlando",
@@ -178,7 +177,7 @@
         "Also request docs for soft unknowns: Stories, Special assessments, Current association dues, Master insurance policy, Association litigation",
         "Screening only — Hold means investigate / request documents, not a final underwriting decision"
       ],
-      "checklistCount": 12,
+      "checklistCount": 14,
       "warnings": [],
       "findings": [
         {
@@ -240,7 +239,7 @@
       ],
       "passed": true,
       "failures": [],
-      "elapsedMs": 1627
+      "elapsedMs": 5981
     },
     {
       "id": "pier-point-st-augustine-beach",
@@ -252,12 +251,11 @@
       "outcome": "hold",
       "outcomeReasons": [
         "Hold: FEMA flood zone is watch (Zone AO — inside Special Flood Hazard Area (SFHA) — AO / AH zones are high-risk areas with shallow flooding or ponding characteristics. — OpenFEMA: Multiple NFIP communities matched equally — confirm CID on FEMA Community Status Book)",
-        "Hold: Milestone inspection status is watch (If the building is three or more habitable stories: Under the statewide 30-year rule, the initial milestone deadline was Dec 31, 2024; the next 10-year cycle lands on Dec 31, 2034 — Story count not published in statewide cadastral — confirm with seller / building docs — Age basis: DBPR declaration recorded 1982 (certificate of occupancy not verified) — Statewide rule uses a 30-year threshold; a local enforcement agency may instead require 25 years — If 25-year local rule applies, initial deadline would be Dec 31, 2024 — This estimate does not say whether a milestone inspection was performed)",
-        "Hold: Milestone inspection status remains unknown",
-        "Also request docs for soft unknowns: Stories, Special assessments, Current association dues, Master insurance policy, Association litigation",
+        "Hold: Milestone inspection status is watch (Under the statewide 30-year rule, the initial milestone deadline was Dec 31, 2024; the next 10-year cycle lands on Dec 31, 2034 — Age basis: DBPR declaration recorded 1982 (certificate of occupancy not verified) — Statewide rule uses a 30-year threshold; a local enforcement agency may instead require 25 years — If 25-year local rule applies, initial deadline would be Dec 31, 2024 — This estimate does not say whether a milestone inspection was performed)",
+        "Also request docs for soft unknowns: Special assessments, Current association dues, Master insurance policy, Association litigation",
         "Screening only — Hold means investigate / request documents, not a final underwriting decision"
       ],
-      "checklistCount": 11,
+      "checklistCount": 13,
       "warnings": [],
       "findings": [
         {
@@ -291,9 +289,9 @@
         {
           "key": "milestone_inspection",
           "label": "Milestone inspection status",
-          "status": "unknown",
+          "status": "found",
           "severity": "watch",
-          "value": "If the building is three or more habitable stories: Under the statewide 30-year rule, the initial milestone deadline was Dec 31, 2024; the next 10-year cycle lands on Dec 31, 2034 — Story count not published in statewide cadastral — confirm with seller / building docs — Age basis: DBPR declaration recorded 1982 (certificate of occupancy not verified) — Statewide rule uses a 30-year threshold; a local enforcement agency may instead require 25 years — If 25-year local rule applies, initial deadline would be Dec 31, 2024 — This estimate does not say whether a milestone inspection was performed"
+          "value": "Under the statewide 30-year rule, the initial milestone deadline was Dec 31, 2024; the next 10-year cycle lands on Dec 31, 2034 — Age basis: DBPR declaration recorded 1982 (certificate of occupancy not verified) — Statewide rule uses a 30-year threshold; a local enforcement agency may instead require 25 years — If 25-year local rule applies, initial deadline would be Dec 31, 2024 — This estimate does not say whether a milestone inspection was performed"
         },
         {
           "key": "property_use",
@@ -319,7 +317,7 @@
       ],
       "passed": true,
       "failures": [],
-      "elapsedMs": 1534
+      "elapsedMs": 5415
     },
     {
       "id": "camelot-ambiguous-miami",
@@ -337,7 +335,7 @@
         "Also request docs for soft unknowns: Stories, Special assessments, Current association dues, Master insurance policy, Association litigation",
         "Screening only — Hold means investigate / request documents, not a final underwriting decision"
       ],
-      "checklistCount": 10,
+      "checklistCount": 11,
       "warnings": [],
       "findings": [
         {
@@ -399,7 +397,7 @@
       ],
       "passed": true,
       "failures": [],
-      "elapsedMs": 542
+      "elapsedMs": 15638
     },
     {
       "id": "downtown-miami-control",
@@ -410,36 +408,36 @@
       "matchedAddress": "100 SE 2ND ST, MIAMI, FL, 33131",
       "outcome": "hold",
       "outcomeReasons": [
-        "Hold: association Sunbiz standing is not_found",
-        "Hold: SIRS not found in the DBPR database — request the study from the seller",
-        "Hold: Milestone inspection status is watch (If the building is three or more habitable stories: Under the statewide 30-year rule, the initial milestone deadline was Dec 31, 2024; the next 10-year cycle lands on Dec 31, 2034 — Story count not published in statewide cadastral — confirm with seller / building docs — Age basis: earlier of DBPR declaration recorded 1965 and DOR year built 1981 (certificate of occupancy not verified) — Statewide rule uses a 30-year threshold; a local enforcement agency may instead require 25 years — If 25-year local rule applies, initial deadline would be Dec 31, 2024 — This estimate does not say whether a milestone inspection was performed)",
+        "Hold: DBPR condo project not found while condo is indicated",
+        "Hold: association Sunbiz standing is unknown",
         "Hold: Milestone inspection status remains unknown",
+        "Hold: SIRS filing remains unknown",
         "Also request docs for soft unknowns: Stories, Special assessments, Current association dues, Master insurance policy, Association litigation",
         "Screening only — Hold means investigate / request documents, not a final underwriting decision"
       ],
-      "checklistCount": 11,
+      "checklistCount": 14,
       "warnings": [],
       "findings": [
         {
           "key": "dbpr_condo_project",
           "label": "DBPR condo project",
-          "status": "found",
-          "severity": "info",
-          "value": "ROMONT GARDENS ANDOVER G (PR1X015419) — 20 units — recorded 01/01/1965 — Approved / Recorded — managing entity MA00005425"
+          "status": "not_found",
+          "severity": "watch",
+          "value": "Not found in the DBPR condominium extract for this address"
         },
         {
           "key": "sirs_filing",
           "label": "SIRS filing",
-          "status": "not_found",
-          "severity": "watch",
-          "value": "Not found in the DBPR database"
+          "status": "unknown",
+          "severity": "info",
+          "value": "SIRS filing status unknown"
         },
         {
           "key": "association_standing",
           "label": "Association entity standing",
-          "status": "not_found",
-          "severity": "watch",
-          "value": "Not found among active Florida nonprofit corporations in the Sunbiz quarterly extract — verify on search.sunbiz.org (may be inactive, renamed, or not a nonprofit)"
+          "status": "unknown",
+          "severity": "info",
+          "value": "No association / managing entity name available for a Sunbiz lookup — confirm the entity name with the seller"
         },
         {
           "key": "flood_zone",
@@ -452,8 +450,8 @@
           "key": "milestone_inspection",
           "label": "Milestone inspection status",
           "status": "unknown",
-          "severity": "watch",
-          "value": "If the building is three or more habitable stories: Under the statewide 30-year rule, the initial milestone deadline was Dec 31, 2024; the next 10-year cycle lands on Dec 31, 2034 — Story count not published in statewide cadastral — confirm with seller / building docs — Age basis: earlier of DBPR declaration recorded 1965 and DOR year built 1981 (certificate of occupancy not verified) — Statewide rule uses a 30-year threshold; a local enforcement agency may instead require 25 years — If 25-year local rule applies, initial deadline would be Dec 31, 2024 — This estimate does not say whether a milestone inspection was performed"
+          "severity": "info",
+          "value": "Milestone inspections under §553.899 apply to residential condominium and cooperative buildings — this parcel is not flagged as condo/coop in the sources used here"
         },
         {
           "key": "property_use",
@@ -474,12 +472,12 @@
           "label": "Association litigation",
           "status": "unknown",
           "severity": "watch",
-          "value": "Not auto-queried (clerk portals are captcha / registration gated) — Search party name: “ROMONT GARDENS ANDOVER G CONDO ASSN INC” — Start with the Miami-Dade County clerk civil search — Check civil cases as plaintiff and defendant; also ask the seller for pending claims / lawsuits disclosure"
+          "value": "Not auto-queried (clerk portals are captcha / registration gated) — Search party name unavailable — use the association / managing entity legal name from DBPR or Sunbiz — Start with the Miami-Dade County clerk civil search — Check civil cases as plaintiff and defendant; also ask the seller for pending claims / lawsuits disclosure"
         }
       ],
       "passed": true,
       "failures": [],
-      "elapsedMs": 1542
+      "elapsedMs": 13621
     },
     {
       "id": "out-of-state-ny",
@@ -495,7 +493,7 @@
       "findings": [],
       "passed": true,
       "failures": [],
-      "elapsedMs": 107
+      "elapsedMs": 133
     }
   ]
 }
