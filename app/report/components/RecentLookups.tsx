@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useState } from "react";
 import {
   OUTCOME_LABELS,
@@ -23,6 +22,9 @@ const OUTCOME_CLASS: Record<ScreeningOutcome, string> = {
 type RecentLookupsProps = {
   /** When set, record this successful screening on the device. */
   record: { address: string; outcome: ScreeningOutcome } | null;
+  /** Prefer over Link so the parent can show lookup progress. */
+  onSelectAddress?: (address: string) => void;
+  disabled?: boolean;
 };
 
 function readStore(): RecentLookup[] {
@@ -47,7 +49,11 @@ function writeStore(entries: RecentLookup[]): void {
   }
 }
 
-export function RecentLookups({ record }: RecentLookupsProps) {
+export function RecentLookups({
+  record,
+  onSelectAddress,
+  disabled = false,
+}: RecentLookupsProps) {
   const [entries, setEntries] = useState<RecentLookup[]>([]);
   const [ready, setReady] = useState(false);
 
@@ -87,7 +93,8 @@ export function RecentLookups({ record }: RecentLookupsProps) {
         <button
           type="button"
           onClick={clearAll}
-          className="text-xs font-medium text-muted underline-offset-2 hover:text-accent hover:underline"
+          disabled={disabled}
+          className="text-xs font-medium text-muted underline-offset-2 hover:text-accent hover:underline disabled:cursor-not-allowed disabled:opacity-50"
         >
           Clear
         </button>
@@ -101,12 +108,14 @@ export function RecentLookups({ record }: RecentLookupsProps) {
             key={`${entry.address}-${entry.recordedAt}`}
             className="flex flex-wrap items-baseline justify-between gap-2 text-sm"
           >
-            <Link
-              href={`/report?address=${encodeURIComponent(entry.address)}`}
-              className="min-w-0 flex-1 font-medium text-accent underline-offset-2 hover:underline"
+            <button
+              type="button"
+              disabled={disabled || !onSelectAddress}
+              onClick={() => onSelectAddress?.(entry.address)}
+              className="min-w-0 flex-1 text-left font-medium text-accent underline-offset-2 hover:underline disabled:cursor-not-allowed disabled:opacity-50"
             >
               {entry.address}
-            </Link>
+            </button>
             <span
               className={`shrink-0 text-xs font-semibold ${OUTCOME_CLASS[entry.outcome]}`}
             >

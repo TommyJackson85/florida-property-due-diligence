@@ -1,6 +1,5 @@
 import { headers } from "next/headers";
 import Link from "next/link";
-import { MAX_ADDRESS_LENGTH } from "@/lib/guardrails/address";
 import {
   consumeRateLimit,
   RateLimitError,
@@ -19,9 +18,9 @@ import { ChecklistSection } from "./components/ChecklistSection";
 import { CopyReportLink } from "./components/CopyReportLink";
 import { EnvironmentalSection } from "./components/EnvironmentalSection";
 import { OutcomeSummary } from "./components/OutcomeSummary";
-import { RecentLookups } from "./components/RecentLookups";
 import { ReportFooter } from "./components/ReportFooter";
 import { ReportMap } from "./components/ReportMap";
+import { ScreeningLookupShell } from "./components/ScreeningLookupShell";
 import { ScreeningNotes } from "./components/ScreeningNotes";
 
 type ReportPageProps = {
@@ -107,115 +106,94 @@ export default async function ReportPage({ searchParams }: ReportPageProps) {
         </Link>
       </p>
 
-      <form method="get" className="mt-6 space-y-3">
-        <label className="block">
-          <span className="mb-1.5 block text-sm font-medium text-foreground">
-            Florida address
-          </span>
-          <input
-            type="text"
-            name="address"
-            defaultValue={requestedAddress}
-            placeholder="e.g. 100 SE 2nd St, Miami, FL"
-            autoComplete="street-address"
-            required
-            maxLength={MAX_ADDRESS_LENGTH}
-            className="w-full rounded-md border border-border bg-panel px-3.5 py-2.5 text-foreground outline-none transition focus:border-accent focus:ring-2 focus:ring-accent/25"
-          />
-        </label>
-        <button
-          type="submit"
-          className="rounded-md bg-accent px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-accent-hover"
-        >
-          Run screening lookup
-        </button>
-      </form>
-
-      <RecentLookups
-        record={
+      <ScreeningLookupShell
+        defaultAddress={requestedAddress}
+        recentRecord={
           requestedAddress && !lookupError
             ? { address: report.address, outcome: report.outcome }
             : null
         }
-      />
-
-      {lookupError && (
-        <div className="mt-4 rounded-md border border-danger/30 bg-panel px-4 py-3 text-sm text-danger">
-          {lookupError}
-        </div>
-      )}
-
-      {warnings.length > 0 && !lookupError && (
-        <div className="mt-4 rounded-md border border-accent/30 bg-panel px-4 py-3 text-sm text-muted">
-          <p className="font-medium text-foreground">
-            Some sources were unavailable — those findings stay unknown (not
-            treated as safe).
-          </p>
-          <ul className="mt-2 list-disc space-y-1 pl-5">
-            {warnings.map((warning) => (
-              <li key={warning}>{warning}</li>
-            ))}
-          </ul>
-        </div>
-      )}
-
-      {/* Fail closed: guardrail / lookup errors must not show a scored Hold. */}
-      {!lookupError && (
-        <article className="mt-8 rounded-md border border-border bg-panel p-5">
-          <div className="flex flex-wrap items-start justify-between gap-3">
-            <div>
-              <p className="text-xs font-medium uppercase tracking-wide text-muted">
-                Address
-              </p>
-              <p className="mt-1 font-medium text-foreground">{report.address}</p>
-            </div>
-            <div className="flex flex-wrap gap-2">
-              {requestedAddress ? (
-                <CopyReportLink address={report.address} />
-              ) : null}
-              {pdfHref ? (
-                <a
-                  href={pdfHref}
-                  className="rounded-md border border-border bg-background px-3.5 py-2 text-sm font-semibold text-foreground transition hover:border-accent hover:text-accent"
-                >
-                  Download PDF
-                </a>
-              ) : null}
-            </div>
+      >
+        {lookupError && (
+          <div className="mt-4 rounded-md border border-danger/30 bg-panel px-4 py-3 text-sm text-danger">
+            {lookupError}
           </div>
+        )}
 
-          <OutcomeSummary summary={scan} />
-          <AttentionSection findings={scan.attention} />
-          <ChecklistSection
-            checklist={report.checklist}
-            address={report.address}
-          />
-          <ScreeningNotes address={report.address} />
+        {warnings.length > 0 && !lookupError && (
+          <div className="mt-4 rounded-md border border-accent/30 bg-panel px-4 py-3 text-sm text-muted">
+            <p className="font-medium text-foreground">
+              Some sources were unavailable — those findings stay unknown (not
+              treated as safe).
+            </p>
+            <ul className="mt-2 list-disc space-y-1 pl-5">
+              {warnings.map((warning) => (
+                <li key={warning}>{warning}</li>
+              ))}
+            </ul>
+          </div>
+        )}
 
-          {report.location ? (
-            <ReportMap
-              location={report.location}
-              floodZoneGeometry={report.floodZoneGeometry ?? null}
-              parcelGeometry={report.parcelGeometry ?? null}
-              evacZoneGeometry={report.evacZoneGeometry ?? null}
-              wetlandGeometry={report.wetlandGeometry ?? null}
+        {/* Fail closed: guardrail / lookup errors must not show a scored Hold. */}
+        {!lookupError && (
+          <article className="mt-8 rounded-md border border-border bg-panel p-5">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <p className="text-xs font-medium uppercase tracking-wide text-muted">
+                  Address
+                </p>
+                <p className="mt-1 font-medium text-foreground">
+                  {report.address}
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {requestedAddress ? (
+                  <CopyReportLink address={report.address} />
+                ) : null}
+                {pdfHref ? (
+                  <a
+                    href={pdfHref}
+                    className="rounded-md border border-border bg-background px-3.5 py-2 text-sm font-semibold text-foreground transition hover:border-accent hover:text-accent"
+                  >
+                    Download PDF
+                  </a>
+                ) : null}
+              </div>
+            </div>
+
+            <OutcomeSummary summary={scan} />
+            <AttentionSection findings={scan.attention} />
+            <ChecklistSection
+              checklist={report.checklist}
+              address={report.address}
             />
-          ) : null}
+            <ScreeningNotes address={report.address} />
 
-          <div className="mt-6 space-y-5">
-            {PRIMARY_FINDING_CATEGORIES.map((category) => (
-              <CategorySection
-                key={category}
-                category={category}
-                findings={grouped[category]}
+            {report.location ? (
+              <ReportMap
+                location={report.location}
+                floodZoneGeometry={report.floodZoneGeometry ?? null}
+                parcelGeometry={report.parcelGeometry ?? null}
+                evacZoneGeometry={report.evacZoneGeometry ?? null}
+                wetlandGeometry={report.wetlandGeometry ?? null}
               />
-            ))}
-            <EnvironmentalSection findings={grouped.environmental} />
-          </div>
+            ) : null}
 
-          <ReportFooter />
-        </article>
-      )}
+            <div className="mt-6 space-y-5">
+              {PRIMARY_FINDING_CATEGORIES.map((category) => (
+                <CategorySection
+                  key={category}
+                  category={category}
+                  findings={grouped[category]}
+                />
+              ))}
+              <EnvironmentalSection findings={grouped.environmental} />
+            </div>
+
+            <ReportFooter />
+          </article>
+        )}
+      </ScreeningLookupShell>
     </div>
   );
 }
