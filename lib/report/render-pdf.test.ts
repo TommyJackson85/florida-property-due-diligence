@@ -74,6 +74,14 @@ function sampleReport(): Report {
   };
 }
 
+/** Minimal valid 1×1 PNG for embedding. */
+const TINY_PNG = Uint8Array.from(
+  Buffer.from(
+    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==",
+    "base64",
+  ),
+);
+
 describe("renderReportPdf", () => {
   it("produces a valid multi-section PDF for a scored report", async () => {
     const report = sampleReport();
@@ -93,6 +101,58 @@ describe("renderReportPdf", () => {
     expect(pdfFilenameForReport(report)).toBe(
       "florida-condo-screening-40-alton-road-miami-beach-fl.pdf",
     );
+  });
+
+  it("embeds an illustrative map snapshot when provided", async () => {
+    const report: Report = {
+      ...sampleReport(),
+      location: { lat: 25.77, lon: -80.138 },
+      parcelGeometry: {
+        type: "Polygon",
+        coordinates: [
+          [
+            [-80.139, 25.769],
+            [-80.137, 25.769],
+            [-80.137, 25.771],
+            [-80.139, 25.771],
+            [-80.139, 25.769],
+          ],
+        ],
+      },
+      floodZoneGeometry: {
+        type: "Polygon",
+        coordinates: [
+          [
+            [-80.14, 25.768],
+            [-80.136, 25.768],
+            [-80.136, 25.772],
+            [-80.14, 25.772],
+            [-80.14, 25.768],
+          ],
+        ],
+      },
+    };
+    const bytes = await renderReportPdf(report, {
+      generatedAt: "2026-12-15T12:00:00.000Z",
+      mapSnapshot: {
+        pngBytes: TINY_PNG,
+        width: 640,
+        height: 360,
+        bbox: {
+          west: -80.141,
+          south: 25.767,
+          east: -80.135,
+          north: 25.773,
+        },
+        parcelGeometry: report.parcelGeometry ?? null,
+        floodZoneGeometry: report.floodZoneGeometry ?? null,
+        location: report.location!,
+      },
+    });
+    expect(bytes.byteLength).toBeGreaterThan(800);
+    const asText = pdfTextApprox(bytes);
+    expect(asText).toContain("Location map");
+    expect(asText).toContain("illustrative");
   });
 
   it("renders a skeleton report without throwing", async () => {

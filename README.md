@@ -23,7 +23,8 @@ Florida condo due-diligence **screening** tool for property flippers: public-rec
 | 13 | Collapsed environmental context on `/report` | Done |
 | 14 | Small Leaflet map on `/report` (pin + flood zone) | Done |
 | 15 | Parcel boundary outline on report map | Done |
-| 16 | Map layer toggles (evac / wetlands) | In progress |
+| 16 | Map layer toggles (evac / wetlands) | Done |
+| 17 | PDF map snapshot | In progress |
 
 **Data rules:** every field is `found`, `not_found`, or `unknown`. Missing data is never treated as safe. Each finding stores `value`, `source`, `sourceUrl`, and `retrievedAt`. Providers live under `lib/providers/*`; scoring under `lib/rules/*` (pure, no network).
 
@@ -109,8 +110,8 @@ Florida condo due-diligence **screening** tool for property flippers: public-rec
 
 ## PDF export (PR 11)
 
-- Pure renderer: `lib/report/render-pdf.ts` (pdf-lib) — outcome, findings by category, checklist, shared disclaimer
-- API: `GET /api/report/pdf?address=...` — runs the same Florida-gated report builder, returns `application/pdf`
+- Renderer: `lib/report/render-pdf.ts` (pdf-lib) — outcome, optional map snapshot, findings by category, checklist, shared disclaimer
+- API: `GET /api/report/pdf?address=...` — runs the same Florida-gated report builder, returns `application/pdf` (`includeMap: true`)
 - UI: **Download PDF** on [`/report`](./app/report/page.tsx) after a successful lookup
 - Rate-limited separately (20 / minute / client IP); fail-closed on invalid / out-of-state addresses
 
@@ -159,6 +160,13 @@ Latest run outcomes were all **Hold** for in-state screens (SFHA watches and/or 
 - Report fields: `evacZoneGeometry`, `wetlandGeometry` (null on failure; never abort the report)
 - Client checkboxes on `/report` map: Parcel + Flood on by default; Evac + Wetlands off until toggled
 - Framing stays on parcel/flood so large zone polygons do not yank the view
+
+## PDF map snapshot (PR 17)
+
+- Soft Esri World Street Map export for a local bbox (`lib/map/static-basemap.ts` + `computeMapBbox`)
+- `buildMapSnapshot` / `renderReportPdf({ includeMap: true })` embeds basemap + parcel/flood outlines + pin
+- PDF export API enables the map; basemap failures skip the section (report PDF still downloads)
+- Illustrative only — same disclaimers as the on-page map
 
 ## Legacy GIS property check
 
