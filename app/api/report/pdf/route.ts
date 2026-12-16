@@ -60,7 +60,7 @@ export async function GET(request: Request) {
     return NextResponse.json({ error: result.error }, { status: 422 });
   }
 
-  const pdf = await renderReportPdf(result.report);
+  const pdf = await renderReportPdf(result.report, { includeMap: true });
   const filename = pdfFilenameForReport(result.report);
 
   return new NextResponse(Buffer.from(pdf), {

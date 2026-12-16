@@ -1,10 +1,22 @@
 /**
- * Pure PDF renderer for a condo screening Report (pdf-lib).
- * Does not fetch network data — callers pass a fully built Report.
+ * PDF renderer for a condo screening Report (pdf-lib).
+ * Core rendering is pure when a map snapshot is supplied or includeMap is false.
+ * When includeMap is true, soft-fetches an Esri basemap (failures skip the map).
  */
 
-import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFPage } from "pdf-lib";
+import {
+  PDFDocument,
+  StandardFonts,
+  rgb,
+  type PDFFont,
+  type PDFPage,
+  type RGB,
+} from "pdf-lib";
 import { REPORT_DISCLAIMER } from "@/lib/report/disclaimer";
+import {
+  buildMapSnapshot,
+  type MapSnapshot,
+} from "@/lib/report/map-snapshot";
 import { groupFindingsByCategory } from "@/lib/rules/placeholders";
 import {
   CATEGORY_LABELS,
@@ -12,6 +24,7 @@ import {
   OUTCOME_LABELS,
   type Finding,
   type Report,
+  type ReportPolygonGeoJson,
 } from "@/lib/types/report";
 
 const PAGE_WIDTH = 612;
@@ -19,6 +32,7 @@ const PAGE_HEIGHT = 792;
 const MARGIN = 48;
 const CONTENT_WIDTH = PAGE_WIDTH - MARGIN * 2;
 const LINE_GAP = 3;
+const MAP_DRAW_HEIGHT = 190;
 
 const COLOR = {
   text: rgb(0.12, 0.14, 0.16),
@@ -28,11 +42,23 @@ const COLOR = {
   pass: rgb(0.7, 0.15, 0.15),
   continue: rgb(0.12, 0.45, 0.28),
   rule: rgb(0.82, 0.84, 0.86),
+  floodStroke: rgb(0.71, 0.33, 0.04),
+  floodFill: rgb(0.96, 0.62, 0.04),
+  parcelStroke: rgb(0.06, 0.46, 0.43),
+  parcelFill: rgb(0.06, 0.46, 0.43),
+  pin: rgb(0.06, 0.46, 0.43),
 };
 
 export type RenderPdfOptions = {
   /** ISO timestamp shown as generated-at (defaults to now). */
   generatedAt?: string;
+  /** Prefetched map snapshot (skips network when provided, including null). */
+  mapSnapshot?: MapSnapshot | null;
+  /**
+   * Soft-fetch a basemap when location exists and mapSnapshot is omitted.
+   * API PDF export sets this true; unit tests leave it false.
+   */
+  includeMap?: boolean;
 };
 
 type DrawCtx = {
@@ -187,6 +213,175 @@ export function pdfFilenameForReport(report: Report): string {
   return `florida-condo-screening-${slugForFilename(report.address)}.pdf`;
 }
 
+function projectToMap(
+  lon: number,
+  lat: number,
+  bbox: MapSnapshot["bbox"],
+  width: number,
+  height: number,
+): { x: number; y: number } {
+  const x =
+    ((lon - bbox.west) / Math.max(bbox.east - bbox.west, 1e-9)) * width;
+  const y =
+    ((bbox.north - lat) / Math.max(bbox.north - bbox.south, 1e-9)) * height;
+  return { x, y };
+}
+
+function ringsFromGeometry(
+  geometry: ReportPolygonGeoJson,
+): number[][][] {
+  if (geometry.type === "Polygon") {
+    return geometry.coordinates as number[][][];
+  }
+  const first = (geometry.coordinates as number[][][][])[0] ?? [];
+  return first;
+}
+
+function drawPolygonOverlay(
+  page: PDFPage,
+  geometry: ReportPolygonGeoJson,
+  snapshot: MapSnapshot,
+  originX: number,
+  originY: number,
+  drawWidth: number,
+  drawHeight: number,
+  opts: { stroke: RGB; fill: RGB; fillOpacity: number; borderWidth: number },
+) {
+  const scaleX = drawWidth / snapshot.width;
+  const scaleY = drawHeight / snapshot.height;
+  try {
+    for (const ring of ringsFromGeometry(geometry)) {
+      if (ring.length < 3) continue;
+      const points = ring
+        .filter((pt) => pt.length >= 2)
+        .map(([lon, lat]) => {
+          const p = projectToMap(
+            lon!,
+            lat!,
+            snapshot.bbox,
+            snapshot.width,
+            snapshot.height,
+          );
+          return {
+            x: originX + p.x * scaleX,
+            y: originY + drawHeight - p.y * scaleY,
+          };
+        });
+      if (points.length < 3) continue;
+
+      // svg path coords are relative to (originX, originY) when using drawSvgPath's x/y.
+      const rel = points.map((pt) => ({
+        x: pt.x - originX,
+        y: pt.y - originY,
+      }));
+      let path = `M ${rel[0]!.x} ${rel[0]!.y}`;
+      for (let i = 1; i < rel.length; i++) {
+        path += ` L ${rel[i]!.x} ${rel[i]!.y}`;
+      }
+      path += " Z";
+      page.drawSvgPath(path, {
+        x: originX,
+        y: originY,
+        color: opts.fill,
+        opacity: opts.fillOpacity,
+        borderColor: opts.stroke,
+        borderWidth: opts.borderWidth,
+        borderOpacity: 0.95,
+      });
+    }
+  } catch {
+    // skip bad geometry
+  }
+}
+
+async function drawMapSection(
+  ctx: DrawCtx,
+  snapshot: MapSnapshot,
+): Promise<void> {
+  const drawWidth = CONTENT_WIDTH;
+  const drawHeight = MAP_DRAW_HEIGHT;
+  ensureSpace(ctx, drawHeight + 48);
+
+  drawParagraph(ctx, "Location map (illustrative)", {
+    size: 12,
+    font: ctx.fontBold,
+    color: COLOR.accent,
+  });
+  ctx.y -= 2;
+  drawParagraph(
+    ctx,
+    "Pin at geocoded address; teal outline is the DOR parcel when available; amber outline is the nearby FEMA flood hazard zone. Not a survey or flood determination. Basemap © Esri.",
+    { size: 8, color: COLOR.muted },
+  );
+  ctx.y -= 6;
+
+  const png = await ctx.doc.embedPng(snapshot.pngBytes);
+  const originX = MARGIN;
+  const originY = ctx.y - drawHeight;
+  ctx.page.drawImage(png, {
+    x: originX,
+    y: originY,
+    width: drawWidth,
+    height: drawHeight,
+  });
+
+  if (snapshot.floodZoneGeometry) {
+    drawPolygonOverlay(
+      ctx.page,
+      snapshot.floodZoneGeometry,
+      snapshot,
+      originX,
+      originY,
+      drawWidth,
+      drawHeight,
+      {
+        stroke: COLOR.floodStroke,
+        fill: COLOR.floodFill,
+        fillOpacity: 0.25,
+        borderWidth: 1.25,
+      },
+    );
+  }
+  if (snapshot.parcelGeometry) {
+    drawPolygonOverlay(
+      ctx.page,
+      snapshot.parcelGeometry,
+      snapshot,
+      originX,
+      originY,
+      drawWidth,
+      drawHeight,
+      {
+        stroke: COLOR.parcelStroke,
+        fill: COLOR.parcelFill,
+        fillOpacity: 0.1,
+        borderWidth: 2,
+      },
+    );
+  }
+
+  const pin = projectToMap(
+    snapshot.location.lon,
+    snapshot.location.lat,
+    snapshot.bbox,
+    snapshot.width,
+    snapshot.height,
+  );
+  const scaleX = drawWidth / snapshot.width;
+  const scaleY = drawHeight / snapshot.height;
+  ctx.page.drawCircle({
+    x: originX + pin.x * scaleX,
+    y: originY + drawHeight - pin.y * scaleY,
+    size: 4,
+    color: COLOR.pin,
+    borderColor: rgb(1, 1, 1),
+    borderWidth: 1.25,
+  });
+
+  ctx.y = originY - 8;
+  drawRule(ctx);
+}
+
 /**
  * Render a screening Report to PDF bytes.
  */
@@ -199,6 +394,11 @@ export async function renderReportPdf(
   const fontBold = await doc.embedFont(StandardFonts.HelveticaBold);
   const page = doc.addPage([PAGE_WIDTH, PAGE_HEIGHT]);
   const generatedAt = options.generatedAt ?? new Date().toISOString();
+
+  let mapSnapshot: MapSnapshot | null | undefined = options.mapSnapshot;
+  if (mapSnapshot === undefined && options.includeMap) {
+    mapSnapshot = await buildMapSnapshot(report);
+  }
 
   const ctx: DrawCtx = {
     doc,
@@ -252,6 +452,10 @@ export async function renderReportPdf(
     { size: 9, color: COLOR.muted },
   );
   drawRule(ctx);
+
+  if (mapSnapshot) {
+    await drawMapSection(ctx, mapSnapshot);
+  }
 
   const grouped = groupFindingsByCategory(report.findings);
   for (const category of FINDING_CATEGORIES) {
