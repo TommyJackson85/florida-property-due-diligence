@@ -27,7 +27,8 @@ Florida condo due-diligence **screening** tool for property flippers: public-rec
 | 17 | PDF map snapshot | Done |
 | 18 | Story count from SIRS floors / ≥3 inference | Done |
 | 19 | SIRS phase-aware name matching | Done |
-| 20 | DBPR street-core address matching (no city false hits) | In progress |
+| 20 | DBPR street-core address matching (no city false hits) | Done |
+| 21 | Re-run validation after matcher fixes | In progress |
 
 **Data rules:** every field is `found`, `not_found`, or `unknown`. Missing data is never treated as safe. Each finding stores `value`, `source`, `sourceUrl`, and `retrievedAt`. Providers live under `lib/providers/*`; scoring under `lib/rules/*` (pure, no network).
 

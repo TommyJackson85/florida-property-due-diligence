@@ -58,12 +58,14 @@ export const VALIDATION_CASES: readonly ValidationCase[] = [
     id: "shores-long-bayou-st-pete",
     label: "Shores of Long Bayou VI (Pinellas)",
     address: "6551 Shoreline Drive, St. Petersburg, FL 33708",
-    notes: "Gulf-coast Pinellas condo from the CW DBPR extract.",
+    notes:
+      "Gulf-coast Pinellas condo from the CW DBPR extract. Phase VI has no SIRS row — must not false-match phase IV.",
     expect: {
       ok: true,
       outcomes: ["continue", "hold", "pass"],
       findingStatus: {
         dbpr_condo_project: "found",
+        sirs_filing: "not_found",
         flood_zone: "found",
       },
       dbprValueIncludesAny: ["LONG BAYOU", "SHORES"],
@@ -123,11 +125,12 @@ export const VALIDATION_CASES: readonly ValidationCase[] = [
     label: "Downtown Miami control (Century Plaza area)",
     address: "100 SE 2nd St, Miami, FL",
     notes:
-      "Non-demo control address used in GIS live tests; may not be a DBPR condo.",
+      "Century Plaza control — must not false-match Romont Gardens Andover G (100 NW 204th).",
     expect: {
       ok: true,
       outcomes: ["continue", "hold", "pass"],
       findingStatus: {
+        dbpr_condo_project: "not_found",
         flood_zone: "found",
       },
       checklistNonEmpty: true,
