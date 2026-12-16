@@ -27,6 +27,43 @@ export type FloodHazardResult = {
   retrievedAt: string;
 };
 
+type EsriRing = number[][];
+type EsriGeometry = {
+  rings?: EsriRing[];
+  type?: string;
+};
+
+/**
+ * Convert Esri polygon rings (lon/lat) to GeoJSON Polygon or MultiPolygon.
+ * Returns null when rings are missing or malformed.
+ */
+export function esriPolygonToGeoJson(
+  geometry: EsriGeometry | null | undefined,
+): { type: "Polygon" | "MultiPolygon"; coordinates: number[][][] | number[][][][] } | null {
+  const rings = geometry?.rings;
+  if (!rings || rings.length === 0) return null;
+
+  const closed: number[][][] = [];
+  for (const ring of rings) {
+    if (!Array.isArray(ring) || ring.length < 3) continue;
+    const coords = ring
+      .filter((pt) => Array.isArray(pt) && pt.length >= 2)
+      .map((pt) => [Number(pt[0]), Number(pt[1])] as number[]);
+    if (coords.length < 3) continue;
+    const first = coords[0]!;
+    const last = coords[coords.length - 1]!;
+    if (first[0] !== last[0] || first[1] !== last[1]) {
+      coords.push([first[0]!, first[1]!]);
+    }
+    closed.push(coords);
+  }
+  if (closed.length === 0) return null;
+
+  // NFHL typically returns one exterior (+ optional holes) as multiple rings.
+  // Treat as a single Polygon (first ring exterior, rest holes).
+  return { type: "Polygon", coordinates: closed };
+}
+
 function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
@@ -187,4 +224,42 @@ export async function lookupFloodHazard(
     source: "FEMA National Flood Hazard Layer",
     retrievedAt: new Date().toISOString(),
   };
+}
+
+/**
+ * Soft map helper: intersecting Flood Hazard Zone polygon as GeoJSON.
+ * Never throws — returns null on any failure (report map is best-effort).
+ */
+export async function lookupFloodZonePolygon(
+  lat: number,
+  lon: number,
+  timeoutMs = DEFAULT_TIMEOUT_MS,
+): Promise<{
+  type: "Polygon" | "MultiPolygon";
+  coordinates: number[][][] | number[][][][];
+} | null> {
+  try {
+    const layerId = await findFloodHazardZonesLayerId(timeoutMs);
+    const url = new URL(`${NFHL_MAP_SERVER}/${layerId}/query`);
+    url.searchParams.set("geometry", `${lon},${lat}`);
+    url.searchParams.set("geometryType", "esriGeometryPoint");
+    url.searchParams.set("inSR", "4326");
+    url.searchParams.set("outSR", "4326");
+    url.searchParams.set("spatialRel", "esriSpatialRelIntersects");
+    url.searchParams.set("outFields", "FLD_ZONE");
+    url.searchParams.set("returnGeometry", "true");
+    url.searchParams.set("f", "json");
+
+    const response = await fetchWithTimeout(url.toString(), timeoutMs);
+    if (!response.ok) return null;
+
+    const data = (await response.json()) as {
+      error?: unknown;
+      features?: Array<{ geometry?: EsriGeometry }>;
+    };
+    if (data.error) return null;
+    return esriPolygonToGeoJson(data.features?.[0]?.geometry);
+  } catch {
+    return null;
+  }
 }

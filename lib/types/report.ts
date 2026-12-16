@@ -45,6 +45,21 @@ export type ChecklistItem = {
   reason?: string;
 };
 
+/** WGS84 coordinates for the geocoded screening address. */
+export type ReportLocation = {
+  lat: number;
+  lon: number;
+};
+
+/**
+ * GeoJSON polygon/multipolygon for the FEMA flood hazard zone at the point.
+ * Null when unknown / not retrieved — map shows the pin only.
+ */
+export type FloodZoneGeoJson = {
+  type: "Polygon" | "MultiPolygon";
+  coordinates: number[][][] | number[][][][];
+};
+
 export type Report = {
   address: string;
   findings: Finding[];
@@ -52,6 +67,10 @@ export type Report = {
   /** Reasons for the outcome (rules engine fills these in PR 9). */
   outcomeReasons: string[];
   checklist: ChecklistItem[];
+  /** Geocoded point for the report map; null on skeleton / failed lookups. */
+  location?: ReportLocation | null;
+  /** Optional FEMA zone outline for the map; null if unavailable. */
+  floodZoneGeometry?: FloodZoneGeoJson | null;
 };
 
 export const FINDING_CATEGORIES: readonly FindingCategory[] = [

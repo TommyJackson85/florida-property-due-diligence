@@ -21,5 +21,7 @@ export function buildSkeletonReport(
       "Key items are unknown; default outcome is hold until rules evaluate findings",
     ],
     checklist: [],
+    location: null,
+    floodZoneGeometry: null,
   };
 }

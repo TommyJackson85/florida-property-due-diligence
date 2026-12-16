@@ -42,4 +42,10 @@ describe("buildSkeletonReport", () => {
       }
     }
   });
+
+  it("leaves map location and flood geometry null on the skeleton", () => {
+    const report = buildSkeletonReport();
+    expect(report.location).toBeNull();
+    expect(report.floodZoneGeometry).toBeNull();
+  });
 });

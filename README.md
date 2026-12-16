@@ -20,7 +20,8 @@ Florida condo due-diligence **screening** tool for property flippers: public-rec
 | 10 | Guardrails and hardening | Done |
 | 11 | PDF export | Done |
 | 12 | Validation run on real buildings | Done |
-| 13 | Collapsed environmental context on `/report` | In progress |
+| 13 | Collapsed environmental context on `/report` | Done |
+| 14 | Small Leaflet map on `/report` (pin + flood zone) | In progress |
 
 **Data rules:** every field is `found`, `not_found`, or `unknown`. Missing data is never treated as safe. Each finding stores `value`, `source`, `sourceUrl`, and `retrievedAt`. Providers live under `lib/providers/*`; scoring under `lib/rules/*` (pure, no network).
 
@@ -134,6 +135,14 @@ Latest run outcomes were all **Hold** for in-state screens (SFHA watches and/or 
 - Environmental GIS runs **outside** that race: started after geocode, `Promise.allSettled`, **12s per lookup**
 - Failure or timeout always emits a Finding with `status: unknown`, severity `info`, and value `Not checked - data unavailable (…)`, plus a warning — never omit the layer and never treat it as safe
 - Slow FDEP/NWI services cannot abort `/report` or PDF export
+
+## Report map (PR 14)
+
+- Client-only Leaflet map on [`/report`](./app/report/page.tsx) (pin at geocode + optional FEMA flood-zone polygon)
+- Soft NFHL geometry fetch: `lookupFloodZonePolygon` in `lib/fema.ts` — failures leave `floodZoneGeometry: null` and never abort the report
+- Tile URL / attribution: `NEXT_PUBLIC_MAP_TILE_URL` and `NEXT_PUBLIC_MAP_ATTRIBUTION` (see `.env.example`; defaults to OpenStreetMap)
+- Zoom / pan only; map load failures are swallowed so findings and outcome still render
+- Illustrative only — not a flood determination; FEMA attribution / non-endorsement still apply via the report footer
 
 ## Legacy GIS property check
 
