@@ -2,7 +2,10 @@ import {
   OUTCOME_LABELS,
   type ScreeningOutcome,
 } from "@/lib/types/report";
-import type { ScanSummary } from "@/lib/report/scan-summary";
+import {
+  shortenOutcomeReason,
+  type ScanSummary,
+} from "@/lib/report/scan-summary";
 
 const OUTCOME_CLASS: Record<ScreeningOutcome, string> = {
   continue: "text-ok",
@@ -32,9 +35,7 @@ function countLine(summary: ScanSummary): string {
     );
   }
   if (summary.notFoundCount > 0) {
-    parts.push(
-      `${summary.notFoundCount} not found`,
-    );
+    parts.push(`${summary.notFoundCount} not found`);
   }
   if (summary.checklistCount > 0) {
     parts.push(
@@ -47,7 +48,7 @@ function countLine(summary: ScanSummary): string {
 export function OutcomeSummary({ summary }: OutcomeSummaryProps) {
   const counts = countLine(summary);
   const reasonsDiffer = summary.fullReasons.some(
-    (full, i) => full !== summary.shortReasons[i],
+    (full) => shortenOutcomeReason(full) !== full,
   );
 
   return (
@@ -65,10 +66,18 @@ export function OutcomeSummary({ summary }: OutcomeSummaryProps) {
         <p className="mt-1 text-sm text-muted">{counts}</p>
       ) : null}
 
-      {summary.shortReasons.length > 0 && (
+      {summary.primaryReasons.length > 0 && (
         <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-foreground">
-          {summary.shortReasons.map((reason, i) => (
-            <li key={`${i}-${reason}`}>{reason}</li>
+          {summary.primaryReasons.map((reason, i) => (
+            <li key={`p-${i}-${reason}`}>{reason}</li>
+          ))}
+        </ul>
+      )}
+
+      {summary.softReasons.length > 0 && (
+        <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-muted">
+          {summary.softReasons.map((reason, i) => (
+            <li key={`s-${i}-${reason}`}>{reason}</li>
           ))}
         </ul>
       )}

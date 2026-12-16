@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { Finding, Report } from "@/lib/types/report";
 import {
   buildScanSummary,
+  classifyOutcomeReason,
   isAttentionFinding,
   shortenOutcomeReason,
 } from "./scan-summary";
@@ -54,6 +55,20 @@ describe("isAttentionFinding", () => {
   });
 });
 
+describe("classifyOutcomeReason", () => {
+  it("separates soft doc lines from Hold gates", () => {
+    expect(classifyOutcomeReason("Hold: flood watch")).toBe("primary");
+    expect(
+      classifyOutcomeReason("Also request docs for soft unknowns: Stories"),
+    ).toBe("soft");
+    expect(
+      classifyOutcomeReason(
+        "Screening only — Hold means investigate / request documents, not a final underwriting decision",
+      ),
+    ).toBe("soft");
+  });
+});
+
 describe("buildScanSummary", () => {
   it("counts signals and shortens reasons", () => {
     const report: Report = {
@@ -61,6 +76,8 @@ describe("buildScanSummary", () => {
       outcome: "hold",
       outcomeReasons: [
         "Hold: FEMA flood zone is watch (Zone AE — inside Special Flood Hazard Area)",
+        "Also request docs for soft unknowns: Stories",
+        "Screening only — Hold means investigate / request documents, not a final underwriting decision",
       ],
       checklist: [{ id: "a", label: "Doc A" }],
       findings: [
@@ -86,7 +103,10 @@ describe("buildScanSummary", () => {
     };
 
     const summary = buildScanSummary(report);
-    expect(summary.shortReasons[0]).toBe("Hold: FEMA flood zone is watch");
+    expect(summary.primaryReasons).toEqual([
+      "Hold: FEMA flood zone is watch",
+    ]);
+    expect(summary.softReasons[0]).toContain("Also request docs");
     expect(summary.watchCount).toBe(2);
     expect(summary.unknownCount).toBe(2);
     expect(summary.checklistCount).toBe(1);

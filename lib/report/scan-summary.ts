@@ -34,6 +34,15 @@ export function shortenOutcomeReason(reason: string, max = 140): string {
   return `${cut.slice(0, end).trimEnd()}…`;
 }
 
+/** Primary Hold/Continue/Pass gates vs soft doc / disclaimer lines. */
+export function classifyOutcomeReason(reason: string): "primary" | "soft" {
+  const t = reason.trim();
+  if (/^Also request docs/i.test(t)) return "soft";
+  if (/^Still request documents/i.test(t)) return "soft";
+  if (/^Screening only/i.test(t)) return "soft";
+  return "primary";
+}
+
 export function isAttentionFinding(finding: Finding): boolean {
   if (finding.severity === "red_flag" || finding.severity === "watch") {
     return true;
@@ -49,7 +58,10 @@ export function isAttentionFinding(finding: Finding): boolean {
 
 export type ScanSummary = {
   outcome: ScreeningOutcome;
-  shortReasons: string[];
+  /** Shortened Hold/Continue/Pass gate lines. */
+  primaryReasons: string[];
+  /** Soft doc / screening-disclaimer lines (muted in UI). */
+  softReasons: string[];
   fullReasons: string[];
   attention: Finding[];
   watchCount: number;
@@ -61,9 +73,20 @@ export type ScanSummary = {
 
 export function buildScanSummary(report: Report): ScanSummary {
   const attention = report.findings.filter(isAttentionFinding);
+  const primaryReasons: string[] = [];
+  const softReasons: string[] = [];
+  for (const reason of report.outcomeReasons) {
+    const short = shortenOutcomeReason(reason);
+    if (classifyOutcomeReason(reason) === "soft") {
+      softReasons.push(short);
+    } else {
+      primaryReasons.push(short);
+    }
+  }
   return {
     outcome: report.outcome,
-    shortReasons: report.outcomeReasons.map((r) => shortenOutcomeReason(r)),
+    primaryReasons,
+    softReasons,
     fullReasons: report.outcomeReasons,
     attention,
     watchCount: report.findings.filter((f) => f.severity === "watch").length,
