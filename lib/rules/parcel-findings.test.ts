@@ -53,6 +53,14 @@ describe("buildParcelFindings", () => {
     expect(stories?.value?.toLowerCase()).toMatch(/not published/);
   });
 
+  it("marks stories found when the cadastral facts include a count", () => {
+    const stories = buildParcelFindings(facts({ stories: 12 })).find(
+      (f) => f.key === "stories",
+    );
+    expect(stories?.status).toBe("found");
+    expect(stories?.value).toMatch(/12/);
+  });
+
   it("uses not_found when year built and sale are absent from the extract", () => {
     const findings = buildParcelFindings(
       facts({

@@ -24,7 +24,8 @@ Florida condo due-diligence **screening** tool for property flippers: public-rec
 | 14 | Small Leaflet map on `/report` (pin + flood zone) | Done |
 | 15 | Parcel boundary outline on report map | Done |
 | 16 | Map layer toggles (evac / wetlands) | Done |
-| 17 | PDF map snapshot | In progress |
+| 17 | PDF map snapshot | Done |
+| 18 | Story count from SIRS floors / ≥3 inference | In progress |
 
 **Data rules:** every field is `found`, `not_found`, or `unknown`. Missing data is never treated as safe. Each finding stores `value`, `source`, `sourceUrl`, and `retrievedAt`. Providers live under `lib/providers/*`; scoring under `lib/rules/*` (pure, no network).
 
@@ -40,7 +41,8 @@ Florida condo due-diligence **screening** tool for property flippers: public-rec
 ## Parcel and building facts (PR 2)
 
 - Provider: `lib/providers/parcel.ts` — Florida DOR Statewide Cadastral (no owner names)
-- Pure mapper: `lib/rules/parcel-findings.ts` → `year_built`, `stories` (always unknown in statewide layer), `property_use`, `assessed_value`, `last_sale`
+- Pure mapper: `lib/rules/parcel-findings.ts` → `year_built`, `stories` (unknown in statewide layer unless a count is present), `property_use`, `assessed_value`, `last_sale`
+- Story count enrichment: `lib/rules/stories.ts` — uses cadastral count when present, else SIRS `floors`, else infers **≥3** when a SIRS filing is found (§718.112 SIRS applies to buildings three or more habitable stories); exact count still requested when inferred
 - Report builder: `lib/report/build-parcel-report.ts`
 - UI: submit an address on [`/report`](./app/report/page.tsx) to merge live parcel findings into the skeleton report (outcome still defaults to hold)
 
@@ -57,7 +59,7 @@ Florida condo due-diligence **screening** tool for property flippers: public-rec
 - Pure rules: `lib/rules/milestone.ts` (Fla. Stat. §553.899)
 - Uses DOR year built and/or DBPR declaration year as an occupancy-year **proxy** (not a verified certificate of occupancy)
 - Applies the statewide 30-year rule + 2022–2025 transition deadlines; notes the optional local 25-year rule
-- Story count usually unknown → finding stays `unknown` with “if three or more habitable stories…” wording
+- Story gate: uses `resolveStories` (≥3 when SIRS found / exact floors when submitted); otherwise conditional “if three or more habitable stories…” wording
 - Never claims an inspection was or was not performed
 
 ## Association standing / Sunbiz (PR 5)

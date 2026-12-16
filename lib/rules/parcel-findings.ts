@@ -49,18 +49,31 @@ export function buildParcelFindings(facts: ParcelBuildingFacts): Finding[] {
         retrievedAt,
       };
 
-  const stories: Finding = {
-    key: "stories",
-    label: "Stories",
-    category: "structure",
-    status: "unknown",
-    value:
-      "Not published in Florida DOR Statewide Cadastral — ask seller / building docs",
-    severity: "info",
-    source,
-    sourceUrl,
-    retrievedAt,
-  };
+  const stories: Finding =
+    facts.stories != null && facts.stories > 0
+      ? {
+          key: "stories",
+          label: "Stories",
+          category: "structure",
+          status: "found",
+          value: `${facts.stories} (Florida DOR Statewide Cadastral)`,
+          severity: "info",
+          source,
+          sourceUrl,
+          retrievedAt,
+        }
+      : {
+          key: "stories",
+          label: "Stories",
+          category: "structure",
+          status: "unknown",
+          value:
+            "Not published in Florida DOR Statewide Cadastral — ask seller / building docs",
+          severity: "info",
+          source,
+          sourceUrl,
+          retrievedAt,
+        };
 
   let propertyUse: Finding;
   if (!facts.dorUseCode) {

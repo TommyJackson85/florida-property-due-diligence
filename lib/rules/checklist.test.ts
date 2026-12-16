@@ -36,6 +36,22 @@ describe("buildDocumentChecklist", () => {
     expect(checklist.some((i) => i.id === "story_count")).toBe(true);
   });
 
+  it("still requests exact story count when stories are inferred ≥3 from SIRS", () => {
+    let findings = buildSkeletonFindings(retrievedAt);
+    findings = withFinding(findings, {
+      key: "stories",
+      status: "found",
+      value:
+        "At least 3 habitable stories (inferred — association appears on the DBPR SIRS list). Exact count not in the public extract — confirm in building docs",
+      severity: "info",
+      source: "Florida DBPR SIRS Reporting Database",
+      sourceUrl: "https://example.com",
+      retrievedAt,
+    });
+    const checklist = buildDocumentChecklist(findings);
+    expect(checklist.some((i) => i.id === "story_count")).toBe(true);
+  });
+
   it("requests flood docs for SFHA watch findings", () => {
     let findings = buildSkeletonFindings(retrievedAt);
     findings = withFinding(findings, {
