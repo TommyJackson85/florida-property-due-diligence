@@ -1,0 +1,158 @@
+/**
+ * Pure helpers for side-by-side screening comparison.
+ * Comparison never treats missing / unknown as safe.
+ */
+
+import { buildScanSummary, type ScanSummary } from "@/lib/report/scan-summary";
+import {
+  OUTCOME_LABELS,
+  type Finding,
+  type Report,
+  type ScreeningOutcome,
+} from "@/lib/types/report";
+
+/** High-signal keys shown in the compare table. */
+export const COMPARE_FINDING_KEYS = [
+  { key: "flood_zone", label: "Flood zone" },
+  { key: "dbpr_condo_project", label: "DBPR condo project" },
+  { key: "sirs_filing", label: "SIRS filing" },
+  { key: "association_standing", label: "Association standing" },
+  { key: "milestone_inspection", label: "Milestone inspection" },
+  { key: "year_built", label: "Year built" },
+  { key: "stories", label: "Stories" },
+] as const;
+
+export type CompareFindingCell = {
+  status: Finding["status"];
+  value: string | null;
+  display: string;
+};
+
+export type CompareSideSummary = {
+  address: string;
+  outcome: ScreeningOutcome;
+  outcomeLabel: string;
+  primaryReasons: string[];
+  attentionLabels: string[];
+  watchCount: number;
+  redFlagCount: number;
+  unknownCount: number;
+  notFoundCount: number;
+  checklistCount: number;
+  findings: Record<string, CompareFindingCell>;
+};
+
+export type CompareRow = {
+  key: string;
+  label: string;
+  left: string;
+  right: string;
+  differs: boolean;
+};
+
+function findingCell(finding: Finding | undefined): CompareFindingCell {
+  if (!finding) {
+    return { status: "unknown", value: null, display: "unknown (not in report)" };
+  }
+  if (finding.status === "found") {
+    return {
+      status: "found",
+      value: finding.value,
+      display: finding.value?.trim() || "found",
+    };
+  }
+  if (finding.status === "not_found") {
+    return { status: "not_found", value: null, display: "not found" };
+  }
+  return { status: "unknown", value: null, display: "unknown" };
+}
+
+function findingsByKey(report: Report): Map<string, Finding> {
+  return new Map(report.findings.map((f) => [f.key, f]));
+}
+
+export function buildCompareSideSummary(report: Report): CompareSideSummary {
+  const scan: ScanSummary = buildScanSummary(report);
+  const byKey = findingsByKey(report);
+  const findings: Record<string, CompareFindingCell> = {};
+  for (const row of COMPARE_FINDING_KEYS) {
+    findings[row.key] = findingCell(byKey.get(row.key));
+  }
+  return {
+    address: report.address,
+    outcome: scan.outcome,
+    outcomeLabel: OUTCOME_LABELS[scan.outcome],
+    primaryReasons: scan.primaryReasons,
+    attentionLabels: scan.attention.map((f) => f.label),
+    watchCount: scan.watchCount,
+    redFlagCount: scan.redFlagCount,
+    unknownCount: scan.unknownCount,
+    notFoundCount: scan.notFoundCount,
+    checklistCount: scan.checklistCount,
+    findings,
+  };
+}
+
+export function buildCompareRows(
+  left: CompareSideSummary,
+  right: CompareSideSummary,
+): CompareRow[] {
+  const metricRows: CompareRow[] = [
+    {
+      key: "outcome",
+      label: "Outcome",
+      left: left.outcomeLabel,
+      right: right.outcomeLabel,
+      differs: left.outcome !== right.outcome,
+    },
+    {
+      key: "red_flags",
+      label: "Red flags",
+      left: String(left.redFlagCount),
+      right: String(right.redFlagCount),
+      differs: left.redFlagCount !== right.redFlagCount,
+    },
+    {
+      key: "watches",
+      label: "Watches",
+      left: String(left.watchCount),
+      right: String(right.watchCount),
+      differs: left.watchCount !== right.watchCount,
+    },
+    {
+      key: "unknowns",
+      label: "Unknowns",
+      left: String(left.unknownCount),
+      right: String(right.unknownCount),
+      differs: left.unknownCount !== right.unknownCount,
+    },
+    {
+      key: "not_found",
+      label: "Not found",
+      left: String(left.notFoundCount),
+      right: String(right.notFoundCount),
+      differs: left.notFoundCount !== right.notFoundCount,
+    },
+    {
+      key: "checklist",
+      label: "Doc requests",
+      left: String(left.checklistCount),
+      right: String(right.checklistCount),
+      differs: left.checklistCount !== right.checklistCount,
+    },
+  ];
+
+  const findingRows: CompareRow[] = COMPARE_FINDING_KEYS.map(({ key, label }) => {
+    const l = left.findings[key]?.display ?? "unknown";
+    const r = right.findings[key]?.display ?? "unknown";
+    return {
+      key,
+      label,
+      left: l,
+      right: r,
+      differs: l !== r,
+    };
+  });
+
+  return [...metricRows, ...findingRows];
+}
