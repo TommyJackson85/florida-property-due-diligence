@@ -12,6 +12,12 @@ const SEVERITY_CLASS: Record<Finding["severity"], string> = {
   red_flag: "text-danger",
 };
 
+const SEVERITY_EDGE: Record<Finding["severity"], string> = {
+  info: "border-l-border",
+  watch: "border-l-accent",
+  red_flag: "border-l-danger",
+};
+
 function formatRetrievedAt(iso: string): string {
   try {
     return (
@@ -32,7 +38,9 @@ type FindingRowProps = {
 
 export function FindingRow({ finding }: FindingRowProps) {
   return (
-    <li className="rounded-md border border-border/70 px-3 py-2">
+    <li
+      className={`rounded-md border border-border/70 border-l-2 ${SEVERITY_EDGE[finding.severity]} px-3 py-2`}
+    >
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <p className="font-medium text-foreground">{finding.label}</p>
         <span

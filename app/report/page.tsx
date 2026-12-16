@@ -7,23 +7,19 @@ import {
 } from "@/lib/guardrails/rate-limit";
 import { buildParcelReport } from "@/lib/report/build-parcel-report";
 import { buildSkeletonReport } from "@/lib/report/fixture";
+import { buildScanSummary } from "@/lib/report/scan-summary";
 import { groupFindingsByCategory } from "@/lib/rules/placeholders";
 import {
-  OUTCOME_LABELS,
   PRIMARY_FINDING_CATEGORIES,
   type Report,
-  type ScreeningOutcome,
 } from "@/lib/types/report";
+import { AttentionSection } from "./components/AttentionSection";
 import { CategorySection } from "./components/CategorySection";
+import { ChecklistSection } from "./components/ChecklistSection";
 import { EnvironmentalSection } from "./components/EnvironmentalSection";
+import { OutcomeSummary } from "./components/OutcomeSummary";
 import { ReportFooter } from "./components/ReportFooter";
 import { ReportMap } from "./components/ReportMap";
-
-const OUTCOME_CLASS: Record<ScreeningOutcome, string> = {
-  continue: "text-ok",
-  hold: "text-accent",
-  pass: "text-danger",
-};
 
 type ReportPageProps = {
   searchParams: Promise<{ address?: string }>;
@@ -77,6 +73,7 @@ export default async function ReportPage({ searchParams }: ReportPageProps) {
   }
 
   const grouped = groupFindingsByCategory(report.findings);
+  const scan = buildScanSummary(report);
   const canExportPdf = Boolean(requestedAddress) && !lookupError;
   const pdfHref = canExportPdf
     ? `/api/report/pdf?address=${encodeURIComponent(requestedAddress)}`
@@ -171,28 +168,9 @@ export default async function ReportPage({ searchParams }: ReportPageProps) {
             ) : null}
           </div>
 
-          <div className="mt-5 rounded-md border border-border/80 bg-background/40 px-4 py-3">
-            <p className="text-xs font-medium uppercase tracking-wide text-muted">
-              Screening outcome
-            </p>
-            <p
-              className={`mt-1 text-xl font-semibold ${OUTCOME_CLASS[report.outcome]}`}
-              style={{ fontFamily: "var(--font-display), Georgia, serif" }}
-            >
-              {OUTCOME_LABELS[report.outcome]}
-            </p>
-            {report.outcomeReasons.length > 0 && (
-              <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-muted">
-                {report.outcomeReasons.map((reason) => (
-                  <li key={reason}>{reason}</li>
-                ))}
-              </ul>
-            )}
-            <p className="mt-2 text-xs text-muted">
-              Screening only — Continue is not a clean bill of health. Continue /
-              Hold / Pass is not legal, financial, or insurance advice.
-            </p>
-          </div>
+          <OutcomeSummary summary={scan} />
+          <AttentionSection findings={scan.attention} />
+          <ChecklistSection checklist={report.checklist} />
 
           {report.location ? (
             <ReportMap
@@ -214,40 +192,6 @@ export default async function ReportPage({ searchParams }: ReportPageProps) {
             ))}
             <EnvironmentalSection findings={grouped.environmental} />
           </div>
-
-          <section className="mt-6 border-t border-border pt-4">
-            <h3
-              className="text-sm font-semibold text-foreground"
-              style={{ fontFamily: "var(--font-display), Georgia, serif" }}
-            >
-              Document-request checklist
-            </h3>
-            {report.checklist.length === 0 ? (
-              <p className="mt-2 text-sm text-muted">
-                Run a screening lookup to generate document requests from
-                findings. Items are derived only from evidence gaps — never shown
-                as cleared.
-              </p>
-            ) : (
-              <>
-                <p className="mt-2 text-xs text-muted">
-                  {report.checklist.length} request
-                  {report.checklist.length === 1 ? "" : "s"} derived from
-                  findings — not a clearance list.
-                </p>
-                <ul className="mt-2 list-disc space-y-1.5 pl-5 text-sm text-foreground">
-                  {report.checklist.map((item) => (
-                    <li key={item.id}>
-                      {item.label}
-                      {item.reason ? (
-                        <span className="text-muted"> — {item.reason}</span>
-                      ) : null}
-                    </li>
-                  ))}
-                </ul>
-              </>
-            )}
-          </section>
 
           <ReportFooter />
         </article>

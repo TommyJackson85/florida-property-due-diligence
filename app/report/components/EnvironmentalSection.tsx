@@ -17,7 +17,10 @@ export function EnvironmentalSection({ findings }: EnvironmentalSectionProps) {
   const unknownCount = findings.filter((f) => f.status === "unknown").length;
 
   return (
-    <details className="border-t border-border pt-4">
+    <details
+      className="border-t border-border pt-4"
+      open={watchOrFlag > 0}
+    >
       <summary className="cursor-pointer marker:text-muted [&::-webkit-details-marker]:text-muted">
         <span
           className="text-sm font-semibold text-foreground"
