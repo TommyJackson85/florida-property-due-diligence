@@ -18,6 +18,7 @@ import { CategorySection } from "./components/CategorySection";
 import { ChecklistSection } from "./components/ChecklistSection";
 import { EnvironmentalSection } from "./components/EnvironmentalSection";
 import { OutcomeSummary } from "./components/OutcomeSummary";
+import { RecentLookups } from "./components/RecentLookups";
 import { ReportFooter } from "./components/ReportFooter";
 import { ReportMap } from "./components/ReportMap";
 
@@ -127,6 +128,14 @@ export default async function ReportPage({ searchParams }: ReportPageProps) {
           Run screening lookup
         </button>
       </form>
+
+      <RecentLookups
+        record={
+          requestedAddress && !lookupError
+            ? { address: report.address, outcome: report.outcome }
+            : null
+        }
+      />
 
       {lookupError && (
         <div className="mt-4 rounded-md border border-danger/30 bg-panel px-4 py-3 text-sm text-danger">

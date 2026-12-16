@@ -33,7 +33,8 @@ Florida condo due-diligence **screening** tool for property flippers: public-rec
 | 23 | Milestone clarity (short copy, no duplicate Holds) | Done |
 | 24 | PDF scan parity (outcome / attention / checklist order) | Done |
 | 25 | Sunbiz depth (ASN/CONDOS normalize, condo-name keys, clearer misses) | Done |
-| 26 | Validation re-run after milestone / PDF / Sunbiz stack | In progress |
+| 26 | Validation re-run after milestone / PDF / Sunbiz stack | Done |
+| 27 | Recent screening lookups on this device (localStorage) | In progress |
 
 **Data rules:** every field is `found`, `not_found`, or `unknown`. Missing data is never treated as safe. Each finding stores `value`, `source`, `sourceUrl`, and `retrievedAt`. Providers live under `lib/providers/*`; scoring under `lib/rules/*` (pure, no network).
 
@@ -45,6 +46,7 @@ Florida condo due-diligence **screening** tool for property flippers: public-rec
 - Placeholder findings (pure): `lib/rules/placeholders.ts`
 - Demo report: `lib/report/fixture.ts`
 - UI: [`/report`](./app/report/page.tsx) — findings grouped by Structure, Reserves, Financial, Insurance, Litigation, Flood, Entity
+- Recent lookups: device-local list under the address form (`localStorage`, clearable) — not account history
 
 ## Parcel and building facts (PR 2)
 
