@@ -38,11 +38,12 @@ Florida condo due-diligence **screening** tool for property flippers: public-rec
 | 28 | Checklist request marks on this device (localStorage) | Done |
 | 29 | Copy shareable report link | Done |
 | 30 | Screening notes on this device (localStorage) | Done |
-| 31 | Screening lookup loading / progress UX | In progress |
+| 31 | Screening lookup loading / progress UX | Done |
+| 32 | Condo screening as home entry (`/` → report; GIS on `/gis`) | In progress |
 
 **Data rules:** every field is `found`, `not_found`, or `unknown`. Missing data is never treated as safe. Each finding stores `value`, `source`, `sourceUrl`, and `retrievedAt`. Providers live under `lib/providers/*`; scoring under `lib/rules/*` (pure, no network).
 
-**FDEP GIS layers:** further FDEP layer PRs remain **paused** for condo screening. A collapsed “Environmental context” section on `/report` reuses a high-signal subset (cleanup/brownfield, tanks, wetlands, sinkhole, CCCL). Full multi-layer GIS remains on `/`.
+**FDEP GIS layers:** further FDEP layer PRs remain **paused** for condo screening. A collapsed “Environmental context” section on `/report` reuses a high-signal subset (cleanup/brownfield, tanks, wetlands, sinkhole, CCCL). Full multi-layer GIS lives on [`/gis`](./app/gis/page.tsx); [`/`](./app/page.tsx) is the condo screening entry.
 
 ## Report skeleton (PR 1)
 
@@ -234,11 +235,11 @@ npm install
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000).
+Open [http://localhost:3000](http://localhost:3000) for condo screening (report opens at `/report`). Full GIS layers: [http://localhost:3000/gis](http://localhost:3000/gis).
 
 ## API
 
-`POST /api/check`
+`POST /api/check` (used by `/gis`)
 
 ```json
 { "address": "100 SE 2nd St, Miami, FL" }
