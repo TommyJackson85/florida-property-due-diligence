@@ -97,12 +97,18 @@ export default async function ReportPage({ searchParams }: ReportPageProps) {
         findings-based document checklist. Missing fields stay unknown or not
         found — never shown as safe. Florida addresses only.
       </p>
-      <p className="mt-2 text-sm">
+      <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm">
         <Link
           href="/"
           className="font-medium text-accent underline-offset-2 hover:underline"
         >
-          ← Property GIS check
+          ← Home
+        </Link>
+        <Link
+          href="/gis"
+          className="font-medium text-accent underline-offset-2 hover:underline"
+        >
+          Property GIS check
         </Link>
       </p>
 
