@@ -168,6 +168,17 @@ vi.mock("@/lib/cccl", async (importOriginal) => {
   };
 });
 
+const lookupFloodZonePolygon = vi.fn();
+
+vi.mock("@/lib/fema", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/lib/fema")>();
+  return {
+    ...actual,
+    lookupFloodZonePolygon: (...args: unknown[]) =>
+      lookupFloodZonePolygon(...args),
+  };
+});
+
 import {
   buildParcelReport,
   ENV_LOOKUP_TIMEOUT_MS,
@@ -361,6 +372,46 @@ describe("buildParcelReport env isolation", () => {
     vi.clearAllMocks();
     stubCoreHappyPath();
     clearEnv();
+    lookupFloodZonePolygon.mockResolvedValue(null);
+  });
+
+  it("attaches geocode location and optional flood geometry", async () => {
+    lookupFloodZonePolygon.mockResolvedValue({
+      type: "Polygon",
+      coordinates: [
+        [
+          [-80.14, 25.79],
+          [-80.12, 25.79],
+          [-80.12, 25.8],
+          [-80.14, 25.8],
+          [-80.14, 25.79],
+        ],
+      ],
+    });
+
+    const result = await buildParcelReport("40 Alton Road, Miami Beach, FL", {
+      deadlineMs: 2_000,
+      envLookupTimeoutMs: 200,
+    });
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.report.location).toEqual({ lat: 25.7905, lon: -80.13 });
+    expect(result.report.floodZoneGeometry?.type).toBe("Polygon");
+  });
+
+  it("keeps the report when flood polygon lookup returns null", async () => {
+    lookupFloodZonePolygon.mockResolvedValue(null);
+    const result = await buildParcelReport("40 Alton Road, Miami Beach, FL", {
+      deadlineMs: 2_000,
+      envLookupTimeoutMs: 200,
+    });
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.report.location).toBeTruthy();
+    expect(result.report.floodZoneGeometry).toBeNull();
+    expect(result.report.findings.some((f) => f.key === "flood_zone")).toBe(
+      true,
+    );
   });
 
   afterEach(() => {

@@ -17,6 +17,7 @@ import {
 import { CategorySection } from "./components/CategorySection";
 import { EnvironmentalSection } from "./components/EnvironmentalSection";
 import { ReportFooter } from "./components/ReportFooter";
+import { ReportMap } from "./components/ReportMap";
 
 const OUTCOME_CLASS: Record<ScreeningOutcome, string> = {
   continue: "text-ok",
@@ -192,6 +193,13 @@ export default async function ReportPage({ searchParams }: ReportPageProps) {
               Hold / Pass is not legal, financial, or insurance advice.
             </p>
           </div>
+
+          {report.location ? (
+            <ReportMap
+              location={report.location}
+              floodZoneGeometry={report.floodZoneGeometry ?? null}
+            />
+          ) : null}
 
           <div className="mt-6 space-y-5">
             {PRIMARY_FINDING_CATEGORIES.map((category) => (

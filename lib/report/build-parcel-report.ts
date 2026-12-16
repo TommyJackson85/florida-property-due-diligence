@@ -18,7 +18,7 @@ import {
   lookupContamination,
   ContaminationError,
 } from "@/lib/contamination";
-import { FemaError } from "@/lib/fema";
+import { FemaError, lookupFloodZonePolygon } from "@/lib/fema";
 import {
   DBPR_CONDO_SOURCE,
   DBPR_CONDO_SOURCE_URL,
@@ -429,6 +429,14 @@ async function assembleCoreParcelReport(
   if (!sirsResult.ok) warnings.push(sirsResult.error);
   if (!floodResult.ok) warnings.push(floodResult.error);
 
+  // Best-effort map outline — never fails the core report.
+  let floodZoneGeometry: Awaited<
+    ReturnType<typeof lookupFloodZonePolygon>
+  > = null;
+  if (floodResult.ok && floodResult.value.status === "found") {
+    floodZoneGeometry = await lookupFloodZonePolygon(geo.lat, geo.lon);
+  }
+
   const sirs = sirsResult.ok
     ? sirsResult.value
     : unknownSirsResult(new Date().toISOString());
@@ -503,6 +511,8 @@ async function assembleCoreParcelReport(
       outcome: scored.outcome,
       outcomeReasons: scored.reasons,
       checklist,
+      location: { lat: geo.lat, lon: geo.lon },
+      floodZoneGeometry,
     },
   };
 }
