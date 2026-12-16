@@ -47,6 +47,7 @@ export const VALIDATION_CASES: readonly ValidationCase[] = [
       outcomes: ["hold", "pass"],
       findingStatus: {
         dbpr_condo_project: "found",
+        association_standing: "found",
         flood_zone: "found",
       },
       floodValueIncludesAny: ["AE", "VE", "SFHA", "A"],
@@ -66,6 +67,7 @@ export const VALIDATION_CASES: readonly ValidationCase[] = [
       findingStatus: {
         dbpr_condo_project: "found",
         sirs_filing: "not_found",
+        association_standing: "found",
         flood_zone: "found",
       },
       dbprValueIncludesAny: ["LONG BAYOU", "SHORES"],
@@ -76,12 +78,14 @@ export const VALIDATION_CASES: readonly ValidationCase[] = [
     id: "courtyards-orlando",
     label: "Courtyards of College Park (Orlando)",
     address: "226 Orlando Street, Orlando, FL 32806",
-    notes: "Inland Central Florida condo from the CE DBPR extract.",
+    notes:
+      "Inland Central Florida condo — Sunbiz active-nonprofit miss is expected (not a false match).",
     expect: {
       ok: true,
       outcomes: ["continue", "hold", "pass"],
       findingStatus: {
         dbpr_condo_project: "found",
+        association_standing: "not_found",
         flood_zone: "found",
       },
       dbprValueIncludesAny: ["COURTYARD", "COLLEGE PARK"],
@@ -98,6 +102,7 @@ export const VALIDATION_CASES: readonly ValidationCase[] = [
       outcomes: ["continue", "hold", "pass"],
       findingStatus: {
         dbpr_condo_project: "found",
+        association_standing: "found",
         flood_zone: "found",
       },
       dbprValueIncludesAny: ["PIER POINT", "PIER"],
