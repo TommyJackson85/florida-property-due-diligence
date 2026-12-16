@@ -416,6 +416,10 @@ async function assembleCoreParcelReport(
           projectNumber: condo.match?.projectNumber ?? null,
           associationName:
             condo.match?.managingEntityName ?? condo.match?.condoName ?? null,
+          alternateNames: [
+            condo.match?.condoName,
+            condo.match?.managingEntityName,
+          ],
           city: facts.city,
           county: facts.county ?? condo.match?.county ?? null,
         }),
