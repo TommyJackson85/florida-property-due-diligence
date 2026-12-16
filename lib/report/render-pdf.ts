@@ -17,6 +17,10 @@ import {
   buildMapSnapshot,
   type MapSnapshot,
 } from "@/lib/report/map-snapshot";
+import {
+  buildScanSummary,
+  type ScanSummary,
+} from "@/lib/report/scan-summary";
 import { groupFindingsByCategory } from "@/lib/rules/placeholders";
 import {
   CATEGORY_LABELS,
@@ -195,6 +199,154 @@ function findingSummary(finding: Finding): string {
     finding.value,
   ].filter(Boolean);
   return bits.join(" · ");
+}
+
+function scanCountLine(summary: ScanSummary): string {
+  const parts: string[] = [];
+  if (summary.redFlagCount > 0) {
+    parts.push(
+      `${summary.redFlagCount} red flag${summary.redFlagCount === 1 ? "" : "s"}`,
+    );
+  }
+  if (summary.watchCount > 0) {
+    parts.push(
+      `${summary.watchCount} watch${summary.watchCount === 1 ? "" : "es"}`,
+    );
+  }
+  if (summary.unknownCount > 0) {
+    parts.push(
+      `${summary.unknownCount} unknown${summary.unknownCount === 1 ? "" : "s"}`,
+    );
+  }
+  if (summary.notFoundCount > 0) {
+    parts.push(`${summary.notFoundCount} not found`);
+  }
+  if (summary.checklistCount > 0) {
+    parts.push(
+      `${summary.checklistCount} doc request${summary.checklistCount === 1 ? "" : "s"}`,
+    );
+  }
+  return parts.join(" · ");
+}
+
+function clipForPdf(value: string | null, max = 120): string | null {
+  if (!value) return null;
+  if (value.length <= max) return value;
+  const cut = value.slice(0, max);
+  const lastSpace = cut.lastIndexOf(" ");
+  return `${cut.slice(0, lastSpace > 40 ? lastSpace : max).trimEnd()}…`;
+}
+
+function drawOutcomeScan(ctx: DrawCtx, report: Report): ScanSummary {
+  const summary = buildScanSummary(report);
+
+  drawParagraph(ctx, "Screening outcome", {
+    size: 10,
+    color: COLOR.muted,
+    font: ctx.fontBold,
+  });
+  ctx.y -= 2;
+  drawParagraph(ctx, OUTCOME_LABELS[summary.outcome], {
+    size: 16,
+    font: ctx.fontBold,
+    color: outcomeColor(summary.outcome),
+  });
+  const counts = scanCountLine(summary);
+  if (counts) {
+    ctx.y -= 2;
+    drawParagraph(ctx, counts, { size: 9, color: COLOR.muted });
+  }
+  ctx.y -= 4;
+  for (const reason of summary.primaryReasons) {
+    drawParagraph(ctx, `• ${reason}`, {
+      size: 10,
+      color: COLOR.text,
+      indent: 4,
+    });
+    ctx.y -= 2;
+  }
+  for (const reason of summary.softReasons) {
+    drawParagraph(ctx, `• ${reason}`, {
+      size: 9,
+      color: COLOR.muted,
+      indent: 4,
+    });
+    ctx.y -= 2;
+  }
+  ctx.y -= 4;
+  drawParagraph(
+    ctx,
+    "Screening only — Continue is not a clean bill of health. Continue / Hold / Pass is not legal, financial, or insurance advice.",
+    { size: 9, color: COLOR.muted },
+  );
+  drawRule(ctx);
+
+  drawParagraph(ctx, "Needs attention", {
+    size: 12,
+    font: ctx.fontBold,
+    color: COLOR.accent,
+  });
+  ctx.y -= 4;
+  if (summary.attention.length === 0) {
+    drawParagraph(
+      ctx,
+      "No watch or red-flag findings in this run — still verify the checklist and unknowns below.",
+      { size: 10, color: COLOR.muted },
+    );
+  } else {
+    drawParagraph(
+      ctx,
+      `${summary.attention.length} high-signal item${summary.attention.length === 1 ? "" : "s"} — details in findings below.`,
+      { size: 9, color: COLOR.muted },
+    );
+    ctx.y -= 4;
+    for (const finding of summary.attention) {
+      const severity =
+        finding.severity === "red_flag"
+          ? "Red flag"
+          : finding.severity === "watch"
+            ? "Watch"
+            : statusLabel(finding);
+      const clipped = clipForPdf(finding.value);
+      const line = clipped
+        ? `• ${finding.label} — ${statusLabel(finding)} · ${severity} · ${clipped}`
+        : `• ${finding.label} — ${statusLabel(finding)} · ${severity}`;
+      drawParagraph(ctx, line, { size: 10, indent: 4 });
+      ctx.y -= 2;
+    }
+  }
+  drawRule(ctx);
+
+  drawParagraph(ctx, "Document-request checklist", {
+    size: 12,
+    font: ctx.fontBold,
+    color: COLOR.accent,
+  });
+  ctx.y -= 4;
+  if (report.checklist.length === 0) {
+    drawParagraph(
+      ctx,
+      "No checklist items — items are derived only from evidence gaps and are never shown as cleared.",
+      { size: 10, color: COLOR.muted },
+    );
+  } else {
+    drawParagraph(
+      ctx,
+      `${report.checklist.length} request${report.checklist.length === 1 ? "" : "s"} derived from findings — not a clearance list.`,
+      { size: 9, color: COLOR.muted },
+    );
+    ctx.y -= 4;
+    for (const item of report.checklist) {
+      const line = item.reason
+        ? `• ${item.label} — ${item.reason}`
+        : `• ${item.label}`;
+      drawParagraph(ctx, line, { size: 10, indent: 4 });
+      ctx.y -= 2;
+    }
+  }
+  drawRule(ctx);
+
+  return summary;
 }
 
 function slugForFilename(address: string): string {
@@ -425,33 +577,7 @@ export async function renderReportPdf(
   });
   drawRule(ctx);
 
-  drawParagraph(ctx, "Screening outcome", {
-    size: 10,
-    color: COLOR.muted,
-    font: fontBold,
-  });
-  ctx.y -= 2;
-  drawParagraph(ctx, OUTCOME_LABELS[report.outcome], {
-    size: 16,
-    font: fontBold,
-    color: outcomeColor(report.outcome),
-  });
-  ctx.y -= 4;
-  for (const reason of report.outcomeReasons) {
-    drawParagraph(ctx, `• ${reason}`, {
-      size: 10,
-      color: COLOR.text,
-      indent: 4,
-    });
-    ctx.y -= 2;
-  }
-  ctx.y -= 4;
-  drawParagraph(
-    ctx,
-    "Screening only — Continue is not a clean bill of health. Continue / Hold / Pass is not legal, financial, or insurance advice.",
-    { size: 9, color: COLOR.muted },
-  );
-  drawRule(ctx);
+  drawOutcomeScan(ctx, report);
 
   if (mapSnapshot) {
     await drawMapSection(ctx, mapSnapshot);
@@ -501,35 +627,6 @@ export async function renderReportPdf(
     drawRule(ctx);
   }
 
-  drawParagraph(ctx, "Document-request checklist", {
-    size: 12,
-    font: fontBold,
-    color: COLOR.accent,
-  });
-  ctx.y -= 4;
-  if (report.checklist.length === 0) {
-    drawParagraph(
-      ctx,
-      "No checklist items — items are derived only from evidence gaps and are never shown as cleared.",
-      { size: 10, color: COLOR.muted },
-    );
-  } else {
-    drawParagraph(
-      ctx,
-      `${report.checklist.length} request${report.checklist.length === 1 ? "" : "s"} derived from findings — not a clearance list.`,
-      { size: 9, color: COLOR.muted },
-    );
-    ctx.y -= 4;
-    for (const item of report.checklist) {
-      const line = item.reason
-        ? `• ${item.label} — ${item.reason}`
-        : `• ${item.label}`;
-      drawParagraph(ctx, line, { size: 10, indent: 4 });
-      ctx.y -= 2;
-    }
-  }
-
-  drawRule(ctx);
   drawParagraph(ctx, "Disclaimer", {
     size: 10,
     font: fontBold,
