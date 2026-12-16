@@ -179,7 +179,10 @@ export default async function ReportPage({ searchParams }: ReportPageProps) {
 
           <OutcomeSummary summary={scan} />
           <AttentionSection findings={scan.attention} />
-          <ChecklistSection checklist={report.checklist} />
+          <ChecklistSection
+            checklist={report.checklist}
+            address={report.address}
+          />
 
           {report.location ? (
             <ReportMap

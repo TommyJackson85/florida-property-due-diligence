@@ -34,7 +34,8 @@ Florida condo due-diligence **screening** tool for property flippers: public-rec
 | 24 | PDF scan parity (outcome / attention / checklist order) | Done |
 | 25 | Sunbiz depth (ASN/CONDOS normalize, condo-name keys, clearer misses) | Done |
 | 26 | Validation re-run after milestone / PDF / Sunbiz stack | Done |
-| 27 | Recent screening lookups on this device (localStorage) | In progress |
+| 27 | Recent screening lookups on this device (localStorage) | Done |
+| 28 | Checklist request marks on this device (localStorage) | In progress |
 
 **Data rules:** every field is `found`, `not_found`, or `unknown`. Missing data is never treated as safe. Each finding stores `value`, `source`, `sourceUrl`, and `retrievedAt`. Providers live under `lib/providers/*`; scoring under `lib/rules/*` (pure, no network).
 
@@ -101,7 +102,7 @@ Florida condo due-diligence **screening** tool for property flippers: public-rec
 - Pure rules: `lib/rules/checklist.ts` → `Report.checklist`
 - Derived only from `Finding` status/severity (plus condo baseline when DBPR/parcel indicates a condo)
 - Never invents “cleared” / “no documents needed”
-- UI: [`/report`](./app/report/page.tsx) checklist section lists label + reason
+- UI: [`/report`](./app/report/page.tsx) checklist section lists label + reason; optional device-local “requested” marks (`localStorage`) — never clearance
 
 ## Continue / hold / pass rules (PR 9)
 
