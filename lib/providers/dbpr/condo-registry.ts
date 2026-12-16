@@ -9,6 +9,8 @@ import {
   nameSimilarity,
   normalizeAddressLine,
   normalizeCounty,
+  streetCoreTokens,
+  streetsCompatible,
   tokenOverlapScore,
 } from "@/lib/providers/dbpr/address";
 import {
@@ -250,7 +252,12 @@ function scoreCandidate(
   if (!query.houseNumber || !project.houseNumber) return null;
   if (query.houseNumber !== project.houseNumber) return null;
 
-  const streetScore = tokenOverlapScore(query.tokens, project.addressTokens);
+  if (!streetsCompatible(query.tokens, project.addressTokens)) return null;
+
+  const streetScore = tokenOverlapScore(
+    streetCoreTokens(query.tokens),
+    streetCoreTokens(project.addressTokens),
+  );
   if (streetScore < MIN_STREET_SCORE) return null;
 
   let score = streetScore;

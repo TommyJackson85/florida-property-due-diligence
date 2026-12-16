@@ -56,6 +56,82 @@ export function normalizeToken(token: string): string {
   return STREET_ALIASES[upper] ?? upper;
 }
 
+const DIRECTIONALS = new Set([
+  "N",
+  "S",
+  "E",
+  "W",
+  "NE",
+  "NW",
+  "SE",
+  "SW",
+]);
+
+const STREET_TYPES = new Set([
+  "ST",
+  "AVE",
+  "RD",
+  "DR",
+  "BLVD",
+  "LN",
+  "CT",
+  "PL",
+  "TER",
+  "CIR",
+  "HWY",
+  "PKWY",
+  "EXPY",
+  "FWY",
+]);
+
+/**
+ * Tokens through the street type only (drop trailing city/state leftovers).
+ * "100 SE 2ND ST MIAMI" → ["SE","2ND","ST"] so city cannot inflate overlap.
+ */
+export function streetCoreTokens(tokens: string[]): string[] {
+  const typeIdx = tokens.findIndex((t) => STREET_TYPES.has(t));
+  if (typeIdx < 0) {
+    return tokens.filter((t) => !DIRECTIONALS.has(t));
+  }
+  return tokens.slice(0, typeIdx + 1);
+}
+
+function directionalTokens(tokens: string[]): string[] {
+  return tokens.filter((t) => DIRECTIONALS.has(t));
+}
+
+function streetNameTokens(core: string[]): string[] {
+  return core.filter((t) => !DIRECTIONALS.has(t) && !STREET_TYPES.has(t));
+}
+
+/**
+ * Hard gates beyond raw token overlap: directionals must agree when both
+ * sides have one, and at least one street-name token must overlap.
+ */
+export function streetsCompatible(
+  queryTokens: string[],
+  candidateTokens: string[],
+): boolean {
+  const qCore = streetCoreTokens(queryTokens);
+  const cCore = streetCoreTokens(candidateTokens);
+
+  const qDir = directionalTokens(qCore);
+  const cDir = directionalTokens(cCore);
+  if (qDir.length > 0 && cDir.length > 0) {
+    const cSet = new Set(cDir);
+    if (!qDir.some((d) => cSet.has(d))) return false;
+  }
+
+  const qName = streetNameTokens(qCore);
+  const cName = streetNameTokens(cCore);
+  if (qName.length > 0 && cName.length > 0) {
+    const cSet = new Set(cName);
+    if (!qName.some((n) => cSet.has(n))) return false;
+  }
+
+  return true;
+}
+
 /** Strip unit / condo designators that differ across sources. */
 export function stripUnitSuffix(text: string): string {
   return text
