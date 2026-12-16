@@ -1,0 +1,95 @@
+import { describe, expect, it } from "vitest";
+import type { Finding, Report } from "@/lib/types/report";
+import {
+  buildScanSummary,
+  isAttentionFinding,
+  shortenOutcomeReason,
+} from "./scan-summary";
+
+function finding(partial: Partial<Finding> & Pick<Finding, "key">): Finding {
+  return {
+    label: partial.label ?? partial.key,
+    category: partial.category ?? "structure",
+    status: partial.status ?? "unknown",
+    value: partial.value ?? null,
+    severity: partial.severity ?? "info",
+    source: "test",
+    sourceUrl: "https://example.com",
+    retrievedAt: "2026-01-01T00:00:00.000Z",
+    ...partial,
+  };
+}
+
+describe("shortenOutcomeReason", () => {
+  it("strips long parenthetical detail after the gate phrase", () => {
+    const long =
+      "Hold: Milestone inspection status is watch (If the building is three or more habitable stories: Under the statewide 30-year rule…)";
+    expect(shortenOutcomeReason(long)).toBe(
+      "Hold: Milestone inspection status is watch",
+    );
+  });
+
+  it("leaves short reasons intact", () => {
+    expect(shortenOutcomeReason("Hold: association Sunbiz standing is not_found")).toBe(
+      "Hold: association Sunbiz standing is not_found",
+    );
+  });
+});
+
+describe("isAttentionFinding", () => {
+  it("flags watches and material not_found keys", () => {
+    expect(
+      isAttentionFinding(finding({ key: "flood_zone", severity: "watch", status: "found" })),
+    ).toBe(true);
+    expect(
+      isAttentionFinding(
+        finding({ key: "sirs_filing", status: "not_found", severity: "watch" }),
+      ),
+    ).toBe(true);
+    expect(
+      isAttentionFinding(
+        finding({ key: "year_built", status: "not_found", severity: "info" }),
+      ),
+    ).toBe(false);
+  });
+});
+
+describe("buildScanSummary", () => {
+  it("counts signals and shortens reasons", () => {
+    const report: Report = {
+      address: "40 Alton Rd",
+      outcome: "hold",
+      outcomeReasons: [
+        "Hold: FEMA flood zone is watch (Zone AE — inside Special Flood Hazard Area)",
+      ],
+      checklist: [{ id: "a", label: "Doc A" }],
+      findings: [
+        finding({
+          key: "flood_zone",
+          severity: "watch",
+          status: "found",
+          category: "flood",
+        }),
+        finding({
+          key: "litigation",
+          severity: "watch",
+          status: "unknown",
+          category: "litigation",
+        }),
+        finding({
+          key: "year_built",
+          status: "unknown",
+          severity: "info",
+          category: "structure",
+        }),
+      ],
+    };
+
+    const summary = buildScanSummary(report);
+    expect(summary.shortReasons[0]).toBe("Hold: FEMA flood zone is watch");
+    expect(summary.watchCount).toBe(2);
+    expect(summary.unknownCount).toBe(2);
+    expect(summary.checklistCount).toBe(1);
+    expect(summary.attention).toHaveLength(2);
+  });
+});
