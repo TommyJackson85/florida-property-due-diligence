@@ -37,7 +37,8 @@ Florida condo due-diligence **screening** tool for property flippers: public-rec
 | 27 | Recent screening lookups on this device (localStorage) | Done |
 | 28 | Checklist request marks on this device (localStorage) | Done |
 | 29 | Copy shareable report link | Done |
-| 30 | Screening notes on this device (localStorage) | In progress |
+| 30 | Screening notes on this device (localStorage) | Done |
+| 31 | Screening lookup loading / progress UX | In progress |
 
 **Data rules:** every field is `found`, `not_found`, or `unknown`. Missing data is never treated as safe. Each finding stores `value`, `source`, `sourceUrl`, and `retrievedAt`. Providers live under `lib/providers/*`; scoring under `lib/rules/*` (pure, no network).
 
@@ -51,6 +52,7 @@ Florida condo due-diligence **screening** tool for property flippers: public-rec
 - UI: [`/report`](./app/report/page.tsx) — findings grouped by Structure, Reserves, Financial, Insurance, Litigation, Flood, Entity
 - Recent lookups: device-local list under the address form (`localStorage`, clearable) — not account history
 - Screening notes: device-local textarea per address (`localStorage`) — personal working text, not findings
+- Lookup progress: staged status while the ~45s public-records assemble runs (`ScreeningLookupShell` + `loading.tsx`)
 
 ## Parcel and building facts (PR 2)
 
