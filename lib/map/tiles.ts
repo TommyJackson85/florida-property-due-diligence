@@ -1,13 +1,14 @@
 /**
  * Public map tile config (client-safe NEXT_PUBLIC_* env vars).
- * Defaults to OpenStreetMap with required attribution.
+ * Defaults to Esri World Street Map (reliable under privacy blockers that
+ * often strip *.tile.openstreetmap.org).
  */
 
 export const DEFAULT_MAP_TILE_URL =
-  "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png";
+  "https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}";
 
 export const DEFAULT_MAP_ATTRIBUTION =
-  '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a>';
+  'Tiles &copy; <a href="https://www.esri.com/" target="_blank" rel="noreferrer">Esri</a>';
 
 export function mapTileUrl(): string {
   const fromEnv = process.env.NEXT_PUBLIC_MAP_TILE_URL?.trim();

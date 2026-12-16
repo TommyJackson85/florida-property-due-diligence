@@ -16,11 +16,12 @@ describe("map tiles config", () => {
     else process.env.NEXT_PUBLIC_MAP_ATTRIBUTION = prevAttr;
   });
 
-  it("defaults to OpenStreetMap URL and attribution", () => {
+  it("defaults to Esri World Street Map URL and attribution", () => {
     delete process.env.NEXT_PUBLIC_MAP_TILE_URL;
     delete process.env.NEXT_PUBLIC_MAP_ATTRIBUTION;
     expect(mapTileUrl()).toBe(DEFAULT_MAP_TILE_URL);
-    expect(mapTileAttribution()).toContain("OpenStreetMap");
+    expect(mapTileUrl()).toContain("arcgisonline.com");
+    expect(mapTileAttribution()).toContain("Esri");
   });
 
   it("reads overrides from NEXT_PUBLIC env", () => {

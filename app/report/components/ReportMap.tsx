@@ -7,7 +7,7 @@ import { MapErrorBoundary } from "./MapErrorBoundary";
 const ReportMapInner = dynamic(() => import("./ReportMapInner"), {
   ssr: false,
   loading: () => (
-    <div className="flex h-[220px] items-center justify-center rounded-md border border-border/70 bg-background/50 text-xs text-muted">
+    <div className="flex h-[280px] items-center justify-center rounded-md border border-border/70 bg-background/50 text-xs text-muted">
       Loading map…
     </div>
   ),
@@ -20,7 +20,7 @@ type ReportMapProps = {
 
 /**
  * Small report map: geocode pin + optional FEMA zone outline.
- * Failures are swallowed — findings / outcome still render.
+ * Failures are contained — findings / outcome still render.
  */
 export function ReportMap({
   location,
@@ -35,7 +35,7 @@ export function ReportMap({
           : "; flood zone outline unavailable"}
         . Not a flood determination. Zoom / pan only.
       </p>
-      <div className="h-[220px] w-full">
+      <div className="h-[280px] w-full bg-[#dce3e8]">
         <MapErrorBoundary>
           <ReportMapInner
             location={location}

@@ -140,8 +140,8 @@ Latest run outcomes were all **Hold** for in-state screens (SFHA watches and/or 
 
 - Client-only Leaflet map on [`/report`](./app/report/page.tsx) (pin at geocode + optional FEMA flood-zone polygon)
 - Soft NFHL geometry fetch: `lookupFloodZonePolygon` in `lib/fema.ts` — failures leave `floodZoneGeometry: null` and never abort the report
-- Tile URL / attribution: `NEXT_PUBLIC_MAP_TILE_URL` and `NEXT_PUBLIC_MAP_ATTRIBUTION` (see `.env.example`; defaults to OpenStreetMap)
-- Zoom / pan only; map load failures are swallowed so findings and outcome still render
+- Tile URL / attribution: `NEXT_PUBLIC_MAP_TILE_URL` and `NEXT_PUBLIC_MAP_ATTRIBUTION` (see `.env.example`; defaults to Esri World Street Map — OSM is often blocked by privacy extensions)
+- Zoom / pan only; map render failures show a short fallback so findings and outcome still render
 - Illustrative only — not a flood determination; FEMA attribution / non-endorsement still apply via the report footer
 
 ## Legacy GIS property check
