@@ -35,7 +35,8 @@ Florida condo due-diligence **screening** tool for property flippers: public-rec
 | 25 | Sunbiz depth (ASN/CONDOS normalize, condo-name keys, clearer misses) | Done |
 | 26 | Validation re-run after milestone / PDF / Sunbiz stack | Done |
 | 27 | Recent screening lookups on this device (localStorage) | Done |
-| 28 | Checklist request marks on this device (localStorage) | In progress |
+| 28 | Checklist request marks on this device (localStorage) | Done |
+| 29 | Copy shareable report link | In progress |
 
 **Data rules:** every field is `found`, `not_found`, or `unknown`. Missing data is never treated as safe. Each finding stores `value`, `source`, `sourceUrl`, and `retrievedAt`. Providers live under `lib/providers/*`; scoring under `lib/rules/*` (pure, no network).
 
@@ -126,7 +127,7 @@ Florida condo due-diligence **screening** tool for property flippers: public-rec
 
 - Renderer: `lib/report/render-pdf.ts` (pdf-lib) — scan-friendly outcome (short reasons + counts), Needs attention, checklist, optional map snapshot, findings by category, shared disclaimer
 - API: `GET /api/report/pdf?address=...` — runs the same Florida-gated report builder, returns `application/pdf` (`includeMap: true`)
-- UI: **Download PDF** on [`/report`](./app/report/page.tsx) after a successful lookup
+- UI: **Download PDF** and **Copy link** on [`/report`](./app/report/page.tsx) after a successful lookup (share URL is `/report?address=…` only)
 - Rate-limited separately (20 / minute / client IP); fail-closed on invalid / out-of-state addresses
 
 ## Validation run on real buildings (PR 12)
