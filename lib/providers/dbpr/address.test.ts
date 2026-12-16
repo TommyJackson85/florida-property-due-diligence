@@ -6,6 +6,8 @@ import {
   normalizeCounty,
   normalizeName,
   phasesCompatible,
+  streetCoreTokens,
+  streetsCompatible,
   tokenOverlapScore,
 } from "./address";
 
@@ -26,6 +28,34 @@ describe("normalizeAddressLine", () => {
     expect(parsed.tokens).toContain("ALTON");
     expect(parsed.tokens).toContain("RD");
     expect(parsed.tokens).not.toContain("FL");
+  });
+});
+
+describe("streetCoreTokens / streetsCompatible", () => {
+  it("drops trailing city tokens after the street type", () => {
+    expect(streetCoreTokens(["SE", "2ND", "ST", "MIAMI"])).toEqual([
+      "SE",
+      "2ND",
+      "ST",
+    ]);
+  });
+
+  it("rejects different street names that only share ST + city", () => {
+    expect(
+      streetsCompatible(
+        ["SE", "2ND", "ST", "MIAMI"],
+        ["NW", "204TH", "ST", "MIAMI"],
+      ),
+    ).toBe(false);
+  });
+
+  it("accepts the same street with matching directional", () => {
+    expect(
+      streetsCompatible(
+        ["SW", "150TH", "AVE", "MIAMI"],
+        ["SW", "150TH", "AVE", "MIAMI"],
+      ),
+    ).toBe(true);
   });
 });
 
