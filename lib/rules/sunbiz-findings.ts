@@ -68,17 +68,25 @@ export function buildSunbizStandingFinding(
   }
 
   if (result.status === "not_found") {
+    const asOf = result.snapshotAsOf
+      ? `snapshot as of ${result.snapshotAsOf}`
+      : "active nonprofit quarterly extract";
+    const query = result.queryName?.trim();
     return {
       key: "association_standing",
       label: "Association entity standing",
       category: "entity",
       status: "not_found",
-      value:
-        "Not found among active Florida nonprofit corporations in the Sunbiz quarterly extract — verify on search.sunbiz.org (may be inactive, renamed, or not a nonprofit)",
+      value: query
+        ? `“${query}” not found among active Florida nonprofits (${asOf}) — may be inactive, renamed, for-profit, or LLC; verify on search.sunbiz.org`
+        : `Not found among active Florida nonprofits (${asOf}) — may be inactive, renamed, for-profit, or LLC; verify on search.sunbiz.org`,
       severity: "watch",
       source: result.source,
       sourceUrl,
       retrievedAt: result.retrievedAt,
+      links: query
+        ? [{ label: "Search Sunbiz by entity name", url: sunbizSearchUrl(query) }]
+        : undefined,
     };
   }
 

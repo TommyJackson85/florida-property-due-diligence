@@ -129,4 +129,13 @@ describe("normalizeName", () => {
       ),
     ).toBe("MURANO GRANDE AT PORTOFINO");
   });
+
+  it("treats ASN and CONDOS like ASSOCIATION / CONDO", () => {
+    expect(normalizeName("COURTYARDS OF COLLEGE PARK CONDO ASN INC")).toBe(
+      "COURTYARDS OF COLLEGE PARK",
+    );
+    expect(normalizeName("COURTYARDS OF COLLEGE PARK CONDOS")).toBe(
+      "COURTYARDS OF COLLEGE PARK",
+    );
+  });
 });

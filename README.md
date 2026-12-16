@@ -31,7 +31,8 @@ Florida condo due-diligence **screening** tool for property flippers: public-rec
 | 21 | Re-run validation after matcher fixes | Done |
 | 22 | Report UX — scan-friendly outcome / attention | Done |
 | 23 | Milestone clarity (short copy, no duplicate Holds) | Done |
-| 24 | PDF scan parity (outcome / attention / checklist order) | In progress |
+| 24 | PDF scan parity (outcome / attention / checklist order) | Done |
+| 25 | Sunbiz depth (ASN/CONDOS normalize, condo-name keys, clearer misses) | In progress |
 
 **Data rules:** every field is `found`, `not_found`, or `unknown`. Missing data is never treated as safe. Each finding stores `value`, `source`, `sourceUrl`, and `retrievedAt`. Providers live under `lib/providers/*`; scoring under `lib/rules/*` (pure, no network).
 
@@ -71,8 +72,8 @@ Florida condo due-diligence **screening** tool for property flippers: public-rec
 
 ## Association standing / Sunbiz (PR 5)
 
-- Snapshot: `data/sunbiz/entities.json` — active Florida nonprofit corporations from the DOS quarterly `npcordata.zip`, filtered to names that match DBPR condo managing entities (~17k rows; officers omitted)
-- Provider: `lib/providers/sunbiz/standing.ts` — matches DBPR managing-entity name (ASSN/ASSOC ↔ ASSOCIATION)
+- Snapshot: `data/sunbiz/entities.json` — active Florida nonprofit corporations from the DOS quarterly `npcordata.zip`, filtered to names that match DBPR managing-entity **or condo project** names (~17k+ rows; officers omitted)
+- Provider: `lib/providers/sunbiz/standing.ts` — matches managing-entity / condo names (ASSN/ASSOC/ASN ↔ ASSOCIATION; CONDOS ↔ CONDO)
 - Pure mapper: `lib/rules/sunbiz-findings.ts` → `association_standing`
 - Refresh: `npm run refresh:sunbiz` (SFTP `sftp.floridados.gov` public account → `doc/quarterly/Non-Profit/npcordata.zip`; or `--zip` for a local copy)
 - Quarterly extracts are **active-only**. Absence → `not_found` with watch severity and a search.sunbiz.org link (may be inactive, renamed, or not a nonprofit) — never “non-compliant”

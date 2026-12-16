@@ -97,13 +97,19 @@ describe("buildSunbizStandingFinding", () => {
 
   it("explains active-only not_found without compliance wording", () => {
     const finding = buildSunbizStandingFinding(
-      base({ status: "not_found" }),
+      base({
+        status: "not_found",
+        queryName: "EXAMPLE ASSN INC",
+        snapshotAsOf: "2026-10-06",
+      }),
       now,
     );
     expect(finding.status).toBe("not_found");
     expect(finding.severity).toBe("watch");
     expect(finding.value?.toLowerCase()).toContain("not found among active");
+    expect(finding.value?.toLowerCase()).toContain("for-profit");
     expect(finding.value?.toLowerCase()).not.toMatch(/non-compliant|compliant/);
+    expect(finding.links?.[0]?.url).toContain("search.sunbiz.org");
   });
 
   it("stays unknown when snapshot is missing", () => {
