@@ -101,6 +101,14 @@ describe("renderReportPdf", () => {
     expect(pdfFilenameForReport(report)).toBe(
       "florida-condo-screening-40-alton-road-miami-beach-fl.pdf",
     );
+
+    const asText = pdfTextApprox(bytes);
+    expect(asText).toContain("Needs attention");
+    expect(asText).toContain("Document-request checklist");
+    expect(asText).toContain("FEMA flood zone");
+    // Scan parity: counts line + short Hold (not a raw statute dump).
+    expect(asText).toMatch(/watch/i);
+    expect(asText).toContain("Hold: FEMA flood zone is watch");
   });
 
   it("embeds an illustrative map snapshot when provided", async () => {

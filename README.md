@@ -30,7 +30,8 @@ Florida condo due-diligence **screening** tool for property flippers: public-rec
 | 20 | DBPR street-core address matching (no city false hits) | Done |
 | 21 | Re-run validation after matcher fixes | Done |
 | 22 | Report UX — scan-friendly outcome / attention | Done |
-| 23 | Milestone clarity (short copy, no duplicate Holds) | In progress |
+| 23 | Milestone clarity (short copy, no duplicate Holds) | Done |
+| 24 | PDF scan parity (outcome / attention / checklist order) | In progress |
 
 **Data rules:** every field is `found`, `not_found`, or `unknown`. Missing data is never treated as safe. Each finding stores `value`, `source`, `sourceUrl`, and `retrievedAt`. Providers live under `lib/providers/*`; scoring under `lib/rules/*` (pure, no network).
 
@@ -118,7 +119,7 @@ Florida condo due-diligence **screening** tool for property flippers: public-rec
 
 ## PDF export (PR 11)
 
-- Renderer: `lib/report/render-pdf.ts` (pdf-lib) — outcome, optional map snapshot, findings by category, checklist, shared disclaimer
+- Renderer: `lib/report/render-pdf.ts` (pdf-lib) — scan-friendly outcome (short reasons + counts), Needs attention, checklist, optional map snapshot, findings by category, shared disclaimer
 - API: `GET /api/report/pdf?address=...` — runs the same Florida-gated report builder, returns `application/pdf` (`includeMap: true`)
 - UI: **Download PDF** on [`/report`](./app/report/page.tsx) after a successful lookup
 - Rate-limited separately (20 / minute / client IP); fail-closed on invalid / out-of-state addresses
