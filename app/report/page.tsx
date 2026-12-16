@@ -22,6 +22,7 @@ import { OutcomeSummary } from "./components/OutcomeSummary";
 import { RecentLookups } from "./components/RecentLookups";
 import { ReportFooter } from "./components/ReportFooter";
 import { ReportMap } from "./components/ReportMap";
+import { ScreeningNotes } from "./components/ScreeningNotes";
 
 type ReportPageProps = {
   searchParams: Promise<{ address?: string }>;
@@ -189,6 +190,7 @@ export default async function ReportPage({ searchParams }: ReportPageProps) {
             checklist={report.checklist}
             address={report.address}
           />
+          <ScreeningNotes address={report.address} />
 
           {report.location ? (
             <ReportMap
