@@ -3,6 +3,12 @@
  * Florida DOR Statewide Cadastral only — no owner names returned.
  */
 
+import {
+  esriPolygonToGeoJson,
+  type EsriGeometry,
+  type MapPolygonGeoJson,
+} from "@/lib/map/esri-geojson";
+
 const CADASTRAL_FEATURE_SERVER =
   "https://services9.arcgis.com/Gh9awoU677aKree0/arcgis/rest/services/Florida_Statewide_Cadastral/FeatureServer";
 
@@ -370,7 +376,10 @@ async function queryPoint(
   lat: number,
   lon: number,
   timeoutMs: number,
-): Promise<Array<{ attributes?: ParcelAttributes }>> {
+  options: { returnGeometry?: boolean } = {},
+): Promise<
+  Array<{ attributes?: ParcelAttributes; geometry?: EsriGeometry }>
+> {
   const geometry = JSON.stringify({
     x: lon,
     y: lat,
@@ -384,7 +393,15 @@ async function queryPoint(
   url.searchParams.set("outSR", "4326");
   url.searchParams.set("spatialRel", "esriSpatialRelIntersects");
   url.searchParams.set("outFields", OUT_FIELDS);
-  url.searchParams.set("returnGeometry", "false");
+  url.searchParams.set(
+    "returnGeometry",
+    options.returnGeometry ? "true" : "false",
+  );
+  // Cadastral polygons are Z/M-enabled; strip them or the query often 400s.
+  if (options.returnGeometry) {
+    url.searchParams.set("returnZ", "false");
+    url.searchParams.set("returnM", "false");
+  }
   url.searchParams.set("f", "json");
 
   const response = await fetchWithTimeout(url.toString(), timeoutMs);
@@ -396,7 +413,7 @@ async function queryPoint(
 
   let data: {
     error?: { message?: string };
-    features?: Array<{ attributes?: ParcelAttributes }>;
+    features?: Array<{ attributes?: ParcelAttributes; geometry?: EsriGeometry }>;
   };
   try {
     data = await response.json();
@@ -436,4 +453,41 @@ export async function lookupParcelBuildingFacts(
   throw new ParcelProviderError(
     "No Florida parcel record was found for this location.",
   );
+}
+
+/**
+ * Soft map helper: intersecting DOR cadastral parcel polygon as GeoJSON.
+ * Never throws — returns null on any failure (report map is best-effort).
+ */
+export async function lookupParcelPolygon(
+  lat: number,
+  lon: number,
+  timeoutMs = DEFAULT_TIMEOUT_MS,
+): Promise<MapPolygonGeoJson | null> {
+  try {
+    const layerId = await findCadastralLayerId(timeoutMs);
+    for (const [dx, dy] of OFFSETS) {
+      const features = await queryPoint(
+        layerId,
+        lat + dy,
+        lon + dx,
+        timeoutMs,
+        { returnGeometry: true },
+      );
+      const usable = features.filter(
+        (f) => f.attributes && isUsableParcel(f.attributes),
+      );
+      usable.sort(
+        (a, b) =>
+          scoreParcel(b.attributes!) - scoreParcel(a.attributes!),
+      );
+      const best = usable[0];
+      if (!best) continue;
+      const geo = esriPolygonToGeoJson(best.geometry);
+      if (geo) return geo;
+    }
+    return null;
+  } catch {
+    return null;
+  }
 }

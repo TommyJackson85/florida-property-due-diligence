@@ -21,7 +21,8 @@ Florida condo due-diligence **screening** tool for property flippers: public-rec
 | 11 | PDF export | Done |
 | 12 | Validation run on real buildings | Done |
 | 13 | Collapsed environmental context on `/report` | Done |
-| 14 | Small Leaflet map on `/report` (pin + flood zone) | In progress |
+| 14 | Small Leaflet map on `/report` (pin + flood zone) | Done |
+| 15 | Parcel boundary outline on report map | In progress |
 
 **Data rules:** every field is `found`, `not_found`, or `unknown`. Missing data is never treated as safe. Each finding stores `value`, `source`, `sourceUrl`, and `retrievedAt`. Providers live under `lib/providers/*`; scoring under `lib/rules/*` (pure, no network).
 
@@ -143,6 +144,13 @@ Latest run outcomes were all **Hold** for in-state screens (SFHA watches and/or 
 - Tile URL / attribution: `NEXT_PUBLIC_MAP_TILE_URL` and `NEXT_PUBLIC_MAP_ATTRIBUTION` (see `.env.example`; defaults to Esri World Street Map — OSM is often blocked by privacy extensions)
 - Zoom / pan only; map render failures show a short fallback so findings and outcome still render
 - Illustrative only — not a flood determination; FEMA attribution / non-endorsement still apply via the report footer
+
+## Parcel boundary on map (PR 15)
+
+- Soft DOR cadastral polygon: `lookupParcelPolygon` in `lib/providers/parcel.ts` (same point + offset probes as building facts; `returnZ/M=false`)
+- Shared Esri → GeoJSON helper: `lib/map/esri-geojson.ts`
+- Report field: `parcelGeometry` — teal outline on the map; failures stay `null` and never abort the report
+- Map frames to the parcel when present (tighter than the flood zone)
 
 ## Legacy GIS property check
 
