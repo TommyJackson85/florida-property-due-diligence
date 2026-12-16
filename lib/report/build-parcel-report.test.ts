@@ -435,6 +435,23 @@ describe("buildParcelReport env isolation", () => {
     expect(result.report.wetlandGeometry?.type).toBe("Polygon");
   });
 
+  it("infers ≥3 stories and a non-conditional milestone when SIRS is found", async () => {
+    const result = await buildParcelReport("40 Alton Road, Miami Beach, FL", {
+      deadlineMs: 2_000,
+      envLookupTimeoutMs: 200,
+    });
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    const stories = result.report.findings.find((f) => f.key === "stories");
+    const milestone = result.report.findings.find(
+      (f) => f.key === "milestone_inspection",
+    );
+    expect(stories?.status).toBe("found");
+    expect(stories?.value?.toLowerCase()).toMatch(/at least 3|inferred/);
+    expect(milestone?.status).toBe("found");
+    expect(milestone?.value?.toLowerCase()).not.toMatch(/^if the building/);
+  });
+
   it("keeps the report when map polygon lookups return null", async () => {
     lookupFloodZonePolygon.mockResolvedValue(null);
     lookupParcelPolygon.mockResolvedValue(null);

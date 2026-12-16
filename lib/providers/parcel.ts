@@ -167,7 +167,10 @@ export type ParcelBuildingFacts = {
   yearBuilt: number | null;
   /** Effective year built when present (not used as a substitute story count). */
   effectiveYearBuilt: number | null;
-  /** Always null — statewide cadastral has no stories field. */
+  /**
+   * Habitable story count when published (statewide cadastral currently has
+   * no stories field — usually null; SIRS / resolveStories may fill the Finding).
+   */
   stories: number | null;
   dorUseCode: string | null;
   dorUseLabel: string | null;

@@ -72,11 +72,17 @@ export function buildDocumentChecklist(findings: Finding[]): ChecklistItem[] {
   }
 
   const stories = byKey.get("stories");
-  if (stories && stories.status !== "found") {
+  if (
+    stories &&
+    (stories.status !== "found" ||
+      /exact count|inferred/i.test(stories.value ?? ""))
+  ) {
     pushUnique(items, seen, {
       id: "story_count",
       label: "Confirm habitable story count (building plans, appraisal, or seller affidavit)",
-      reason: `${stories.label}: ${stories.status}`,
+      reason: `${stories.label}: ${stories.status}${
+        stories.value ? ` — ${stories.value}` : ""
+      }`,
     });
   }
 

@@ -59,6 +59,7 @@ import {
   WetlandsError,
 } from "@/lib/wetlands";
 import { buildDocumentChecklist } from "@/lib/rules/checklist";
+import { resolveStories } from "@/lib/rules/stories";
 import {
   buildDbprFindings,
   mergeDbprFindings,
@@ -472,6 +473,17 @@ async function assembleCoreParcelReport(
 
   const parcelFindings = buildParcelFindings(facts);
   const dbprFindings = buildDbprFindings(condo, sirs);
+  const storiesResolved = resolveStories({
+    parcelStories: facts.stories,
+    parcelSource: facts.source,
+    parcelSourceUrl: facts.sourceUrl,
+    retrievedAt: facts.retrievedAt,
+    sirs,
+  });
+  // Prefer SIRS-derived / resolved stories over the cadastral unknown stub.
+  const parcelFindingsWithStories = parcelFindings.map((f) =>
+    f.key === "stories" ? storiesResolved.finding : f,
+  );
   const sunbizFinding = sunbizResult.ok
     ? buildSunbizStandingFinding(sunbizResult.value)
     : null;
@@ -489,15 +501,14 @@ async function assembleCoreParcelReport(
   const milestone = buildMilestoneFinding({
     yearBuilt: facts.yearBuilt,
     declarationYear: parseDeclarationYear(condo.match?.recordedDate),
-    // Statewide cadastral has no stories field — stay conditional.
-    storiesAtLeastThree: facts.stories != null ? facts.stories >= 3 : null,
+    storiesAtLeastThree: storiesResolved.storiesAtLeastThree,
     isCondoOrCoop,
     retrievedAt: facts.retrievedAt,
   });
 
   let findings: Finding[] = mergeParcelFindings(
     buildSkeletonFindings(facts.retrievedAt),
-    parcelFindings,
+    parcelFindingsWithStories,
   );
   findings = mergeDbprFindings(findings, dbprFindings);
   findings = mergeMilestoneFinding(findings, milestone);
