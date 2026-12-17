@@ -63,7 +63,8 @@ Numbers are **GitHub pull request** numbers (not a separate sequence).
 | 82 | Needs-attention strip for low-confidence findings | Done |
 | 83 | Snapshot freshness warnings (DBPR / Sunbiz) | Done |
 | 84 | Table/CSV export: evidence + audit fields | Done |
-| 85 | Geocode matched-address confirmation | In progress |
+| 85 | Geocode matched-address confirmation | Done |
+| 86 | Copy report ID + content hash | In progress |
 
 **Data rules:** every field is `found`, `not_found`, or `unknown`. Missing data is never treated as safe. Each finding stores `value`, `source`, `sourceUrl`, and `retrievedAt`. Providers live under `lib/providers/*`; scoring under `lib/rules/*` (pure, no network).
 
@@ -160,6 +161,11 @@ Numbers are **GitHub pull request** numbers (not a separate sequence).
 - `Report.geocode` stores query vs Census-matched address + provenance
 - Pure helper: `lib/report/geocode-match.ts` — soft compare; confirmation copy never claims title/survey verification
 - Shown under the report address (UI + PDF); highlights when the entered string differs from the match
+
+## Copy report ID (GH #86)
+
+- Pure helper: `lib/report/copy-report-id.ts` — clipboard text with report ID, address, rules version, content hash
+- Audit trail **Copy ID** button (device clipboard; print-hidden) — provenance for notes/tickets, not a live re-run link
 
 ## Evacuation zone + wind design (GH #78)
 
