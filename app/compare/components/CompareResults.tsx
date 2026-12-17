@@ -10,6 +10,7 @@ import type {
 import { buildReportSharePath } from "@/lib/report/share-link";
 import { CompareScrollTable } from "./CompareScrollTable";
 import { CopyCompareLink } from "./CopyCompareLink";
+import { DownloadCompareCsv } from "./DownloadCompareCsv";
 
 const OUTCOME_CLASS: Record<ScreeningOutcome, string> = {
   continue: "text-ok",
@@ -68,8 +69,12 @@ export function CompareResults({ left, right, rows }: CompareResultsProps) {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-muted">
           Share re-runs both live lookups — addresses only, no notes or marks.
+          CSV keeps both report IDs and content hashes for audit notes.
         </p>
-        <CopyCompareLink addressA={left.address} addressB={right.address} />
+        <div className="flex flex-wrap gap-2">
+          <DownloadCompareCsv left={left} right={right} rows={rows} />
+          <CopyCompareLink addressA={left.address} addressB={right.address} />
+        </div>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">

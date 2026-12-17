@@ -85,6 +85,9 @@ describe("compare-summary", () => {
     expect(left.outcomeLabel).toBe("Hold");
     expect(right.outcomeLabel).toBe("Pass");
     expect(left.reportId).toBe("scr_test_compare");
+    expect(left.rulesVersion).toBe("1.0.0");
+    expect(left.contentHash).toBe("0".repeat(64));
+    expect(left.snapshotsLine).toBe("none recorded");
     expect(left.lowConfidenceCount).toBe(0);
 
     const rows = buildCompareRows(left, right);
