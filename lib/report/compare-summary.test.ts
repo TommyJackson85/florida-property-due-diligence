@@ -92,11 +92,13 @@ describe("compare-summary", () => {
     expect(left.freshnessAlerts[0]).toContain("not loaded");
     expect(left.geocodeMatch.label).toBe("unknown (no geocode)");
     expect(left.lowConfidenceCount).toBe(0);
+    expect(left.attentionLabels).toEqual(["Flood zone"]);
 
     const rows = buildCompareRows(left, right);
     const outcome = rows.find((r) => r.key === "outcome");
     const reportId = rows.find((r) => r.key === "report_id");
     const needsConfirm = rows.find((r) => r.key === "needs_confirmation");
+    const needsAttention = rows.find((r) => r.key === "needs_attention");
     const snapshotAlerts = rows.find((r) => r.key === "snapshot_alerts");
     const geocode = rows.find((r) => r.key === "geocode_match");
     const flood = rows.find((r) => r.key === "flood_zone");
@@ -105,6 +107,9 @@ describe("compare-summary", () => {
     expect(outcome?.differs).toBe(true);
     expect(reportId?.left).toBe("scr_test_compare");
     expect(needsConfirm?.left).toBe("0");
+    expect(needsAttention?.left).toBe("1");
+    expect(needsAttention?.right).toBe("0");
+    expect(needsAttention?.differs).toBe(true);
     expect(snapshotAlerts?.left).toBe("3");
     expect(geocode?.left).toBe("unknown (no geocode)");
     expect(flood?.left).toBe("AE");
@@ -112,6 +117,26 @@ describe("compare-summary", () => {
     expect(flood?.differs).toBe(true);
     expect(checklist?.left).toBe("1");
     expect(checklist?.right).toBe("2");
+  });
+
+  it("includes low-confidence findings in compare attention labels", () => {
+    const side = buildCompareSideSummary(
+      report({
+        address: "A St, Miami, FL",
+        findings: [
+          finding({
+            key: "sirs_filing",
+            label: "SIRS filing",
+            category: "reserves",
+            status: "unknown",
+            value: "Ambiguous name match",
+            matchConfidence: "low",
+          }),
+        ],
+      }),
+    );
+    expect(side.attentionLabels).toContain("SIRS filing");
+    expect(side.lowConfidenceCount).toBe(1);
   });
 
   it("flags geocode query vs match differences on compare sides", () => {

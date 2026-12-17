@@ -219,6 +219,13 @@ export function buildCompareRows(
       differs: left.lowConfidenceCount !== right.lowConfidenceCount,
     },
     {
+      key: "needs_attention",
+      label: "Needs attention",
+      left: String(left.attentionLabels.length),
+      right: String(right.attentionLabels.length),
+      differs: left.attentionLabels.length !== right.attentionLabels.length,
+    },
+    {
       key: "snapshot_alerts",
       label: "Snapshot alerts",
       left: String(left.freshnessAlerts.length),

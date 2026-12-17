@@ -40,6 +40,7 @@ describe("compare-export", () => {
       lowConfidenceCount: 1,
       snapshotsLine: "DBPR condo 2026-12-01",
       freshnessAlerts: ["DBPR SIRS snapshot not loaded — refresh local extracts"],
+      attentionLabels: ["SIRS filing", "Flood zone"],
     });
     const right = side({
       address: "B St, Miami, FL",
@@ -71,6 +72,7 @@ describe("compare-export", () => {
     expect(csv).toContain("# Report ID B: scr_b");
     expect(csv).toContain("# Content hash A: hash_a");
     expect(csv).toContain("# Needs confirmation A: 1");
+    expect(csv).toContain("# Needs attention A: 2");
     expect(csv).toContain("# Snapshot alerts A: 1");
     expect(csv).toContain("# Geocode match A: matched (not a survey)");
     expect(csv).toContain("# Snapshots A: DBPR condo 2026-12-01");

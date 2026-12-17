@@ -69,7 +69,8 @@ Numbers are **GitHub pull request** numbers (not a separate sequence).
 | 88 | Compare CSV export (audit + differs) | Done |
 | 89 | Compare: snapshot freshness alerts | Done |
 | 90 | Copy compare report IDs + hashes | Done |
-| 91 | Compare: geocode match confirmation | In progress |
+| 91 | Compare: geocode match confirmation | Done |
+| 92 | Compare: needs-attention strip | In progress |
 
 **Data rules:** every field is `found`, `not_found`, or `unknown`. Missing data is never treated as safe. Each finding stores `value`, `source`, `sourceUrl`, and `retrievedAt`. Providers live under `lib/providers/*`; scoring under `lib/rules/*` (pure, no network).
 
@@ -200,6 +201,12 @@ Numbers are **GitHub pull request** numbers (not a separate sequence).
 - Compare side summaries reuse `geocodeConfirmationLines` — query vs Census match never claimed as title/survey verified
 - Compare table **Geocode match** metric; CSV header includes match labels
 - Side headers show confirmation lines (or unknown when geocode is absent)
+
+## Compare needs-attention (GH #92)
+
+- Compare side headers list `attentionLabels` (watches, red flags, low confidence, material not-found) so confirmation work is not buried
+- Compare table **Needs attention** metric; CSV header includes attention counts
+- Caps the visible list at five labels with a pointer to the full report
 
 ## Evacuation zone + wind design (GH #78)
 
