@@ -6,6 +6,7 @@ import {
   compareRulesVersionMismatchNote,
   countCompareDiffers,
   filterCompareRows,
+  shortenContentHash,
 } from "./compare-summary";
 
 function finding(
@@ -101,6 +102,7 @@ describe("compare-summary", () => {
     const outcome = rows.find((r) => r.key === "outcome");
     const reportId = rows.find((r) => r.key === "report_id");
     const rulesVersion = rows.find((r) => r.key === "rules_version");
+    const contentHash = rows.find((r) => r.key === "content_hash");
     const needsConfirm = rows.find((r) => r.key === "needs_confirmation");
     const needsAttention = rows.find((r) => r.key === "needs_attention");
     const snapshotAlerts = rows.find((r) => r.key === "snapshot_alerts");
@@ -112,6 +114,8 @@ describe("compare-summary", () => {
     expect(reportId?.left).toBe("scr_test_compare");
     expect(rulesVersion?.left).toBe("1.0.0");
     expect(rulesVersion?.differs).toBe(false);
+    expect(contentHash?.left).toBe(shortenContentHash("0".repeat(64)));
+    expect(contentHash?.differs).toBe(false);
     expect(needsConfirm?.left).toBe("0");
     expect(needsAttention?.left).toBe("1");
     expect(needsAttention?.right).toBe("0");
@@ -124,6 +128,34 @@ describe("compare-summary", () => {
     expect(checklist?.left).toBe("1");
     expect(checklist?.right).toBe("2");
     expect(compareRulesVersionMismatchNote(left, right)).toBeNull();
+  });
+
+  it("shortens content hashes for compare display", () => {
+    expect(shortenContentHash("abcdef0123456789")).toBe("abcdef01…");
+    expect(shortenContentHash("abc")).toBe("abc");
+    expect(shortenContentHash("")).toBe("(none)");
+  });
+
+  it("marks content hash rows when hashes differ", () => {
+    const left = buildCompareSideSummary(
+      report({ address: "A St, Miami, FL" }),
+    );
+    const right = buildCompareSideSummary(
+      report({
+        address: "B St, Miami, FL",
+        audit: {
+          rulesVersion: "1.0.0",
+          snapshots: { dbprCondo: null, dbprSirs: null, sunbiz: null },
+          contentHash: "f".repeat(64),
+          generatedAt: "2026-12-16T00:00:00.000Z",
+        },
+      }),
+    );
+    const row = buildCompareRows(left, right).find(
+      (r) => r.key === "content_hash",
+    );
+    expect(row?.differs).toBe(true);
+    expect(row?.right).toBe(shortenContentHash("f".repeat(64)));
   });
 
   it("filters compare rows to differs-only when requested", () => {

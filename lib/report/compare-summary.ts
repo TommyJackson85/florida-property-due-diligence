@@ -198,6 +198,13 @@ export function buildCompareRows(
       differs: left.rulesVersion !== right.rulesVersion,
     },
     {
+      key: "content_hash",
+      label: "Content hash",
+      left: shortenContentHash(left.contentHash),
+      right: shortenContentHash(right.contentHash),
+      differs: left.contentHash !== right.contentHash,
+    },
+    {
       key: "geocode_match",
       label: "Geocode match",
       left: left.geocodeMatch.label,
@@ -275,6 +282,14 @@ export function buildCompareRows(
   });
 
   return [...metricRows, ...findingRows];
+}
+
+/** Short display for content hashes in compare cells / headers. */
+export function shortenContentHash(hash: string, head = 8): string {
+  const trimmed = hash.trim();
+  if (!trimmed) return "(none)";
+  if (trimmed.length <= head) return trimmed;
+  return `${trimmed.slice(0, head)}…`;
 }
 
 /**

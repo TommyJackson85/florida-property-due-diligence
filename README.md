@@ -72,7 +72,8 @@ Numbers are **GitHub pull request** numbers (not a separate sequence).
 | 91 | Compare: geocode match confirmation | Done |
 | 92 | Compare: needs-attention strip | Done |
 | 93 | Compare: rules version mismatch | Done |
-| 94 | Compare: differs-only table filter | In progress |
+| 94 | Compare: differs-only table filter | Done |
+| 95 | Compare: content hash metric | In progress |
 
 **Data rules:** every field is `found`, `not_found`, or `unknown`. Missing data is never treated as safe. Each finding stores `value`, `source`, `sourceUrl`, and `retrievedAt`. Providers live under `lib/providers/*`; scoring under `lib/rules/*` (pure, no network).
 
@@ -220,6 +221,11 @@ Numbers are **GitHub pull request** numbers (not a separate sequence).
 - Pure helpers `filterCompareRows` / `countCompareDiffers`
 - Compare table checkbox **Differs only** — matching rows stay available when off; equal never means safe
 - Empty state reminds reviewers to open each full report when nothing differs
+
+## Compare content hash (GH #95)
+
+- Compare table **Content hash** metric (short display via `shortenContentHash`); side headers show the truncated hash
+- Full hashes remain in CSV / Copy report IDs — short form is for scanability only
 
 ## Evacuation zone + wind design (GH #78)
 
