@@ -1,0 +1,155 @@
+/**
+ * Pure helpers for tabular / CSV export of a screening report.
+ * CSV opens in Excel; unknown / not found stay explicit — never cleared.
+ */
+
+import {
+  CATEGORY_LABELS,
+  FINDING_CATEGORIES,
+  OUTCOME_LABELS,
+  type Finding,
+  type Report,
+} from "@/lib/types/report";
+
+export type ReportTableRow = {
+  section: string;
+  category: string;
+  key: string;
+  label: string;
+  status: string;
+  value: string;
+  severity: string;
+  source: string;
+  sourceUrl: string;
+};
+
+const CSV_HEADERS = [
+  "section",
+  "category",
+  "key",
+  "label",
+  "status",
+  "value",
+  "severity",
+  "source",
+  "sourceUrl",
+] as const;
+
+function findingRows(findings: Finding[]): ReportTableRow[] {
+  const byCategory = new Map(
+    FINDING_CATEGORIES.map((c) => [c, [] as Finding[]]),
+  );
+  for (const finding of findings) {
+    const bucket = byCategory.get(finding.category);
+    if (bucket) bucket.push(finding);
+    else {
+      // Unknown category — still export rather than drop.
+      const rows = byCategory.get("entity") ?? [];
+      rows.push(finding);
+    }
+  }
+
+  const rows: ReportTableRow[] = [];
+  for (const category of FINDING_CATEGORIES) {
+    for (const finding of byCategory.get(category) ?? []) {
+      rows.push({
+        section: "finding",
+        category: CATEGORY_LABELS[category],
+        key: finding.key,
+        label: finding.label,
+        status: finding.status,
+        value: finding.value?.trim() || "",
+        severity: finding.severity,
+        source: finding.source,
+        sourceUrl: finding.sourceUrl,
+      });
+    }
+  }
+  return rows;
+}
+
+/**
+ * Flatten report findings + checklist into export rows.
+ * Checklist items use status "request" (document request — not clearance).
+ */
+export function buildReportTableRows(report: Report): ReportTableRow[] {
+  const findings = findingRows(report.findings);
+  const checklist = report.checklist.map((item) => ({
+    section: "checklist",
+    category: "Document request",
+    key: item.id,
+    label: item.label,
+    status: "request",
+    value: item.reason?.trim() || "",
+    severity: "info",
+    source: "checklist",
+    sourceUrl: "",
+  }));
+  return [...findings, ...checklist];
+}
+
+export function escapeCsvCell(value: string): string {
+  if (/[",\n\r]/.test(value)) {
+    return `"${value.replace(/"/g, '""')}"`;
+  }
+  return value;
+}
+
+export type ReportCsvMeta = {
+  address: string;
+  outcome: string;
+  outcomeReasons: string[];
+};
+
+/**
+ * Build a UTF-8 CSV (with BOM) suitable for Excel.
+ * Leading comment rows carry address / outcome context.
+ */
+export function serializeReportCsv(
+  rows: ReportTableRow[],
+  meta: ReportCsvMeta,
+): string {
+  const lines: string[] = [
+    `# Florida condo screening export`,
+    `# Address: ${meta.address}`,
+    `# Outcome: ${meta.outcome}`,
+    `# Reasons: ${meta.outcomeReasons.join(" | ") || "(none)"}`,
+    `# Note: unknown / not found / request are never clearance`,
+    CSV_HEADERS.join(","),
+  ];
+
+  for (const row of rows) {
+    lines.push(
+      [
+        row.section,
+        row.category,
+        row.key,
+        row.label,
+        row.status,
+        row.value,
+        row.severity,
+        row.source,
+        row.sourceUrl,
+      ]
+        .map((cell) => escapeCsvCell(cell))
+        .join(","),
+    );
+  }
+
+  // BOM helps Excel treat UTF-8 correctly on Windows.
+  return `\uFEFF${lines.join("\r\n")}\r\n`;
+}
+
+export function reportCsvFilename(address: string): string {
+  const slug = address
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "")
+    .slice(0, 60);
+  return `florida-screening-${slug || "report"}.csv`;
+}
+
+export function outcomeLabelForCsv(report: Report): string {
+  return OUTCOME_LABELS[report.outcome];
+}

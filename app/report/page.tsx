@@ -20,6 +20,7 @@ import { EnvironmentalSection } from "./components/EnvironmentalSection";
 import { OutcomeSummary } from "./components/OutcomeSummary";
 import { ReportFooter } from "./components/ReportFooter";
 import { ReportMap } from "./components/ReportMap";
+import { ReportViewTabs } from "./components/ReportViewTabs";
 import { ScreeningLookupShell } from "./components/ScreeningLookupShell";
 import { ScreeningNotes } from "./components/ScreeningNotes";
 
@@ -173,36 +174,43 @@ export default async function ReportPage({ searchParams }: ReportPageProps) {
               </div>
             </div>
 
-            <OutcomeSummary summary={scan} />
-            <AttentionSection findings={scan.attention} />
-            <ChecklistSection
-              checklist={report.checklist}
-              address={report.address}
+            <ReportViewTabs
+              report={report}
+              reportView={
+                <>
+                  <OutcomeSummary summary={scan} />
+                  <AttentionSection findings={scan.attention} />
+                  <ChecklistSection
+                    checklist={report.checklist}
+                    address={report.address}
+                  />
+                  <ScreeningNotes address={report.address} />
+
+                  {report.location ? (
+                    <ReportMap
+                      location={report.location}
+                      floodZoneGeometry={report.floodZoneGeometry ?? null}
+                      parcelGeometry={report.parcelGeometry ?? null}
+                      evacZoneGeometry={report.evacZoneGeometry ?? null}
+                      wetlandGeometry={report.wetlandGeometry ?? null}
+                    />
+                  ) : null}
+
+                  <div className="mt-6 space-y-5">
+                    {PRIMARY_FINDING_CATEGORIES.map((category) => (
+                      <CategorySection
+                        key={category}
+                        category={category}
+                        findings={grouped[category]}
+                      />
+                    ))}
+                    <EnvironmentalSection findings={grouped.environmental} />
+                  </div>
+
+                  <ReportFooter />
+                </>
+              }
             />
-            <ScreeningNotes address={report.address} />
-
-            {report.location ? (
-              <ReportMap
-                location={report.location}
-                floodZoneGeometry={report.floodZoneGeometry ?? null}
-                parcelGeometry={report.parcelGeometry ?? null}
-                evacZoneGeometry={report.evacZoneGeometry ?? null}
-                wetlandGeometry={report.wetlandGeometry ?? null}
-              />
-            ) : null}
-
-            <div className="mt-6 space-y-5">
-              {PRIMARY_FINDING_CATEGORIES.map((category) => (
-                <CategorySection
-                  key={category}
-                  category={category}
-                  findings={grouped[category]}
-                />
-              ))}
-              <EnvironmentalSection findings={grouped.environmental} />
-            </div>
-
-            <ReportFooter />
           </article>
         )}
       </ScreeningLookupShell>
