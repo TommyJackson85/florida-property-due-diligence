@@ -84,17 +84,43 @@ describe("compare-summary", () => {
 
     expect(left.outcomeLabel).toBe("Hold");
     expect(right.outcomeLabel).toBe("Pass");
+    expect(left.reportId).toBe("scr_test_compare");
+    expect(left.lowConfidenceCount).toBe(0);
 
     const rows = buildCompareRows(left, right);
     const outcome = rows.find((r) => r.key === "outcome");
+    const reportId = rows.find((r) => r.key === "report_id");
+    const needsConfirm = rows.find((r) => r.key === "needs_confirmation");
     const flood = rows.find((r) => r.key === "flood_zone");
     const checklist = rows.find((r) => r.key === "checklist");
 
     expect(outcome?.differs).toBe(true);
+    expect(reportId?.left).toBe("scr_test_compare");
+    expect(needsConfirm?.left).toBe("0");
     expect(flood?.left).toBe("AE");
     expect(flood?.right).toBe("X");
     expect(flood?.differs).toBe(true);
     expect(checklist?.left).toBe("1");
     expect(checklist?.right).toBe("2");
+  });
+
+  it("surfaces low-confidence needs confirmation on finding cells", () => {
+    const side = buildCompareSideSummary(
+      report({
+        address: "A St, Miami, FL",
+        findings: [
+          finding({
+            key: "sirs_filing",
+            label: "SIRS filing",
+            category: "reserves",
+            status: "unknown",
+            value: "Ambiguous name match",
+            matchConfidence: "low",
+          }),
+        ],
+      }),
+    );
+    expect(side.lowConfidenceCount).toBe(1);
+    expect(side.findings.sirs_filing?.display).toContain("needs confirmation");
   });
 });

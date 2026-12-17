@@ -28,10 +28,12 @@ export type CompareFindingCell = {
   status: Finding["status"];
   value: string | null;
   display: string;
+  matchConfidence: Finding["matchConfidence"] | null;
 };
 
 export type CompareSideSummary = {
   address: string;
+  reportId: string;
   outcome: ScreeningOutcome;
   outcomeLabel: string;
   primaryReasons: string[];
@@ -40,6 +42,7 @@ export type CompareSideSummary = {
   redFlagCount: number;
   unknownCount: number;
   notFoundCount: number;
+  lowConfidenceCount: number;
   checklistCount: number;
   findings: Record<string, CompareFindingCell>;
 };
@@ -54,19 +57,38 @@ export type CompareRow = {
 
 function findingCell(finding: Finding | undefined): CompareFindingCell {
   if (!finding) {
-    return { status: "unknown", value: null, display: "unknown (not in report)" };
+    return {
+      status: "unknown",
+      value: null,
+      display: "unknown (not in report)",
+      matchConfidence: null,
+    };
   }
+  const confidence = finding.matchConfidence ?? null;
+  const confidenceSuffix =
+    confidence === "low" ? " · needs confirmation" : "";
   if (finding.status === "found") {
     return {
       status: "found",
       value: finding.value,
-      display: finding.value?.trim() || "found",
+      display: `${finding.value?.trim() || "found"}${confidenceSuffix}`,
+      matchConfidence: confidence,
     };
   }
   if (finding.status === "not_found") {
-    return { status: "not_found", value: null, display: "not found" };
+    return {
+      status: "not_found",
+      value: null,
+      display: `not found${confidenceSuffix}`,
+      matchConfidence: confidence,
+    };
   }
-  return { status: "unknown", value: null, display: "unknown" };
+  return {
+    status: "unknown",
+    value: finding.value,
+    display: `${finding.value?.trim() || "unknown"}${confidenceSuffix}`,
+    matchConfidence: confidence,
+  };
 }
 
 function findingsByKey(report: Report): Map<string, Finding> {
@@ -82,6 +104,7 @@ export function buildCompareSideSummary(report: Report): CompareSideSummary {
   }
   return {
     address: report.address,
+    reportId: report.reportId,
     outcome: scan.outcome,
     outcomeLabel: OUTCOME_LABELS[scan.outcome],
     primaryReasons: scan.primaryReasons,
@@ -90,6 +113,7 @@ export function buildCompareSideSummary(report: Report): CompareSideSummary {
     redFlagCount: scan.redFlagCount,
     unknownCount: scan.unknownCount,
     notFoundCount: scan.notFoundCount,
+    lowConfidenceCount: scan.lowConfidenceCount,
     checklistCount: scan.checklistCount,
     findings,
   };
@@ -108,6 +132,13 @@ export function buildCompareRows(
       differs: left.outcome !== right.outcome,
     },
     {
+      key: "report_id",
+      label: "Report ID",
+      left: left.reportId,
+      right: right.reportId,
+      differs: left.reportId !== right.reportId,
+    },
+    {
       key: "red_flags",
       label: "Red flags",
       left: String(left.redFlagCount),
@@ -120,6 +151,13 @@ export function buildCompareRows(
       left: String(left.watchCount),
       right: String(right.watchCount),
       differs: left.watchCount !== right.watchCount,
+    },
+    {
+      key: "needs_confirmation",
+      label: "Needs confirmation",
+      left: String(left.lowConfidenceCount),
+      right: String(right.lowConfidenceCount),
+      differs: left.lowConfidenceCount !== right.lowConfidenceCount,
     },
     {
       key: "unknowns",

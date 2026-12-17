@@ -34,6 +34,13 @@ function SideHeader({ side }: { side: CompareSideSummary }) {
         {OUTCOME_LABELS[side.outcome]}
       </p>
       <p className="mt-1 text-sm font-medium text-foreground">{side.address}</p>
+      <p className="mt-1 font-mono text-xs text-muted">{side.reportId}</p>
+      {side.lowConfidenceCount > 0 ? (
+        <p className="mt-1 text-xs font-medium text-accent">
+          {side.lowConfidenceCount} need
+          {side.lowConfidenceCount === 1 ? "s" : ""} confirmation
+        </p>
+      ) : null}
       {href ? (
         <p className="mt-1 text-sm">
           <Link
