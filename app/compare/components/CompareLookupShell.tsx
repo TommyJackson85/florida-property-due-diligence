@@ -10,12 +10,30 @@ import {
 import { useRouter } from "next/navigation";
 import { MAX_ADDRESS_LENGTH } from "@/lib/guardrails/address";
 import {
+  buildCompareDevicePicks,
+  compareDevicePickTitle,
+  type CompareDevicePick,
+} from "@/lib/report/compare-device-picks";
+import {
   normalizeRecentAddress,
   parseRecentLookups,
   RECENT_LOOKUPS_STORAGE_KEY,
-  type RecentLookup,
 } from "@/lib/report/recent-lookups";
+import {
+  parseSavedScreenings,
+  SAVED_SCREENINGS_STORAGE_KEY,
+} from "@/lib/report/saved-screenings";
+import {
+  OUTCOME_LABELS,
+  type ScreeningOutcome,
+} from "@/lib/types/report";
 import { CompareLoadingStatus } from "./CompareLoadingStatus";
+
+const OUTCOME_CLASS: Record<ScreeningOutcome, string> = {
+  continue: "text-ok",
+  hold: "text-accent",
+  pass: "text-danger",
+};
 
 type CompareLookupShellProps = {
   defaultA?: string;
@@ -23,12 +41,17 @@ type CompareLookupShellProps = {
   children: ReactNode;
 };
 
-function readRecent(): RecentLookup[] {
+function readDevicePicks(): CompareDevicePick[] {
   if (typeof window === "undefined") return [];
   try {
-    return parseRecentLookups(
-      window.localStorage.getItem(RECENT_LOOKUPS_STORAGE_KEY),
-    );
+    return buildCompareDevicePicks({
+      saved: parseSavedScreenings(
+        window.localStorage.getItem(SAVED_SCREENINGS_STORAGE_KEY),
+      ),
+      recent: parseRecentLookups(
+        window.localStorage.getItem(RECENT_LOOKUPS_STORAGE_KEY),
+      ),
+    });
   } catch {
     return [];
   }
@@ -47,7 +70,7 @@ export function CompareLookupShell({
   } | null>(null);
   const [addressA, setAddressA] = useState(defaultA);
   const [addressB, setAddressB] = useState(defaultB);
-  const [recent, setRecent] = useState<RecentLookup[]>([]);
+  const [picks, setPicks] = useState<CompareDevicePick[]>([]);
 
   useEffect(() => {
     setAddressA(defaultA);
@@ -55,7 +78,7 @@ export function CompareLookupShell({
   }, [defaultA, defaultB]);
 
   useEffect(() => {
-    setRecent(readRecent());
+    setPicks(readDevicePicks());
   }, []);
 
   useEffect(() => {
@@ -86,6 +109,12 @@ export function CompareLookupShell({
     startCompare(addressA, addressB);
   }
 
+  function fillSide(side: "a" | "b", address: string) {
+    if (isPending) return;
+    if (side === "a") setAddressA(address);
+    else setAddressB(address);
+  }
+
   const showLoading = Boolean(isPending && pendingPair);
 
   return (
@@ -100,7 +129,7 @@ export function CompareLookupShell({
               type="text"
               value={addressA}
               onChange={(e) => setAddressA(e.target.value)}
-              list="compare-recent-a"
+              list="compare-device-picks"
               placeholder="First Florida address"
               autoComplete="street-address"
               required
@@ -117,7 +146,7 @@ export function CompareLookupShell({
               type="text"
               value={addressB}
               onChange={(e) => setAddressB(e.target.value)}
-              list="compare-recent-b"
+              list="compare-device-picks"
               placeholder="Second Florida address"
               autoComplete="street-address"
               required
@@ -128,21 +157,71 @@ export function CompareLookupShell({
           </label>
         </div>
 
-        <datalist id="compare-recent-a">
-          {recent.map((entry) => (
-            <option key={`a-${entry.address}`} value={entry.address} />
-          ))}
-        </datalist>
-        <datalist id="compare-recent-b">
-          {recent.map((entry) => (
-            <option key={`b-${entry.address}`} value={entry.address} />
+        <datalist id="compare-device-picks">
+          {picks.map((pick) => (
+            <option
+              key={`opt-${pick.source}-${pick.address}`}
+              value={pick.address}
+              label={pick.label || undefined}
+            />
           ))}
         </datalist>
 
-        {recent.length >= 2 ? (
-          <p className="text-xs text-muted">
-            Suggestions include recent lookups on this device.
-          </p>
+        {picks.length > 0 ? (
+          <section className="border-t border-border pt-4">
+            <h2
+              className="text-sm font-semibold text-foreground"
+              style={{ fontFamily: "var(--font-display), Georgia, serif" }}
+            >
+              Pick from this device
+            </h2>
+            <p className="mt-1 text-xs text-muted">
+              Saved pins first, then recent lookups. Fill A or B — compare still
+              runs two live screenings.
+            </p>
+            <ul className="mt-3 space-y-2">
+              {picks.map((pick) => (
+                <li
+                  key={`${pick.source}-${pick.address}`}
+                  className="flex flex-wrap items-baseline justify-between gap-2 text-sm"
+                >
+                  <div className="min-w-0 flex-1">
+                    <p className="font-medium text-foreground">
+                      {compareDevicePickTitle(pick)}
+                    </p>
+                    {pick.label ? (
+                      <p className="text-xs text-muted">{pick.address}</p>
+                    ) : null}
+                    <p className="text-xs text-muted">
+                      {pick.source === "saved" ? "Saved" : "Recent"}
+                      {" · "}
+                      <span className={OUTCOME_CLASS[pick.outcome]}>
+                        {OUTCOME_LABELS[pick.outcome]}
+                      </span>
+                    </p>
+                  </div>
+                  <div className="flex shrink-0 gap-2">
+                    <button
+                      type="button"
+                      disabled={isPending}
+                      onClick={() => fillSide("a", pick.address)}
+                      className="rounded-md border border-border bg-background px-2.5 py-1 text-xs font-semibold text-foreground transition hover:border-accent hover:text-accent disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      Use as A
+                    </button>
+                    <button
+                      type="button"
+                      disabled={isPending}
+                      onClick={() => fillSide("b", pick.address)}
+                      className="rounded-md border border-border bg-background px-2.5 py-1 text-xs font-semibold text-foreground transition hover:border-accent hover:text-accent disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      Use as B
+                    </button>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </section>
         ) : null}
 
         <button
