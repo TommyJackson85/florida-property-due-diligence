@@ -58,7 +58,8 @@ Numbers are **GitHub pull request** numbers (not a separate sequence).
 | 77 | Print-friendly report (browser print) | Done |
 | 78 | Evacuation zone + wind design findings | Done |
 | 79 | Evac/wind follow-up (shared query, mergeFinding, provenance) | Done |
-| 80 | Reproducibility audit trail + why-this-outcome | In progress |
+| 80 | Reproducibility audit trail + why-this-outcome | Done |
+| 81 | Evidence panel (source / match / confidence) | In progress |
 
 **Data rules:** every field is `found`, `not_found`, or `unknown`. Missing data is never treated as safe. Each finding stores `value`, `source`, `sourceUrl`, and `retrievedAt`. Providers live under `lib/providers/*`; scoring under `lib/rules/*` (pure, no network).
 
@@ -124,6 +125,13 @@ Numbers are **GitHub pull request** numbers (not a separate sequence).
 - Pure helpers: `lib/report/audit-trail.ts` — same address + findings + snapshots → same hash/ID (generatedAt excluded from the hash)
 - `evaluateScreeningOutcome` emits structured `triggers` (`ruleId` + optional finding) for the Why this outcome panel
 - Shown on `/report` and in the PDF under outcome
+
+## Evidence panel (GH #81)
+
+- Each `Finding` may carry `matchMethod` + `matchConfidence` (`high` / `medium` / `low`)
+- Pure guard: `lib/rules/evidence.ts` — **low confidence never stays `found`** (downgrades to `unknown` / needs confirmation)
+- Providers/mappers set match metadata (street address, project number, name, point-in-polygon, manual assist, etc.)
+- UI: finding rows show source, URL, retrievedAt, match method, and confidence; PDF mirrors the same evidence lines
 
 ## Evacuation zone + wind design (GH #78)
 

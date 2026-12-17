@@ -8,6 +8,7 @@
  */
 
 import type { Finding, FindingSeverity, FindingStatus } from "@/lib/types/report";
+import { withEvidence } from "@/lib/rules/evidence";
 import { mergeFinding } from "@/lib/rules/merge-finding";
 
 export const MILESTONE_SOURCE = "Fla. Stat. §553.899 (milestone inspections)";
@@ -271,17 +272,30 @@ export function buildMilestoneFinding(
   input: MilestoneEstimateInput,
 ): Finding {
   const estimate = estimateMilestoneInspection(input);
-  return {
-    key: "milestone_inspection",
-    label: "Milestone inspection status",
-    category: "structure",
-    status: estimate.status,
-    value: estimate.value,
-    severity: estimate.severity,
-    source: input.source ?? MILESTONE_SOURCE,
-    sourceUrl: input.sourceUrl ?? MILESTONE_SOURCE_URL,
-    retrievedAt: input.retrievedAt ?? new Date().toISOString(),
-  };
+  const confidence =
+    estimate.status === "found"
+      ? ("medium" as const)
+      : estimate.status === "unknown"
+        ? ("medium" as const)
+        : ("high" as const);
+  return withEvidence(
+    {
+      key: "milestone_inspection",
+      label: "Milestone inspection status",
+      category: "structure",
+      status: estimate.status,
+      value: estimate.value,
+      severity: estimate.severity,
+      source: input.source ?? MILESTONE_SOURCE,
+      sourceUrl: input.sourceUrl ?? MILESTONE_SOURCE_URL,
+      retrievedAt: input.retrievedAt ?? new Date().toISOString(),
+    },
+    {
+      matchMethod:
+        "statewide s.553.899 estimate from occupancy-year proxy + story gate",
+      matchConfidence: confidence,
+    },
+  );
 }
 
 export function mergeMilestoneFinding(

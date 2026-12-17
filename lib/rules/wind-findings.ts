@@ -3,6 +3,7 @@ import {
   type WindResult,
 } from "@/lib/wind";
 import type { Finding, FindingSeverity } from "@/lib/types/report";
+import { withEvidence } from "@/lib/rules/evidence";
 import { mergeFinding } from "@/lib/rules/merge-finding";
 
 /** Same FGDL / ASCE 7-22 Cat II FeatureServer used by lookupWindDesign. */
@@ -34,33 +35,48 @@ export function buildWindFinding(result: WindResult): Finding {
       : "method: nearest ASCE 7-22 Cat II contour",
   ].filter(Boolean);
 
-  return {
-    key: "wind_design",
-    label: "Wind design / HVHZ",
-    category: "structure",
-    status: "found",
-    value: bits.join(" — "),
-    severity: windSeverity(result),
-    source: result.source,
-    sourceUrl: WIND_SOURCE_URL,
-    retrievedAt: result.retrievedAt,
-  };
+  return withEvidence(
+    {
+      key: "wind_design",
+      label: "Wind design / HVHZ",
+      category: "structure",
+      status: "found",
+      value: bits.join(" — "),
+      severity: windSeverity(result),
+      source: result.source,
+      sourceUrl: WIND_SOURCE_URL,
+      retrievedAt: result.retrievedAt,
+    },
+    {
+      matchMethod:
+        result.method === "fbc-hvhz"
+          ? "county HVHZ statutory lookup (FBC)"
+          : "nearest ASCE 7-22 Cat II wind contour",
+      matchConfidence: "high",
+    },
+  );
 }
 
 /** Soft-fail stub when wind contour / county lookup is unavailable. */
 export function unknownWindFinding(retrievedAt: string): Finding {
-  return {
-    key: "wind_design",
-    label: "Wind design / HVHZ",
-    category: "structure",
-    status: "unknown",
-    value:
-      "FBC / ASCE 7-22 wind design speed could not be confirmed for this location",
-    severity: "info",
-    source: "Florida Building Code / ASCE 7-22 wind contours (FGDL)",
-    sourceUrl: WIND_SOURCE_URL,
-    retrievedAt,
-  };
+  return withEvidence(
+    {
+      key: "wind_design",
+      label: "Wind design / HVHZ",
+      category: "structure",
+      status: "unknown",
+      value:
+        "FBC / ASCE 7-22 wind design speed could not be confirmed for this location",
+      severity: "info",
+      source: "Florida Building Code / ASCE 7-22 wind contours (FGDL)",
+      sourceUrl: WIND_SOURCE_URL,
+      retrievedAt,
+    },
+    {
+      matchMethod: "wind contour / HVHZ lookup unavailable",
+      matchConfidence: "medium",
+    },
+  );
 }
 
 export function mergeWindFinding(

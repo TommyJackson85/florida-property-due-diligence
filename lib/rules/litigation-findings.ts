@@ -1,5 +1,6 @@
 import type { LitigationAssistResult } from "@/lib/providers/litigation/assist";
 import type { Finding } from "@/lib/types/report";
+import { withEvidence } from "@/lib/rules/evidence";
 import { mergeFinding } from "@/lib/rules/merge-finding";
 
 /**
@@ -9,18 +10,24 @@ import { mergeFinding } from "@/lib/rules/merge-finding";
 export function buildLitigationFinding(
   result: LitigationAssistResult,
 ): Finding {
-  return {
-    key: "litigation",
-    label: "Association litigation",
-    category: "litigation",
-    status: "unknown",
-    value: result.guidance,
-    severity: "watch",
-    source: result.source,
-    sourceUrl: result.sourceUrl,
-    retrievedAt: result.retrievedAt,
-    links: result.links,
-  };
+  return withEvidence(
+    {
+      key: "litigation",
+      label: "Association litigation",
+      category: "litigation",
+      status: "unknown",
+      value: result.guidance,
+      severity: "watch",
+      source: result.source,
+      sourceUrl: result.sourceUrl,
+      retrievedAt: result.retrievedAt,
+      links: result.links,
+    },
+    {
+      matchMethod: "manual clerk-portal assist links only — not a docket match",
+      matchConfidence: "low",
+    },
+  );
 }
 
 /** Merge litigation finding into a full finding list by key. */

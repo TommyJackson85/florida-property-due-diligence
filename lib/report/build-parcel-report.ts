@@ -63,6 +63,7 @@ import {
   WetlandsError,
 } from "@/lib/wetlands";
 import { buildDocumentChecklist } from "@/lib/rules/checklist";
+import { applyEvidenceGuards } from "@/lib/rules/evidence";
 import { resolveStories } from "@/lib/rules/stories";
 import {
   buildDbprFindings,
@@ -221,6 +222,7 @@ function unknownSirsResult(retrievedAt: string): SirsLookupResult {
   return {
     status: "unknown",
     match: null,
+    matchedBy: null,
     ambiguous: false,
     snapshotLoaded: false,
     snapshotAsOf: null,
@@ -616,6 +618,7 @@ async function assembleCoreParcelReport(
   }
   findings = mergeLitigationFinding(findings, litigationFinding);
   findings = mergeDocumentAssistFindings(findings, documentFindings);
+  findings = applyEvidenceGuards(findings);
 
   const checklist = buildDocumentChecklist(findings);
   const scored = evaluateScreeningOutcome(findings);
@@ -711,6 +714,7 @@ export async function buildParcelReport(
         findings = mergeWindFinding(findings, finding);
       }
     }
+    findings = applyEvidenceGuards(findings);
     const checklist = buildDocumentChecklist(findings);
     const scored = evaluateScreeningOutcome(findings);
     const snapshots = core.snapshots ?? EMPTY_SNAPSHOTS;

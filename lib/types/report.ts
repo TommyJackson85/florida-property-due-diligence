@@ -24,6 +24,9 @@ export type FindingLink = {
   url: string;
 };
 
+/** How strongly the screening matched this finding to the address / entity. */
+export type MatchConfidence = "high" | "medium" | "low";
+
 export type Finding = {
   key: string;
   label: string;
@@ -37,6 +40,13 @@ export type Finding = {
   retrievedAt: string;
   /** Optional manual-assist / related links (e.g. clerk portals). */
   links?: FindingLink[];
+  /** Plain-language how this row was matched (address, name, polygon, etc.). */
+  matchMethod?: string | null;
+  /**
+   * Match strength for the evidence panel.
+   * `low` must never remain `found` — see `enforceLowConfidenceNeverFound`.
+   */
+  matchConfidence?: MatchConfidence | null;
 };
 
 export type ChecklistItem = {

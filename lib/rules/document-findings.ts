@@ -1,5 +1,6 @@
 import type { DocumentAssistResult } from "@/lib/providers/documents/assist";
 import type { Finding, FindingCategory } from "@/lib/types/report";
+import { withEvidence } from "@/lib/rules/evidence";
 
 const CATEGORY_BY_KEY: Record<string, FindingCategory> = {
   special_assessment: "financial",
@@ -14,18 +15,27 @@ const CATEGORY_BY_KEY: Record<string, FindingCategory> = {
 export function buildDocumentAssistFindings(
   result: DocumentAssistResult,
 ): Finding[] {
-  return result.items.map((item) => ({
-    key: item.key,
-    label: item.label,
-    category: CATEGORY_BY_KEY[item.key] ?? "financial",
-    status: "unknown" as const,
-    value: item.guidance,
-    severity: "info" as const,
-    source: result.source,
-    sourceUrl: result.sourceUrl,
-    retrievedAt: result.retrievedAt,
-    links: item.links,
-  }));
+  return result.items.map((item) =>
+    withEvidence(
+      {
+        key: item.key,
+        label: item.label,
+        category: CATEGORY_BY_KEY[item.key] ?? "financial",
+        status: "unknown" as const,
+        value: item.guidance,
+        severity: "info" as const,
+        source: result.source,
+        sourceUrl: result.sourceUrl,
+        retrievedAt: result.retrievedAt,
+        links: item.links,
+      },
+      {
+        matchMethod:
+          "document-request assist guidance only — not a filed document match",
+        matchConfidence: "low",
+      },
+    ),
+  );
 }
 
 /** Merge document-assist findings into a full finding list by key. */

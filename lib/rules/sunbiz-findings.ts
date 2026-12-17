@@ -1,7 +1,11 @@
 import type { SunbizLookupResult } from "@/lib/providers/sunbiz/standing";
 import { sunbizSearchUrl } from "@/lib/providers/sunbiz/standing";
 import type { Finding, FindingSeverity } from "@/lib/types/report";
+import { withEvidence } from "@/lib/rules/evidence";
 import { mergeFinding } from "@/lib/rules/merge-finding";
+
+/** Scores at or above this are treated as high-confidence name matches. */
+const HIGH_NAME_SCORE = 0.95;
 
 function latestReportYear(
   reports: Array<{ year: number }> | undefined,
@@ -55,17 +59,28 @@ export function buildSunbizStandingFinding(
       m.fileDate ? `filed ${m.fileDate}` : null,
     ].filter(Boolean);
 
-    return {
-      key: "association_standing",
-      label: "Association entity standing",
-      category: "entity",
-      status: "found",
-      value: bits.join(" — "),
-      severity: standingSeverity(m.status, latestYear, now),
-      source: result.source,
-      sourceUrl,
-      retrievedAt: result.retrievedAt,
-    };
+    const score = result.matchScore;
+    const high = score == null || score >= HIGH_NAME_SCORE;
+
+    return withEvidence(
+      {
+        key: "association_standing",
+        label: "Association entity standing",
+        category: "entity",
+        status: "found",
+        value: bits.join(" — "),
+        severity: standingSeverity(m.status, latestYear, now),
+        source: result.source,
+        sourceUrl,
+        retrievedAt: result.retrievedAt,
+      },
+      {
+        matchMethod: high
+          ? "unique normalized entity-name match against Sunbiz nonprofit snapshot"
+          : "unique fuzzy entity-name match against Sunbiz nonprofit snapshot",
+        matchConfidence: high ? "high" : "medium",
+      },
+    );
   }
 
   if (result.status === "not_found") {
@@ -73,22 +88,28 @@ export function buildSunbizStandingFinding(
       ? `snapshot as of ${result.snapshotAsOf}`
       : "active nonprofit quarterly extract";
     const query = result.queryName?.trim();
-    return {
-      key: "association_standing",
-      label: "Association entity standing",
-      category: "entity",
-      status: "not_found",
-      value: query
-        ? `“${query}” not found among active Florida nonprofits (${asOf}) — may be inactive, renamed, for-profit, or LLC; verify on search.sunbiz.org`
-        : `Not found among active Florida nonprofits (${asOf}) — may be inactive, renamed, for-profit, or LLC; verify on search.sunbiz.org`,
-      severity: "watch",
-      source: result.source,
-      sourceUrl,
-      retrievedAt: result.retrievedAt,
-      links: query
-        ? [{ label: "Search Sunbiz by entity name", url: sunbizSearchUrl(query) }]
-        : undefined,
-    };
+    return withEvidence(
+      {
+        key: "association_standing",
+        label: "Association entity standing",
+        category: "entity",
+        status: "not_found",
+        value: query
+          ? `“${query}” not found among active Florida nonprofits (${asOf}) — may be inactive, renamed, for-profit, or LLC; verify on search.sunbiz.org`
+          : `Not found among active Florida nonprofits (${asOf}) — may be inactive, renamed, for-profit, or LLC; verify on search.sunbiz.org`,
+        severity: "watch",
+        source: result.source,
+        sourceUrl,
+        retrievedAt: result.retrievedAt,
+        links: query
+          ? [{ label: "Search Sunbiz by entity name", url: sunbizSearchUrl(query) }]
+          : undefined,
+      },
+      {
+        matchMethod: "no qualifying name hit in active nonprofit quarterly extract",
+        matchConfidence: "high",
+      },
+    );
   }
 
   let reason: string;
@@ -105,17 +126,25 @@ export function buildSunbizStandingFinding(
     reason = "Association standing could not be confirmed from the Sunbiz snapshot";
   }
 
-  return {
-    key: "association_standing",
-    label: "Association entity standing",
-    category: "entity",
-    status: "unknown",
-    value: reason,
-    severity: "info",
-    source: result.source,
-    sourceUrl,
-    retrievedAt: result.retrievedAt,
-  };
+  return withEvidence(
+    {
+      key: "association_standing",
+      label: "Association entity standing",
+      category: "entity",
+      status: "unknown",
+      value: reason,
+      severity: "info",
+      source: result.source,
+      sourceUrl,
+      retrievedAt: result.retrievedAt,
+    },
+    {
+      matchMethod: result.ambiguous
+        ? "ambiguous among multiple Sunbiz name candidates"
+        : "Sunbiz snapshot unavailable or entity name missing",
+      matchConfidence: result.ambiguous ? "low" : "medium",
+    },
+  );
 }
 
 /** Merge Sunbiz finding into a full finding list by key (Sunbiz wins). */
