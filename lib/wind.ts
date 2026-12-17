@@ -1,5 +1,8 @@
-const CAT2_FEATURE_SERVER =
+/** FGDL / ASCE 7-22 Risk Category II wind contour FeatureServer. */
+export const WIND_DESIGN_FEATURE_SERVER =
   "https://services1.arcgis.com/ZWOoUZbtaYePLlPw/arcgis/rest/services/windzones_cat2_asce7_22_jun21/FeatureServer";
+
+const CAT2_FEATURE_SERVER = WIND_DESIGN_FEATURE_SERVER;
 
 const CENSUS_COORD_URL =
   "https://geocoding.geo.census.gov/geocoder/geographies/coordinates";

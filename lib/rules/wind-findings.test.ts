@@ -4,6 +4,7 @@ import {
   buildWindFinding,
   mergeWindFinding,
   unknownWindFinding,
+  WIND_SOURCE_URL,
 } from "./wind-findings";
 import { buildSkeletonFindings } from "./placeholders";
 
@@ -27,6 +28,8 @@ describe("buildWindFinding", () => {
     expect(finding.severity).toBe("watch");
     expect(finding.value).toContain("175 mph");
     expect(finding.value).toContain("High-Velocity Hurricane Zone");
+    expect(finding.sourceUrl).toBe(WIND_SOURCE_URL);
+    expect(WIND_SOURCE_URL).toContain("windzones_cat2_asce7_22");
   });
 
   it("uses info when outside HVHZ and below debris threshold", () => {

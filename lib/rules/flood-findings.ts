@@ -1,5 +1,6 @@
 import type { FloodLookupResult } from "@/lib/providers/flood";
 import type { Finding, FindingSeverity } from "@/lib/types/report";
+import { mergeFinding } from "@/lib/rules/merge-finding";
 
 function floodSeverity(result: FloodLookupResult): FindingSeverity {
   if (result.status !== "found" || !result.floodZone) return "info";
@@ -114,15 +115,5 @@ export function mergeFloodFinding(
   base: Finding[],
   floodFinding: Finding,
 ): Finding[] {
-  const byKey = new Map(base.map((f) => [f.key, f]));
-  byKey.set(floodFinding.key, floodFinding);
-  const ordered: Finding[] = [];
-  const seen = new Set<string>();
-  for (const finding of base) {
-    const next = byKey.get(finding.key) ?? finding;
-    ordered.push(next);
-    seen.add(next.key);
-  }
-  if (!seen.has(floodFinding.key)) ordered.push(floodFinding);
-  return ordered;
+  return mergeFinding(base, floodFinding);
 }
