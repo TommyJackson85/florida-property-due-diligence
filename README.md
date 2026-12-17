@@ -57,7 +57,8 @@ Numbers are **GitHub pull request** numbers (not a separate sequence).
 | 76 | Compare table horizontal scroll cues | Done |
 | 77 | Print-friendly report (browser print) | Done |
 | 78 | Evacuation zone + wind design findings | Done |
-| 79 | Evac/wind follow-up (shared query, mergeFinding, provenance) | In progress |
+| 79 | Evac/wind follow-up (shared query, mergeFinding, provenance) | Done |
+| 80 | Reproducibility audit trail + why-this-outcome | In progress |
 
 **Data rules:** every field is `found`, `not_found`, or `unknown`. Missing data is never treated as safe. Each finding stores `value`, `source`, `sourceUrl`, and `retrievedAt`. Providers live under `lib/providers/*`; scoring under `lib/rules/*` (pure, no network).
 
@@ -116,6 +117,13 @@ Numbers are **GitHub pull request** numbers (not a separate sequence).
 - Pure mapper: `lib/rules/flood-findings.ts` → `flood_zone` (plain-language zone note; VE → red_flag, SFHA/A-zones → watch)
 - Reuses `lib/fema.ts` + `floodZoneNote` from `lib/glossaries.ts`
 - Missing NFHL data stays `unknown` / `not_found` — never treated as “no flood risk”
+
+## Reproducibility / audit trail (GH #80)
+
+- Every `Report` carries `reportId`, `audit` (`rulesVersion`, DBPR/Sunbiz snapshot dates, `contentHash`, `generatedAt`), and `whyOutcome` triggers
+- Pure helpers: `lib/report/audit-trail.ts` — same address + findings + snapshots → same hash/ID (generatedAt excluded from the hash)
+- `evaluateScreeningOutcome` emits structured `triggers` (`ruleId` + optional finding) for the Why this outcome panel
+- Shown on `/report` and in the PDF under outcome
 
 ## Evacuation zone + wind design (GH #78)
 

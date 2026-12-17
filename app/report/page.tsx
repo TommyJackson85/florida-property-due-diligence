@@ -19,11 +19,13 @@ import { CopyReportLink } from "./components/CopyReportLink";
 import { EnvironmentalSection } from "./components/EnvironmentalSection";
 import { OutcomeSummary } from "./components/OutcomeSummary";
 import { PrintReportButton } from "./components/PrintReportButton";
+import { ReportAuditTrail } from "./components/ReportAuditTrail";
 import { ReportFooter } from "./components/ReportFooter";
 import { ReportMap } from "./components/ReportMap";
 import { ReportViewTabs } from "./components/ReportViewTabs";
 import { ScreeningLookupShell } from "./components/ScreeningLookupShell";
 import { ScreeningNotes } from "./components/ScreeningNotes";
+import { WhyOutcomeSection } from "./components/WhyOutcomeSection";
 
 type ReportPageProps = {
   searchParams: Promise<{ address?: string }>;
@@ -188,6 +190,8 @@ export default async function ReportPage({ searchParams }: ReportPageProps) {
               reportView={
                 <>
                   <OutcomeSummary summary={scan} />
+                  <WhyOutcomeSection triggers={report.whyOutcome} />
+                  <ReportAuditTrail report={report} />
                   <AttentionSection findings={scan.attention} />
                   <ChecklistSection
                     checklist={report.checklist}

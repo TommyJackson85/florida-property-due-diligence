@@ -10,6 +10,9 @@ describe("buildSkeletonReport", () => {
     expect(report.outcomeReasons.length).toBeGreaterThan(0);
     expect(report.findings.every((f) => f.status === "unknown")).toBe(true);
     expect(report.checklist).toEqual([]);
+    expect(report.reportId).toMatch(/^scr_/);
+    expect(report.audit.contentHash).toHaveLength(64);
+    expect(report.whyOutcome.length).toBeGreaterThan(0);
   });
 
   it("includes address and provenance on every finding", () => {

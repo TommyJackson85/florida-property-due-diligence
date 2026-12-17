@@ -25,6 +25,21 @@ const sampleReport: Report = {
   address: "40 Alton Road, Miami Beach, FL",
   outcome: "hold",
   outcomeReasons: ['Hold: flood zone is "AE"'],
+  whyOutcome: [
+    {
+      ruleId: "hold_flood_severity",
+      findingKey: "flood_zone",
+      findingLabel: "Flood zone",
+      detail: 'flood zone is "AE"',
+    },
+  ],
+  reportId: "scr_test_table",
+  audit: {
+    rulesVersion: "1.0.0",
+    snapshots: { dbprCondo: null, dbprSirs: null, sunbiz: null },
+    contentHash: "0".repeat(64),
+    generatedAt: "2026-12-17T00:00:00.000Z",
+  },
   checklist: [{ id: "estoppel", label: "Estoppel", reason: "Always request" }],
   findings: [
     finding({

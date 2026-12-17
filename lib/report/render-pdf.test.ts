@@ -1,6 +1,7 @@
 import { inflateSync } from "node:zlib";
 import { PDFDocument } from "pdf-lib";
 import { describe, expect, it } from "vitest";
+import { finalizeReportAudit } from "@/lib/report/audit-trail";
 import { buildSkeletonReport } from "@/lib/report/fixture";
 import {
   pdfFilenameForReport,
@@ -59,11 +60,21 @@ function sampleReport(): Report {
     f.key === "flood_zone" ? flood : f,
   );
   const scored = evaluateScreeningOutcome(findings);
+  const auditFields = finalizeReportAudit({
+    address: base.address,
+    findings,
+    outcome: scored.outcome,
+    outcomeReasons: scored.reasons,
+    whyOutcome: scored.triggers,
+    snapshots: base.audit.snapshots,
+    generatedAt: "2026-01-01T00:00:00.000Z",
+  });
   return {
     ...base,
     findings,
     outcome: scored.outcome,
     outcomeReasons: scored.reasons,
+    ...auditFields,
     checklist: [
       {
         id: "flood_cert",
@@ -104,6 +115,8 @@ describe("renderReportPdf", () => {
 
     const asText = pdfTextApprox(bytes);
     expect(asText).toContain("Needs attention");
+    expect(asText).toContain("Why this outcome");
+    expect(asText).toContain("Audit trail");
     expect(asText).toContain("Document-request checklist");
     expect(asText).toContain("FEMA flood zone");
     // Scan parity: counts line + short Hold (not a raw statute dump).
@@ -184,11 +197,21 @@ describe("renderReportPdf", () => {
     ];
     const findings = [...base.findings, ...envUnknown];
     const scored = evaluateScreeningOutcome(findings);
+    const auditFields = finalizeReportAudit({
+      address: base.address,
+      findings,
+      outcome: scored.outcome,
+      outcomeReasons: scored.reasons,
+      whyOutcome: scored.triggers,
+      snapshots: base.audit.snapshots,
+      generatedAt: "2026-01-01T00:00:00.000Z",
+    });
     const report: Report = {
       ...base,
       findings,
       outcome: scored.outcome,
       outcomeReasons: scored.reasons,
+      ...auditFields,
     };
 
     const bytes = await renderReportPdf(report, {

@@ -63,12 +63,45 @@ export type ReportPolygonGeoJson = {
 /** @deprecated Prefer ReportPolygonGeoJson — kept as an alias for flood overlays. */
 export type FloodZoneGeoJson = ReportPolygonGeoJson;
 
+/** Local data-snapshot dates that feed screening (null when unavailable). */
+export type ReportDataSnapshots = {
+  dbprCondo: string | null;
+  dbprSirs: string | null;
+  sunbiz: string | null;
+};
+
+/** Audit trail for reproducibility — same inputs → same contentHash / reportId. */
+export type ReportAudit = {
+  rulesVersion: string;
+  snapshots: ReportDataSnapshots;
+  /** SHA-256 hex of the canonical screening payload (excludes wall-clock generatedAt). */
+  contentHash: string;
+  /** Display timestamp; not part of contentHash. */
+  generatedAt: string;
+};
+
+/** Machine-readable rule trigger that contributed to continue / hold / pass. */
+export type OutcomeTrigger = {
+  ruleId: string;
+  findingKey?: string;
+  findingLabel?: string;
+  detail: string;
+};
+
 export type Report = {
   address: string;
   findings: Finding[];
   outcome: ScreeningOutcome;
   /** Reasons for the outcome (rules engine fills these in PR 9). */
   outcomeReasons: string[];
+  /**
+   * Structured “why this outcome” triggers from the rules engine.
+   * Empty on legacy fixtures until finalizeAudit runs.
+   */
+  whyOutcome: OutcomeTrigger[];
+  /** Deterministic screening ID derived from contentHash. */
+  reportId: string;
+  audit: ReportAudit;
   checklist: ChecklistItem[];
   /** Geocoded point for the report map; null on skeleton / failed lookups. */
   location?: ReportLocation | null;

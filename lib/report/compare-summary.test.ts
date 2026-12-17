@@ -24,6 +24,19 @@ function report(overrides: Partial<Report> & { address: string }): Report {
     findings: [],
     outcome: "hold",
     outcomeReasons: ["Hold: missing flood confirmation"],
+    whyOutcome: [
+      {
+        ruleId: "hold_flood_unconfirmed",
+        detail: "missing flood confirmation",
+      },
+    ],
+    reportId: "scr_test_compare",
+    audit: {
+      rulesVersion: "1.0.0",
+      snapshots: { dbprCondo: null, dbprSirs: null, sunbiz: null },
+      contentHash: "0".repeat(64),
+      generatedAt: "2026-12-16T00:00:00.000Z",
+    },
     checklist: [{ id: "estoppel", label: "Estoppel" }],
     ...overrides,
   };

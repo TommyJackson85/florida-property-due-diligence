@@ -115,7 +115,15 @@ import {
   buildSunbizStandingFinding,
   mergeSunbizFinding,
 } from "@/lib/rules/sunbiz-findings";
-import type { Finding, Report } from "@/lib/types/report";
+import {
+  EMPTY_SNAPSHOTS,
+  finalizeReportAudit,
+} from "@/lib/report/audit-trail";
+import type {
+  Finding,
+  Report,
+  ReportDataSnapshots,
+} from "@/lib/types/report";
 
 export type BuildParcelReportResult =
   | { ok: true; report: Report; warnings: string[] }
@@ -412,6 +420,7 @@ type CoreAssembly = {
   lon: number;
   warnings: string[];
   report: Report;
+  snapshots: ReportDataSnapshots;
 };
 
 /**
@@ -610,11 +619,25 @@ async function assembleCoreParcelReport(
 
   const checklist = buildDocumentChecklist(findings);
   const scored = evaluateScreeningOutcome(findings);
+  const snapshots: ReportDataSnapshots = {
+    dbprCondo: condo.snapshotAsOf,
+    dbprSirs: sirs.snapshotAsOf,
+    sunbiz: sunbizResult.ok ? sunbizResult.value.snapshotAsOf : null,
+  };
+  const auditFields = finalizeReportAudit({
+    address: geo.address,
+    findings,
+    outcome: scored.outcome,
+    outcomeReasons: scored.reasons,
+    whyOutcome: scored.triggers,
+    snapshots,
+  });
 
   return {
     lat: geo.lat,
     lon: geo.lon,
     warnings,
+    snapshots,
     report: {
       address: geo.address,
       findings,
@@ -626,6 +649,7 @@ async function assembleCoreParcelReport(
       parcelGeometry,
       evacZoneGeometry,
       wetlandGeometry,
+      ...auditFields,
     },
   };
 }
@@ -689,6 +713,15 @@ export async function buildParcelReport(
     }
     const checklist = buildDocumentChecklist(findings);
     const scored = evaluateScreeningOutcome(findings);
+    const snapshots = core.snapshots ?? EMPTY_SNAPSHOTS;
+    const auditFields = finalizeReportAudit({
+      address: core.report.address,
+      findings,
+      outcome: scored.outcome,
+      outcomeReasons: scored.reasons,
+      whyOutcome: scored.triggers,
+      snapshots,
+    });
 
     return {
       ok: true,
@@ -703,6 +736,7 @@ export async function buildParcelReport(
         checklist,
         outcome: scored.outcome,
         outcomeReasons: scored.reasons,
+        ...auditFields,
       },
     };
   } catch (error) {
