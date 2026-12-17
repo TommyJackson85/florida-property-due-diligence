@@ -1,5 +1,6 @@
 import type { Report } from "@/lib/types/report";
 import { snapshotFreshnessAlerts } from "@/lib/report/snapshot-freshness";
+import { CopyReportId } from "./CopyReportId";
 
 type ReportAuditTrailProps = {
   report: Report;
@@ -24,9 +25,12 @@ export function ReportAuditTrail({ report }: ReportAuditTrailProps) {
 
   return (
     <div className="mt-4 rounded-md border border-border/70 bg-background/30 px-3 py-2 text-xs text-muted">
-      <p className="font-medium uppercase tracking-wide text-muted">
-        Audit trail
-      </p>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="font-medium uppercase tracking-wide text-muted">
+          Audit trail
+        </p>
+        <CopyReportId report={report} />
+      </div>
       <dl className="mt-1.5 grid gap-1 sm:grid-cols-2">
         <div>
           <dt className="inline text-muted">Report ID · </dt>
