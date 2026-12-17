@@ -60,7 +60,8 @@ Numbers are **GitHub pull request** numbers (not a separate sequence).
 | 79 | Evac/wind follow-up (shared query, mergeFinding, provenance) | Done |
 | 80 | Reproducibility audit trail + why-this-outcome | Done |
 | 81 | Evidence panel (source / match / confidence) | Done |
-| 82 | Needs-attention strip for low-confidence findings | In progress |
+| 82 | Needs-attention strip for low-confidence findings | Done |
+| 83 | Snapshot freshness warnings (DBPR / Sunbiz) | In progress |
 
 **Data rules:** every field is `found`, `not_found`, or `unknown`. Missing data is never treated as safe. Each finding stores `value`, `source`, `sourceUrl`, and `retrievedAt`. Providers live under `lib/providers/*`; scoring under `lib/rules/*` (pure, no network).
 
@@ -139,6 +140,12 @@ Numbers are **GitHub pull request** numbers (not a separate sequence).
 - `isAttentionFinding` / `buildScanSummary` include `matchConfidence: "low"` so confirmation work is not buried in category lists
 - Outcome count line surfaces “needs confirmation”; attention list + PDF mark those rows
 - Soft info-severity assist findings (e.g. document-request) still appear when confidence is low
+
+## Snapshot freshness (GH #83)
+
+- Pure helper: `lib/report/snapshot-freshness.ts` — missing / unparsable / stale local extracts (DBPR condo 21d, SIRS 45d, Sunbiz 120d)
+- Never implies snapshots are current when dates are absent
+- Audit trail UI + PDF list freshness alerts under Snapshots
 
 ## Evacuation zone + wind design (GH #78)
 

@@ -21,6 +21,7 @@ import {
   buildScanSummary,
   type ScanSummary,
 } from "@/lib/report/scan-summary";
+import { snapshotFreshnessAlerts } from "@/lib/report/snapshot-freshness";
 import { groupFindingsByCategory } from "@/lib/rules/placeholders";
 import {
   CATEGORY_LABELS,
@@ -341,6 +342,13 @@ function drawOutcomeScan(ctx: DrawCtx, report: Report): ScanSummary {
     `Snapshots: ${snapBits.length > 0 ? snapBits.join(" · ") : "none recorded"}`,
     { size: 9, color: COLOR.text },
   );
+  const freshnessAlerts = snapshotFreshnessAlerts(report.audit.snapshots);
+  for (const alert of freshnessAlerts) {
+    drawParagraph(ctx, `Freshness: ${alert.detail}`, {
+      size: 8,
+      color: COLOR.hold,
+    });
+  }
   drawParagraph(ctx, `Content hash: ${report.audit.contentHash}`, {
     size: 8,
     color: COLOR.muted,
