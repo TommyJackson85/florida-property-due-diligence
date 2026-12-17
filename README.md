@@ -43,7 +43,8 @@ Florida condo due-diligence **screening** tool for property flippers: public-rec
 | 33 | Compare two screenings side by side | Done |
 | 34 | Validation re-run after productization stack | Done |
 | 35 | Compare lookup loading / progress UX | Done |
-| 36 | Report table view + CSV (Excel) export | In progress |
+| 36 | Report table view + CSV (Excel) export | Done |
+| 37 | GitHub Actions CI (typecheck, unit tests, lint) | In progress |
 
 **Data rules:** every field is `found`, `not_found`, or `unknown`. Missing data is never treated as safe. Each finding stores `value`, `source`, `sourceUrl`, and `retrievedAt`. Providers live under `lib/providers/*`; scoring under `lib/rules/*` (pure, no network).
 
@@ -257,9 +258,13 @@ Success response includes flood fields plus optional `parcel`, `evacuation`, `wi
 
 ```bash
 npm test
+npm run typecheck
+npm run lint
 ```
 
 Vitest covers a known Florida address (live Census + FEMA + DOR + FDEM + wind + FDEP + FGS + NWI + CCCL + surge + FLUCCS + SLR + conservation lands + OFW + ERP + STCM tanks + CHAZ + ICR + impaired waters + UIC + WAFR wastewater + PWS + aquatic preserves + septic systems + BMAP / restoration plans + mitigation banks + NNC + aquifer DRASTIC + ARMS air quality + Clean Marinas / CVA pumpouts) and an invalid address.
+
+**CI:** GitHub Actions (`.github/workflows/ci.yml`) runs typecheck, unit tests, and lint on pushes/PRs to `main`. Live `npm run validate:screening` stays opt-in (network + ~20–60s).
 
 ## Disclaimer
 

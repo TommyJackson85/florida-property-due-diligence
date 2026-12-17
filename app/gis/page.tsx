@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useState } from "react";
+import Link from "next/link";
 import type { CheckError, CheckSuccess } from "@/app/api/check/route";
 import { ResultSection } from "@/app/components/ResultSection";
 import { RiskSummary } from "@/app/components/RiskSummary";
@@ -124,12 +125,12 @@ export default function Home() {
         continue / hold / pass, use the condo screening report.
       </p>
       <p className="mt-2 text-sm">
-        <a
+        <Link
           href="/"
           className="font-medium text-accent underline-offset-2 hover:underline"
         >
           ← Condo screening
-        </a>
+        </Link>
       </p>
 
       <form onSubmit={onSubmit} className="mt-8 space-y-4">
