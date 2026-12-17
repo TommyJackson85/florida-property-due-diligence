@@ -18,7 +18,7 @@ export function EnvironmentalSection({ findings }: EnvironmentalSectionProps) {
 
   return (
     <details
-      className="border-t border-border pt-4"
+      className="border-t border-border pt-4 print:border-border"
       open={watchOrFlag > 0}
     >
       <summary className="cursor-pointer marker:text-muted [&::-webkit-details-marker]:text-muted">

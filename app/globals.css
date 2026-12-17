@@ -63,3 +63,41 @@ body {
 .animate-pulse-soft {
   animation: pulse-soft 1.2s ease-in-out infinite;
 }
+
+@media print {
+  @page {
+    margin: 0.6in;
+  }
+
+  body {
+    background: #fff !important;
+    color: #132a36 !important;
+    min-height: 0;
+  }
+
+  .print-hide {
+    display: none !important;
+  }
+
+  .report-print-root {
+    break-inside: avoid;
+    border: none !important;
+    background: #fff !important;
+    padding: 0 !important;
+    border-radius: 0 !important;
+  }
+
+  /* Expand collapsed environmental context for a complete paper copy. */
+  .report-print-root details:not([open]) > *:not(summary) {
+    display: block !important;
+  }
+
+  .report-print-root a[href]::after {
+    content: none;
+  }
+
+  .report-print-root tr,
+  .report-print-root li {
+    break-inside: avoid;
+  }
+}

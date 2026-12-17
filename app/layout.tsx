@@ -31,9 +31,9 @@ export default function RootLayout({
       <body
         className={`${dmSans.variable} ${fraunces.variable} font-sans antialiased`}
       >
-        <div className="mx-auto flex min-h-screen max-w-2xl flex-col px-5 py-10 sm:px-8">
+        <div className="mx-auto flex min-h-screen max-w-2xl flex-col px-5 py-10 sm:px-8 print:max-w-none print:px-0 print:py-0">
           <main className="flex-1">{children}</main>
-          <footer className="mt-12 border-t border-border pt-5 text-center text-xs leading-relaxed text-muted">
+          <footer className="mt-12 border-t border-border pt-5 text-center text-xs leading-relaxed text-muted print-hide">
             {DISCLAIMER}
           </footer>
         </div>
