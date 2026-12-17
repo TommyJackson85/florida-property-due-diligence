@@ -67,7 +67,7 @@ export function ScreeningLookupShell({
 
   return (
     <>
-      <form onSubmit={onSubmit} className="mt-6 space-y-3">
+      <form onSubmit={onSubmit} className="mt-6 space-y-3 print-hide">
         <label className="block">
           <span className="mb-1.5 block text-sm font-medium text-foreground">
             Florida address
@@ -94,19 +94,21 @@ export function ScreeningLookupShell({
         </button>
       </form>
 
-      <RecentLookups
-        record={showLoading ? null : recentRecord}
-        onSelectAddress={startLookup}
-        disabled={isPending}
-      />
+      <div className="print-hide">
+        <RecentLookups
+          record={showLoading ? null : recentRecord}
+          onSelectAddress={startLookup}
+          disabled={isPending}
+        />
 
-      <SavedScreenings
-        current={showLoading ? null : recentRecord}
-        onSelectAddress={startLookup}
-        disabled={isPending}
-      />
+        <SavedScreenings
+          current={showLoading ? null : recentRecord}
+          onSelectAddress={startLookup}
+          disabled={isPending}
+        />
 
-      <ClearDeviceData disabled={isPending} />
+        <ClearDeviceData disabled={isPending} />
+      </div>
 
       {showLoading && pendingAddress ? (
         <ScreeningLoadingStatus address={pendingAddress} />

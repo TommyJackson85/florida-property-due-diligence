@@ -23,7 +23,7 @@ export function ReportViewTabs({ report, reportView }: ReportViewTabsProps) {
   return (
     <div>
       <div
-        className="mt-5 flex gap-1 border-b border-border"
+        className="mt-5 flex gap-1 border-b border-border print-hide"
         role="tablist"
         aria-label="Report view"
       >

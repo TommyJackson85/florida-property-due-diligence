@@ -18,6 +18,7 @@ import { ChecklistSection } from "./components/ChecklistSection";
 import { CopyReportLink } from "./components/CopyReportLink";
 import { EnvironmentalSection } from "./components/EnvironmentalSection";
 import { OutcomeSummary } from "./components/OutcomeSummary";
+import { PrintReportButton } from "./components/PrintReportButton";
 import { ReportFooter } from "./components/ReportFooter";
 import { ReportMap } from "./components/ReportMap";
 import { ReportViewTabs } from "./components/ReportViewTabs";
@@ -84,40 +85,42 @@ export default async function ReportPage({ searchParams }: ReportPageProps) {
 
   return (
     <div className="animate-fade-up">
-      <p className="mb-2 text-sm font-medium tracking-wide text-accent">
-        Florida condo screening
-      </p>
-      <h1
-        className="text-3xl font-semibold tracking-tight text-foreground sm:text-4xl"
-        style={{ fontFamily: "var(--font-display), Georgia, serif" }}
-      >
-        Screening report
-      </h1>
-      <p className="mt-3 max-w-lg text-base text-muted">
-        Public-record findings score to continue / hold / pass, with a
-        findings-based document checklist. Missing fields stay unknown or not
-        found — never shown as safe. Florida addresses only.
-      </p>
-      <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm">
-        <Link
-          href="/"
-          className="font-medium text-accent underline-offset-2 hover:underline"
+      <div className="print-hide">
+        <p className="mb-2 text-sm font-medium tracking-wide text-accent">
+          Florida condo screening
+        </p>
+        <h1
+          className="text-3xl font-semibold tracking-tight text-foreground sm:text-4xl"
+          style={{ fontFamily: "var(--font-display), Georgia, serif" }}
         >
-          ← Home
-        </Link>
-        <Link
-          href="/compare"
-          className="font-medium text-accent underline-offset-2 hover:underline"
-        >
-          Compare
-        </Link>
-        <Link
-          href="/gis"
-          className="font-medium text-accent underline-offset-2 hover:underline"
-        >
-          Property GIS check
-        </Link>
-      </p>
+          Screening report
+        </h1>
+        <p className="mt-3 max-w-lg text-base text-muted">
+          Public-record findings score to continue / hold / pass, with a
+          findings-based document checklist. Missing fields stay unknown or not
+          found — never shown as safe. Florida addresses only.
+        </p>
+        <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm">
+          <Link
+            href="/"
+            className="font-medium text-accent underline-offset-2 hover:underline"
+          >
+            ← Home
+          </Link>
+          <Link
+            href="/compare"
+            className="font-medium text-accent underline-offset-2 hover:underline"
+          >
+            Compare
+          </Link>
+          <Link
+            href="/gis"
+            className="font-medium text-accent underline-offset-2 hover:underline"
+          >
+            Property GIS check
+          </Link>
+        </p>
+      </div>
 
       <ScreeningLookupShell
         defaultAddress={requestedAddress}
@@ -149,7 +152,10 @@ export default async function ReportPage({ searchParams }: ReportPageProps) {
 
         {/* Fail closed: guardrail / lookup errors must not show a scored Hold. */}
         {!lookupError && (
-          <article className="mt-8 rounded-md border border-border bg-panel p-5">
+          <article className="report-print-root mt-8 rounded-md border border-border bg-panel p-5 print:mt-0">
+            <p className="mb-3 hidden text-sm font-medium tracking-wide text-accent print:block">
+              Florida condo screening report
+            </p>
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
                 <p className="text-xs font-medium uppercase tracking-wide text-muted">
@@ -159,17 +165,20 @@ export default async function ReportPage({ searchParams }: ReportPageProps) {
                   {report.address}
                 </p>
               </div>
-              <div className="flex flex-wrap gap-2">
+              <div className="flex flex-wrap gap-2 print-hide">
                 {requestedAddress ? (
                   <CopyReportLink address={report.address} />
                 ) : null}
                 {pdfHref ? (
-                  <a
-                    href={pdfHref}
-                    className="rounded-md border border-border bg-background px-3.5 py-2 text-sm font-semibold text-foreground transition hover:border-accent hover:text-accent"
-                  >
-                    Download PDF
-                  </a>
+                  <>
+                    <a
+                      href={pdfHref}
+                      className="rounded-md border border-border bg-background px-3.5 py-2 text-sm font-semibold text-foreground transition hover:border-accent hover:text-accent"
+                    >
+                      Download PDF
+                    </a>
+                    <PrintReportButton />
+                  </>
                 ) : null}
               </div>
             </div>
@@ -184,16 +193,20 @@ export default async function ReportPage({ searchParams }: ReportPageProps) {
                     checklist={report.checklist}
                     address={report.address}
                   />
-                  <ScreeningNotes address={report.address} />
+                  <div className="print-hide">
+                    <ScreeningNotes address={report.address} />
+                  </div>
 
                   {report.location ? (
-                    <ReportMap
-                      location={report.location}
-                      floodZoneGeometry={report.floodZoneGeometry ?? null}
-                      parcelGeometry={report.parcelGeometry ?? null}
-                      evacZoneGeometry={report.evacZoneGeometry ?? null}
-                      wetlandGeometry={report.wetlandGeometry ?? null}
-                    />
+                    <div className="print-hide">
+                      <ReportMap
+                        location={report.location}
+                        floodZoneGeometry={report.floodZoneGeometry ?? null}
+                        parcelGeometry={report.parcelGeometry ?? null}
+                        evacZoneGeometry={report.evacZoneGeometry ?? null}
+                        wetlandGeometry={report.wetlandGeometry ?? null}
+                      />
+                    </div>
                   ) : null}
 
                   <div className="mt-6 space-y-5">
