@@ -3,6 +3,14 @@ import {
   AddressGuardError,
   normalizeAddressInput,
 } from "@/lib/guardrails/address";
+import {
+  assertFloridaScreeningTarget,
+  FloridaGuardError,
+} from "@/lib/guardrails/florida";
+import {
+  consumeRateLimit,
+  RateLimitError,
+} from "@/lib/guardrails/rate-limit";
 import { geocodeAddress, GeocodeError } from "@/lib/geocode";
 import { lookupFloodHazard, FemaError } from "@/lib/fema";
 import { lookupParcel, ParcelError, type ParcelResult } from "@/lib/parcel";
@@ -200,7 +208,38 @@ export async function POST(request: Request) {
   }
 
   try {
+    const forwarded = request.headers.get("x-forwarded-for");
+    const clientKey = forwarded
+      ? `ip:${forwarded.split(",")[0]?.trim() || "anonymous"}`
+      : `ip:${request.headers.get("x-real-ip")?.trim() || "anonymous"}`;
+    consumeRateLimit(clientKey, { limit: 30, windowMs: 60_000 });
+  } catch (error) {
+    if (error instanceof RateLimitError) {
+      return NextResponse.json<CheckError>(
+        { error: error.message },
+        { status: 429 },
+      );
+    }
+    throw error;
+  }
+
+  try {
     const geo = await geocodeAddress(address);
+    try {
+      assertFloridaScreeningTarget({
+        matchedAddress: geo.address,
+        lat: geo.lat,
+        lon: geo.lon,
+      });
+    } catch (error) {
+      if (error instanceof FloridaGuardError) {
+        return NextResponse.json<CheckError>(
+          { error: error.message },
+          { status: 400 },
+        );
+      }
+      throw error;
+    }
     const flood = await lookupFloodHazard(geo.lat, geo.lon);
 
     const [

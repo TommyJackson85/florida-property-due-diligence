@@ -178,7 +178,7 @@ export function estimateMilestoneInspection(
       status: "unknown",
       severity: "info",
       value:
-        "No year-built or declaration year available to estimate a milestone due date — ask seller for the certificate of occupancy",
+        "No year-built or declaration year available to estimate a milestone due date — certificate of occupancy not in this dataset",
       occupancyYear: null,
       initialDeadlineYear30: null,
       nextDeadlineYear30: null,
@@ -232,13 +232,13 @@ export function estimateMilestoneInspection(
   }
 
   if (pastInitial) {
-    headline = `Initial deadline was Dec 31, ${d30.deadlineYear}; next 10-year cycle Dec 31, ${next30}`;
+    headline = `Estimate: initial calendar date was Dec 31, ${d30.deadlineYear}; next 10-year cycle Dec 31, ${next30} (CO not verified)`;
     severity = "watch";
   } else if (next30 === asOfYear) {
-    headline = `Due by Dec 31, ${next30} under the statewide 30-year rule`;
+    headline = `Estimate: statutory calendar date Dec 31, ${next30} under the statewide 30-year rule (CO not verified; not a determination that an inspection is due or done)`;
     severity = "watch";
   } else {
-    headline = `Due by Dec 31, ${next30} under the statewide 30-year rule`;
+    headline = `Estimate: statutory calendar date Dec 31, ${next30} under the statewide 30-year rule (CO not verified; not a determination that an inspection is due or done)`;
     severity = "info";
   }
 
@@ -281,7 +281,7 @@ export function buildMilestoneFinding(
   return withEvidence(
     {
       key: "milestone_inspection",
-      label: "Milestone inspection status",
+      label: "Milestone inspection estimate",
       category: "structure",
       status: estimate.status,
       value: estimate.value,

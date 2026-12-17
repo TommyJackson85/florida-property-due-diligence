@@ -26,7 +26,9 @@ export function buildDbprCondoFinding(
       `${m.condoName} (${m.projectNumber})`,
       formatUnits(m.units),
       m.recordedDate ? `recorded ${m.recordedDate}` : null,
-      statusBits || null,
+      statusBits
+        ? `DBPR status text (not a deal approval): ${statusBits}`
+        : null,
       m.managingEntityNumber
         ? `managing entity ${m.managingEntityNumber}`
         : null,
@@ -49,7 +51,7 @@ export function buildDbprCondoFinding(
       {
         matchMethod:
           "street address match (house number + street-core tokens)",
-        matchConfidence: "high",
+        matchConfidence: "medium",
       },
     );
   }

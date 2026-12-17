@@ -1,12 +1,12 @@
 /**
  * Continue / hold / pass screening rules (pure).
  *
- * Labels (product meaning):
- * - continue — public-record screen shows no hard blockers; still request docs
- * - hold — material gaps or watches; investigate before proceeding
- * - pass — hard red-flag blocker; pass on the deal pending cure / more diligence
+ * Labels (product meaning — screening only, not clearance or advice):
+ * - continue — no hard blockers and no soft unknowns on this public-record screen
+ * - hold — material gaps, watches, or soft unknowns still need document review
+ * - pass — hard red-flag blocker on this screen (not a legal/underwriting decision)
  *
- * Missing evidence is never treated as safe.
+ * Missing evidence is never treated as safe. Soft unknowns force Hold.
  */
 
 import type {
@@ -246,13 +246,30 @@ export function evaluateScreeningOutcome(
     .filter((f) => f.status === "unknown" && SOFT_UNKNOWN_KEYS.has(f.key))
     .map((f) => f.label);
 
+  // Soft unknowns never yield Continue — missing evidence is not clearance.
+  if (softUnknownLabels.length > 0) {
+    return {
+      outcome: "hold",
+      reasons: [
+        `Hold: document-review items remain unknown — ${softUnknownLabels.join(", ")}`,
+        "Screening only — Hold means fields on this screen are incomplete; not a final underwriting decision",
+      ],
+      triggers: [
+        trigger(
+          "hold_soft_unknowns",
+          `Document-review items remain unknown: ${softUnknownLabels.join(", ")}`,
+        ),
+      ],
+    };
+  }
+
   const continueReasons = [
-    "Continue: no red-flag blockers; flood zone and property identity confirmed on the public-record screen",
+    "Continue: no red-flag blockers and no soft unknowns on this public-record screen; flood zone and property identity returned data",
   ];
   const continueTriggers: OutcomeTrigger[] = [
     trigger(
       "continue_gates_clear",
-      "No red-flag blockers; flood zone and property identity confirmed on the public-record screen",
+      "No red-flag blockers and no soft unknowns; flood zone and property identity returned data on this public-record screen",
     ),
   ];
   if (condo) {
@@ -264,17 +281,6 @@ export function evaluateScreeningOutcome(
         "continue_condo_standing",
         "Condo indicated with active association standing on the Sunbiz snapshot",
         map.get("association_standing"),
-      ),
-    );
-  }
-  if (softUnknownLabels.length > 0) {
-    continueReasons.push(
-      `Still request documents for: ${softUnknownLabels.join(", ")}`,
-    );
-    continueTriggers.push(
-      trigger(
-        "note_soft_unknowns",
-        `Soft unknowns (docs still needed): ${softUnknownLabels.join(", ")}`,
       ),
     );
   }

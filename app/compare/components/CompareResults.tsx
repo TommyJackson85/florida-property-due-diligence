@@ -131,6 +131,12 @@ export function CompareResults({ left, right, rows }: CompareResultsProps) {
         <p className="mt-1 text-xs text-muted">
           {buildComparePrintProvenance(left, right)}
         </p>
+        <p className="mt-2 text-xs leading-relaxed text-muted">
+          Screening result based on public records for Florida addresses only.
+          Informational only — not legal, financial, or insurance advice.
+          Continue / Hold / Pass are screening labels, not underwriting. Not
+          endorsed by FEMA, FDOR, DBPR, or the Florida Division of Corporations.
+        </p>
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-3 print-hide">

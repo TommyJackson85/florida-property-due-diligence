@@ -47,7 +47,7 @@ export function createPlaceholderFinding(
 export const SKELETON_FINDING_SPECS: readonly PlaceholderFindingInput[] = [
   {
     key: "milestone_inspection",
-    label: "Milestone inspection status",
+    label: "Milestone inspection estimate",
     category: "structure",
   },
   {

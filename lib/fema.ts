@@ -48,7 +48,12 @@ async function fetchWithTimeout(
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), timeoutMs);
     try {
-      return await fetch(url, { signal: controller.signal });
+      return await fetch(url, {
+        signal: controller.signal,
+        headers: {
+          "User-Agent": "florida-property-due-diligence/0.1 (nfhl)",
+        },
+      });
     } catch (error) {
       lastError = error;
       if (attempt < FETCH_ATTEMPTS) {

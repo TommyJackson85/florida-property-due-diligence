@@ -248,14 +248,6 @@ export default function Home() {
                       {result.parcel.parcelId}
                     </dd>
                   </div>
-                  {result.parcel.ownerName && (
-                    <div>
-                      <dt className="text-muted">Owner</dt>
-                      <dd className="mt-0.5 font-medium">
-                        {result.parcel.ownerName}
-                      </dd>
-                    </div>
-                  )}
                   {(result.parcel.physicalAddress || result.parcel.city) && (
                     <div>
                       <dt className="text-muted">Site address</dt>

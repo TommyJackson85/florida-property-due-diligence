@@ -12,6 +12,7 @@ import {
   PRIMARY_FINDING_CATEGORIES,
   type Report,
 } from "@/lib/types/report";
+import { ScreeningDisclaimerAck } from "@/app/components/ScreeningDisclaimerAck";
 import { AttentionSection } from "./components/AttentionSection";
 import { CategorySection } from "./components/CategorySection";
 import { ChecklistSection } from "./components/ChecklistSection";
@@ -125,6 +126,7 @@ export default async function ReportPage({ searchParams }: ReportPageProps) {
         </p>
       </div>
 
+      <ScreeningDisclaimerAck>
       <ScreeningLookupShell
         defaultAddress={requestedAddress}
         recentRecord={
@@ -233,6 +235,7 @@ export default async function ReportPage({ searchParams }: ReportPageProps) {
           </article>
         )}
       </ScreeningLookupShell>
+      </ScreeningDisclaimerAck>
     </div>
   );
 }

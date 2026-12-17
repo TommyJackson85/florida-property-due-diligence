@@ -84,10 +84,10 @@ const DOR_COUNTY_NAMES: Record<number, string> = {
   77: "Washington",
 };
 
+/** Owner names are intentionally omitted — not requested and not returned. */
 const OUT_FIELDS = [
   "PARCEL_ID",
   "PARCELNO",
-  "OWN_NAME",
   "PHY_ADDR1",
   "PHY_CITY",
   "CO_NO",
@@ -104,7 +104,6 @@ export class ParcelError extends Error {
 
 export type ParcelResult = {
   parcelId: string;
-  ownerName: string | null;
   physicalAddress: string | null;
   city: string | null;
   county: string | null;
@@ -117,7 +116,6 @@ export type ParcelResult = {
 type ParcelAttributes = {
   PARCEL_ID?: string | null;
   PARCELNO?: string | null;
-  OWN_NAME?: string | null;
   PHY_ADDR1?: string | null;
   PHY_CITY?: string | null;
   CO_NO?: number | null;
@@ -164,8 +162,7 @@ function isUsableParcel(attrs: ParcelAttributes): boolean {
 
   // Reject blank attribute shells that sometimes sit on road centerlines.
   return Boolean(
-    clean(attrs.OWN_NAME) ||
-      clean(attrs.PHY_ADDR1) ||
+    clean(attrs.PHY_ADDR1) ||
       (typeof attrs.CO_NO === "number" && attrs.CO_NO > 0),
   );
 }
@@ -174,7 +171,6 @@ function scoreParcel(attrs: ParcelAttributes): number {
   let score = 0;
   if (clean(attrs.PARCEL_ID) || clean(attrs.PARCELNO)) score += 10;
   if (clean(attrs.PHY_ADDR1)) score += 5;
-  if (clean(attrs.OWN_NAME)) score += 3;
   if (typeof attrs.CO_NO === "number" && attrs.CO_NO > 0) score += 2;
   if (typeof attrs.LND_SQFOOT === "number" && attrs.LND_SQFOOT > 0) {
     score += Math.min(attrs.LND_SQFOOT / 100_000, 2);
@@ -211,7 +207,6 @@ function toResult(attrs: ParcelAttributes): ParcelResult {
 
   return {
     parcelId,
-    ownerName: clean(attrs.OWN_NAME),
     physicalAddress: clean(attrs.PHY_ADDR1),
     city: clean(attrs.PHY_CITY),
     county:

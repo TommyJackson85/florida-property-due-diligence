@@ -96,15 +96,44 @@ describe("evaluateScreeningOutcome", () => {
     expect(result.reasons.some((r) => /flood zone/i.test(r))).toBe(true);
   });
 
-  it("continues when gates pass and only soft unknowns remain", () => {
+  it("holds when gates pass but soft unknowns remain", () => {
     const findings = condoReadyBase();
     // litigation / dues / insurance stay unknown from skeleton
     const result = evaluateScreeningOutcome(findings);
+    expect(result.outcome).toBe("hold");
+    expect(result.reasons[0]?.toLowerCase()).toContain("unknown");
+    expect(
+      result.triggers.some((t) => t.ruleId === "hold_soft_unknowns"),
+    ).toBe(true);
+  });
+
+  it("continues only when soft unknowns are resolved", () => {
+    let findings = condoReadyBase();
+    for (const key of [
+      "stories",
+      "special_assessment",
+      "association_dues",
+      "master_insurance",
+      "litigation",
+      "assessed_value",
+      "last_sale",
+      "evacuation_zone",
+      "wind_design",
+      "nearby_contamination",
+      "storage_tanks",
+      "wetlands",
+      "sinkhole_hazard",
+      "cccl_proximity",
+    ]) {
+      findings = patch(findings, key, {
+        status: "not_found",
+        value: "Not found on this screen",
+        severity: "info",
+      });
+    }
+    const result = evaluateScreeningOutcome(findings);
     expect(result.outcome).toBe("continue");
     expect(result.reasons[0]?.toLowerCase()).toContain("continue");
-    expect(
-      result.reasons.some((r) => /still request documents/i.test(r)),
-    ).toBe(true);
   });
 
   it("holds when condo standing is not found", () => {
@@ -138,8 +167,30 @@ describe("evaluateScreeningOutcome", () => {
     expect(result.reasons.some((r) => /remains unknown/i.test(r))).toBe(false);
   });
 
-  it("env all-OK / all-unknown / all-watch leave outcome unchanged", () => {
-    const base = condoReadyBase();
+  it("env all-OK / all-unknown / all-watch leave outcome unchanged when soft unknowns are resolved", () => {
+    let base = condoReadyBase();
+    for (const key of [
+      "stories",
+      "special_assessment",
+      "association_dues",
+      "master_insurance",
+      "litigation",
+      "assessed_value",
+      "last_sale",
+      "evacuation_zone",
+      "wind_design",
+      "nearby_contamination",
+      "storage_tanks",
+      "wetlands",
+      "sinkhole_hazard",
+      "cccl_proximity",
+    ]) {
+      base = patch(base, key, {
+        status: "not_found",
+        value: "Not found on this screen",
+        severity: "info",
+      });
+    }
     const envOk: Finding[] = [
       {
         key: "nearby_contamination",
@@ -217,7 +268,12 @@ describe("evaluateScreeningOutcome", () => {
     const watch = evaluateScreeningOutcome([...base, ...envWatch]);
 
     expect(ok.outcome).toBe("continue");
-    expect(unknown.outcome).toBe(ok.outcome);
-    expect(watch.outcome).toBe(ok.outcome);
+    // Env soft unknowns force Hold (missing evidence is not clearance).
+    expect(unknown.outcome).toBe("hold");
+    expect(unknown.triggers.some((t) => t.ruleId === "hold_soft_unknowns")).toBe(
+      true,
+    );
+    // Env watches are not Hold gates by themselves when status is found.
+    expect(watch.outcome).toBe("continue");
   });
 });

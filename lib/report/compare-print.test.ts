@@ -24,5 +24,8 @@ describe("compare-print", () => {
     expect(buildComparePrintProvenance(left, right)).toContain(
       "never count as safe",
     );
+    expect(buildComparePrintProvenance(left, right)).toContain(
+      "not legal, financial, or insurance advice",
+    );
   });
 });

@@ -2,8 +2,9 @@
 /**
  * Refresh Florida DBPR condominium regional CSV snapshots into data/dbpr/condo.
  *
- * DBPR documents weekly refreshes. Cloudflare may challenge automated downloads;
- * if a file fails, download it manually from the public-records page and re-run.
+ * DBPR documents weekly refreshes. Cloudflare may challenge automated downloads.
+ * If a file fails (HTTP 403 / HTML challenge), download it manually from the
+ * public-records page and re-run — do not spoof browser User-Agent / Referer.
  *
  * Usage: node scripts/refresh-dbpr-condo-snapshots.mjs
  */

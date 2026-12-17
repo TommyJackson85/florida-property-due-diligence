@@ -106,7 +106,7 @@ Numbers are **GitHub pull request** numbers (not a separate sequence).
 - Snapshots: `data/dbpr/condo/*.csv` (5 regional DBPR extracts, ~weekly) and `data/dbpr/sirs/*.json` (Qlik list exports; ~10.5k rows after Cloudflare-gated pull)
 - Providers: `lib/providers/dbpr/condo-registry.ts`, `lib/providers/dbpr/sirs.ts`
 - Pure mapper: `lib/rules/dbpr-findings.ts` → `dbpr_condo_project`, `sirs_filing`
-- Refresh: `npm run refresh:dbpr-condo` (plain curl often 403 — use Cloudflare-capable fetch) / browser export into `data/dbpr/sirs` then `npm run refresh:dbpr-sirs`
+- Refresh: `npm run refresh:dbpr-condo` (identifying UA only — if Cloudflare returns 403, **download the CSVs manually** in a browser from the DBPR public-records page and re-run; do not spoof browser headers) / browser export into `data/dbpr/sirs` then `npm run refresh:dbpr-sirs`
 - Matching: house number + street-core tokens (directional + street name + type; trailing city ignored). Directionals and street names must agree when present — blocks false hits like `100 SE 2nd St` → Romont Gardens on `NW 204th`. Ambiguous multi-project addresses → `unknown`. SIRS prefers project number when present, else name/city (phase tokens required). Empty SIRS snapshots stay `unknown` (never treated as “not filed”). Wording for absence: “not found in the DBPR database” — never “non-compliant”.
 
 ## Milestone due-date estimate (PR 4)
@@ -123,7 +123,7 @@ Numbers are **GitHub pull request** numbers (not a separate sequence).
 - Snapshot: `data/sunbiz/entities.json` — active Florida nonprofit corporations from the DOS quarterly `npcordata.zip`, filtered to names that match DBPR managing-entity **or condo project** names (~17k+ rows; officers omitted)
 - Provider: `lib/providers/sunbiz/standing.ts` — matches managing-entity / condo names (ASSN/ASSOC/ASN ↔ ASSOCIATION; CONDOS ↔ CONDO)
 - Pure mapper: `lib/rules/sunbiz-findings.ts` → `association_standing`
-- Refresh: `npm run refresh:sunbiz` (SFTP `sftp.floridados.gov` public account → `doc/quarterly/Non-Profit/npcordata.zip`; or `--zip` for a local copy)
+- Refresh: `npm run refresh:sunbiz` (SFTP `sftp.floridados.gov`; set `SUNBIZ_SFTP_USER` / `SUNBIZ_SFTP_PASS` or use DOS-published public defaults; or `--zip` for a local copy)
 - Quarterly extracts are **active-only**. Absence → `not_found` with watch severity and a search.sunbiz.org link (may be inactive, renamed, or not a nonprofit) — never “non-compliant”
 - Live `search.sunbiz.org` HTML is Cloudflare-gated; prefer the quarterly dump over scraping
 

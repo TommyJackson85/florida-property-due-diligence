@@ -23,5 +23,5 @@ export function buildComparePrintProvenance(
   left: ComparePrintSide,
   right: ComparePrintSide,
 ): string {
-  return `Report IDs ${left.reportId} · ${right.reportId} — paper snapshot; unknown / not found never count as safe.`;
+  return `Report IDs ${left.reportId} · ${right.reportId} — paper snapshot; unknown / not found never count as safe. Screening only — not legal, financial, or insurance advice; not endorsed by FEMA or other agencies.`;
 }

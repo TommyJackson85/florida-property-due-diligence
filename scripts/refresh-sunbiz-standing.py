@@ -20,6 +20,7 @@ import argparse
 import csv
 import glob
 import json
+import os
 import re
 import sys
 import tempfile
@@ -33,8 +34,11 @@ OUT_DIR = REPO / "data" / "sunbiz"
 DBPR_GLOB = str(REPO / "data" / "dbpr" / "condo" / "*.csv")
 
 SFTP_HOST = "sftp.floridados.gov"
-SFTP_USER = "Public"
-SFTP_PASS = "PubAccess1845!"
+# DOS publishes a public SFTP account for data downloads. Prefer env vars so the
+# password is not the only copy in process memory from source; defaults match
+# the historically published Public / PubAccess1845! pair (verify on DOS site).
+SFTP_USER = os.environ.get("SUNBIZ_SFTP_USER", "Public")
+SFTP_PASS = os.environ.get("SUNBIZ_SFTP_PASS", "PubAccess1845!")
 SFTP_REMOTE = "doc/quarterly/Non-Profit/npcordata.zip"
 
 STOP = re.compile(

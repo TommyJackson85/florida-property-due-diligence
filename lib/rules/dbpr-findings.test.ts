@@ -73,7 +73,8 @@ describe("buildDbprCondoFinding", () => {
     expect(finding.status).toBe("found");
     expect(finding.value).toContain("PR1G025754");
     expect(finding.value?.toLowerCase()).not.toMatch(/non-compliant/);
-    expect(finding.matchConfidence).toBe("high");
+    expect(finding.value).toContain("DBPR status text (not a deal approval)");
+    expect(finding.matchConfidence).toBe("medium");
     expect(finding.matchMethod?.toLowerCase()).toContain("street");
   });
 

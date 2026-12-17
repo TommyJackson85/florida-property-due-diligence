@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ScreeningDisclaimerAck } from "./components/ScreeningDisclaimerAck";
 import { ScreeningLookupShell } from "./report/components/ScreeningLookupShell";
 
 /**
@@ -36,12 +37,14 @@ export default function Home() {
         </Link>
       </p>
 
-      <ScreeningLookupShell defaultAddress="" recentRecord={null}>
-        <p className="mt-6 text-sm text-muted">
-          Run a lookup to open the full screening report. Recent lookups and
-          saved screenings on this device appear with the address form.
-        </p>
-      </ScreeningLookupShell>
+      <ScreeningDisclaimerAck>
+        <ScreeningLookupShell defaultAddress="" recentRecord={null}>
+          <p className="mt-6 text-sm text-muted">
+            Run a lookup to open the full screening report. Recent lookups and
+            saved screenings on this device appear with the address form.
+          </p>
+        </ScreeningLookupShell>
+      </ScreeningDisclaimerAck>
     </div>
   );
 }
