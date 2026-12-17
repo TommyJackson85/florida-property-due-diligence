@@ -12,6 +12,7 @@ import { MAX_ADDRESS_LENGTH } from "@/lib/guardrails/address";
 import { normalizeRecentAddress } from "@/lib/report/recent-lookups";
 import type { ScreeningOutcome } from "@/lib/types/report";
 import { RecentLookups } from "./RecentLookups";
+import { SavedScreenings } from "./SavedScreenings";
 import { ScreeningLoadingStatus } from "./ScreeningLoadingStatus";
 
 type ScreeningLookupShellProps = {
@@ -94,6 +95,12 @@ export function ScreeningLookupShell({
 
       <RecentLookups
         record={showLoading ? null : recentRecord}
+        onSelectAddress={startLookup}
+        disabled={isPending}
+      />
+
+      <SavedScreenings
+        current={showLoading ? null : recentRecord}
         onSelectAddress={startLookup}
         disabled={isPending}
       />
