@@ -21,6 +21,7 @@ import {
   buildScanSummary,
   type ScanSummary,
 } from "@/lib/report/scan-summary";
+import { geocodeConfirmationLines } from "@/lib/report/geocode-match";
 import { snapshotFreshnessAlerts } from "@/lib/report/snapshot-freshness";
 import { groupFindingsByCategory } from "@/lib/rules/placeholders";
 import {
@@ -647,6 +648,13 @@ export async function renderReportPdf(
     size: 12,
     font: fontBold,
   });
+  const geocodeLines = geocodeConfirmationLines(report.geocode);
+  for (const line of geocodeLines.lines) {
+    drawParagraph(ctx, line, {
+      size: 8,
+      color: geocodeLines.differs ? COLOR.hold : COLOR.muted,
+    });
+  }
   ctx.y -= 2;
   drawParagraph(ctx, `Generated ${generatedAt}`, {
     size: 9,

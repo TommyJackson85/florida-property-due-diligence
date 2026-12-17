@@ -98,6 +98,16 @@ export type OutcomeTrigger = {
   detail: string;
 };
 
+/** Census geocoder provenance for the screening address pin. */
+export type ReportGeocode = {
+  /** Address string sent to the geocoder (after input normalize). */
+  queryAddress: string;
+  /** Matched address returned by the geocoder (also mirrored on Report.address). */
+  matchedAddress: string;
+  source: string;
+  sourceUrl: string;
+};
+
 export type Report = {
   address: string;
   findings: Finding[];
@@ -113,6 +123,11 @@ export type Report = {
   reportId: string;
   audit: ReportAudit;
   checklist: ChecklistItem[];
+  /**
+   * Geocoder query vs matched address for confirmation.
+   * Null on skeleton / failed lookups — never implies title/survey verification.
+   */
+  geocode?: ReportGeocode | null;
   /** Geocoded point for the report map; null on skeleton / failed lookups. */
   location?: ReportLocation | null;
   /** Optional FEMA zone outline for the map; null if unavailable. */
