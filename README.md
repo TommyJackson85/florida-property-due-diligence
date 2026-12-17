@@ -64,7 +64,8 @@ Numbers are **GitHub pull request** numbers (not a separate sequence).
 | 83 | Snapshot freshness warnings (DBPR / Sunbiz) | Done |
 | 84 | Table/CSV export: evidence + audit fields | Done |
 | 85 | Geocode matched-address confirmation | Done |
-| 86 | Copy report ID + content hash | In progress |
+| 86 | Copy report ID + content hash | Done |
+| 87 | Compare: report ID + needs-confirmation | In progress |
 
 **Data rules:** every field is `found`, `not_found`, or `unknown`. Missing data is never treated as safe. Each finding stores `value`, `source`, `sourceUrl`, and `retrievedAt`. Providers live under `lib/providers/*`; scoring under `lib/rules/*` (pure, no network).
 
@@ -166,6 +167,12 @@ Numbers are **GitHub pull request** numbers (not a separate sequence).
 
 - Pure helper: `lib/report/copy-report-id.ts` — clipboard text with report ID, address, rules version, content hash
 - Audit trail **Copy ID** button (device clipboard; print-hidden) — provenance for notes/tickets, not a live re-run link
+
+## Compare audit + confidence (GH #87)
+
+- Compare side summaries include `reportId` and `lowConfidenceCount`
+- Compare table rows for Report ID and Needs confirmation; low-confidence finding cells append “needs confirmation”
+- UI side headers show report ID + confirmation count
 
 ## Evacuation zone + wind design (GH #78)
 
