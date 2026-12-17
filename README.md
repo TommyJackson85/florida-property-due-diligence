@@ -6,54 +6,58 @@ Florida condo due-diligence **screening** tool for property flippers: public-rec
 
 ## Condo screening roadmap
 
-| PR | Focus | Status |
+Numbers are **GitHub pull request** numbers (not a separate sequence).
+
+| GH # | Focus | Status |
 | --- | --- | --- |
-| 1 | Data model (`Finding` / `Report`) + report skeleton UI | Done |
-| 2 | Parcel and building facts | Done |
-| 3 | DBPR condo / SIRS status | Done |
-| 4 | Milestone inspection due-date estimate | Done |
-| 5 | Association standing (Sunbiz) | Done |
-| 6 | Flood (FEMA + OpenFEMA context) | Done |
-| 7 | Litigation (manual-assist links) | Done |
-| 8 | Document-request checklist generator | Done |
-| 9 | Continue / hold / pass rules engine | Done |
-| 10 | Guardrails and hardening | Done |
-| 11 | PDF export | Done |
-| 12 | Validation run on real buildings | Done |
-| 13 | Collapsed environmental context on `/report` | Done |
-| 14 | Small Leaflet map on `/report` (pin + flood zone) | Done |
-| 15 | Parcel boundary outline on report map | Done |
-| 16 | Map layer toggles (evac / wetlands) | Done |
-| 17 | PDF map snapshot | Done |
-| 18 | Story count from SIRS floors / ≥3 inference | Done |
-| 19 | SIRS phase-aware name matching | Done |
-| 20 | DBPR street-core address matching (no city false hits) | Done |
-| 21 | Re-run validation after matcher fixes | Done |
-| 22 | Report UX — scan-friendly outcome / attention | Done |
-| 23 | Milestone clarity (short copy, no duplicate Holds) | Done |
-| 24 | PDF scan parity (outcome / attention / checklist order) | Done |
-| 25 | Sunbiz depth (ASN/CONDOS normalize, condo-name keys, clearer misses) | Done |
-| 26 | Validation re-run after milestone / PDF / Sunbiz stack | Done |
-| 27 | Recent screening lookups on this device (localStorage) | Done |
-| 28 | Checklist request marks on this device (localStorage) | Done |
-| 29 | Copy shareable report link | Done |
-| 30 | Screening notes on this device (localStorage) | Done |
-| 31 | Screening lookup loading / progress UX | Done |
-| 32 | Condo screening as home entry (`/` → report; GIS on `/gis`) | Done |
-| 33 | Compare two screenings side by side | Done |
-| 34 | Validation re-run after productization stack | Done |
-| 35 | Compare lookup loading / progress UX | Done |
-| 36 | Report table view + CSV (Excel) export | Done |
-| 37 | GitHub Actions CI (typecheck, unit tests, lint) | Done |
-| 38 | Saved screenings on this device (localStorage) | Done |
-| 39 | Document-request assist (assessments / dues / master insurance) | Done |
-| 40 | Compare picks from saved / recent on this device | Done |
-| 41 | Clear all screening data on this device | Done |
-| 42 | Validation re-run after device + document-assist stack | Done |
-| 43 | Copy shareable compare link | Done |
-| 44 | Compare table horizontal scroll cues | Done |
-| 45 | Print-friendly report (browser print) | Done |
-| 46 | Evacuation zone + wind design findings | In progress |
+| 31 | Data model (`Finding` / `Report`) + report skeleton UI | Done |
+| 32 | Parcel and building facts | Done |
+| 33 | DBPR condo / SIRS status | Done |
+| 34 | Milestone inspection due-date estimate | Done |
+| 36 | Association standing (Sunbiz) | Done |
+| 37 | Flood (FEMA + OpenFEMA context) | Done |
+| 38 | Litigation (manual-assist links) | Done |
+| 39 | Document-request checklist generator | Done |
+| 40 | Continue / hold / pass rules engine | Done |
+| 41 | Guardrails and hardening | Done |
+| 42 | PDF export | Done |
+| 43 | Validation run on real buildings | Done |
+| 44 | Collapsed environmental context on `/report` | Done |
+| 45 | Isolate env GIS from core deadline; unknown on env failure | Done |
+| 46 | Small Leaflet map on `/report` (pin + flood zone) | Done |
+| 47 | Parcel boundary outline on report map | Done |
+| 48 | Map layer toggles (evac / wetlands) | Done |
+| 49 | PDF map snapshot | Done |
+| 50 | Story count from SIRS floors / ≥3 inference | Done |
+| 51 | SIRS phase-aware name matching | Done |
+| 52 | DBPR street-core address matching (no city false hits) | Done |
+| 53 | Re-run validation after matcher fixes | Done |
+| 54 | Report UX — scan-friendly outcome / attention | Done |
+| 55 | Milestone clarity (short copy, no duplicate Holds) | Done |
+| 56 | PDF scan parity (outcome / attention / checklist order) | Done |
+| 57 | Sunbiz depth (ASN/CONDOS normalize, condo-name keys, clearer misses) | Done |
+| 58 | Validation re-run after milestone / PDF / Sunbiz stack | Done |
+| 59 | Recent screening lookups on this device (localStorage) | Done |
+| 60 | Checklist request marks on this device (localStorage) | Done |
+| 61 | Copy shareable report link | Done |
+| 62 | Screening notes on this device (localStorage) | Done |
+| 63 | Screening lookup loading / progress UX | Done |
+| 64 | Condo screening as home entry (`/` → report; GIS on `/gis`) | Done |
+| 65 | Compare two screenings side by side | Done |
+| 66 | Validation re-run after productization stack | Done |
+| 67 | Compare lookup loading / progress UX | Done |
+| 68 | Report table view + CSV (Excel) export | Done |
+| 69 | GitHub Actions CI (typecheck, unit tests, lint) | Done |
+| 70 | Saved screenings on this device (localStorage) | Done |
+| 71 | Document-request assist (assessments / dues / master insurance) | Done |
+| 72 | Compare picks from saved / recent on this device | Done |
+| 73 | Clear all screening data on this device | Done |
+| 74 | Validation re-run after device + document-assist stack | Done |
+| 75 | Copy shareable compare link | Done |
+| 76 | Compare table horizontal scroll cues | Done |
+| 77 | Print-friendly report (browser print) | Done |
+| 78 | Evacuation zone + wind design findings | Done |
+| 79 | Evac/wind follow-up (shared query, mergeFinding, provenance) | In progress |
 
 **Data rules:** every field is `found`, `not_found`, or `unknown`. Missing data is never treated as safe. Each finding stores `value`, `source`, `sourceUrl`, and `retrievedAt`. Providers live under `lib/providers/*`; scoring under `lib/rules/*` (pure, no network).
 
@@ -113,10 +117,13 @@ Florida condo due-diligence **screening** tool for property flippers: public-rec
 - Reuses `lib/fema.ts` + `floodZoneNote` from `lib/glossaries.ts`
 - Missing NFHL data stays `unknown` / `not_found` — never treated as “no flood risk”
 
-## Evacuation zone + wind design (PR 46)
+## Evacuation zone + wind design (GH #78)
 
 - Soft lookups (12s, **outside** the core 45s deadline, same isolation pattern as env GIS): `lookupEvacuationZone` (FDEM Know Your Zone) + `lookupWindDesign` (FBC HVHZ / ASCE 7-22 Cat II contours)
+- Attribute + map polygon share one Know Your Zone FeatureServer query (in-flight dedupe)
 - Pure mappers: `lib/rules/evac-findings.ts` → `evacuation_zone` (flood category); `lib/rules/wind-findings.ts` → `wind_design` (structure)
+- Wind `sourceUrl` is the FGDL / ASCE 7-22 Cat II FeatureServer used by the lookup
+- Single-finding merges go through `lib/rules/merge-finding.ts`
 - In-zone / HVHZ / wind-borne debris → `watch` (checklist prompts); soft unknowns — do **not** alone force Hold
 - Outside a mapped evac polygon is a real `found` answer — never invents “safe from storms”
 - Compare table includes both keys; map still uses the existing evac polygon overlay

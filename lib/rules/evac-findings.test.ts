@@ -29,6 +29,9 @@ describe("buildEvacuationFinding", () => {
     expect(finding.severity).toBe("watch");
     expect(finding.value).toContain("Zone B");
     expect(finding.value).toContain("Miami-Dade");
+    expect(finding.value).toMatch(/Know Your Zone orders/i);
+    expect(finding.value?.toLowerCase()).not.toContain("travel plans");
+    expect(finding.value?.toLowerCase()).not.toContain("before closing");
     expect(finding.sourceUrl).toContain("knowyourzone");
   });
 

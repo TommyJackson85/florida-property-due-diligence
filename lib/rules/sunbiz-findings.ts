@@ -1,6 +1,7 @@
 import type { SunbizLookupResult } from "@/lib/providers/sunbiz/standing";
 import { sunbizSearchUrl } from "@/lib/providers/sunbiz/standing";
 import type { Finding, FindingSeverity } from "@/lib/types/report";
+import { mergeFinding } from "@/lib/rules/merge-finding";
 
 function latestReportYear(
   reports: Array<{ year: number }> | undefined,
@@ -122,15 +123,5 @@ export function mergeSunbizFinding(
   base: Finding[],
   sunbizFinding: Finding,
 ): Finding[] {
-  const byKey = new Map(base.map((f) => [f.key, f]));
-  byKey.set(sunbizFinding.key, sunbizFinding);
-  const ordered: Finding[] = [];
-  const seen = new Set<string>();
-  for (const finding of base) {
-    const next = byKey.get(finding.key) ?? finding;
-    ordered.push(next);
-    seen.add(next.key);
-  }
-  if (!seen.has(sunbizFinding.key)) ordered.push(sunbizFinding);
-  return ordered;
+  return mergeFinding(base, sunbizFinding);
 }

@@ -1,8 +1,12 @@
-import type { WindResult } from "@/lib/wind";
+import {
+  WIND_DESIGN_FEATURE_SERVER,
+  type WindResult,
+} from "@/lib/wind";
 import type { Finding, FindingSeverity } from "@/lib/types/report";
+import { mergeFinding } from "@/lib/rules/merge-finding";
 
-export const WIND_SOURCE_URL =
-  "https://www.floridabuilding.org/fbc/commission/FBC_0613/structural/ASCE_7.htm";
+/** Same FGDL / ASCE 7-22 Cat II FeatureServer used by lookupWindDesign. */
+export const WIND_SOURCE_URL = WIND_DESIGN_FEATURE_SERVER;
 
 function windSeverity(result: WindResult): FindingSeverity {
   if (result.inHighVelocityHurricaneZone) return "watch";
@@ -63,15 +67,5 @@ export function mergeWindFinding(
   base: Finding[],
   windFinding: Finding,
 ): Finding[] {
-  const byKey = new Map(base.map((f) => [f.key, f]));
-  byKey.set(windFinding.key, windFinding);
-  const ordered: Finding[] = [];
-  const seen = new Set<string>();
-  for (const finding of base) {
-    const next = byKey.get(finding.key) ?? finding;
-    ordered.push(next);
-    seen.add(next.key);
-  }
-  if (!seen.has(windFinding.key)) ordered.push(windFinding);
-  return ordered;
+  return mergeFinding(base, windFinding);
 }

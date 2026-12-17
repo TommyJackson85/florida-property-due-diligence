@@ -8,6 +8,7 @@
  */
 
 import type { Finding, FindingSeverity, FindingStatus } from "@/lib/types/report";
+import { mergeFinding } from "@/lib/rules/merge-finding";
 
 export const MILESTONE_SOURCE = "Fla. Stat. §553.899 (milestone inspections)";
 export const MILESTONE_SOURCE_URL =
@@ -287,15 +288,5 @@ export function mergeMilestoneFinding(
   base: Finding[],
   milestone: Finding,
 ): Finding[] {
-  const byKey = new Map(base.map((f) => [f.key, f]));
-  byKey.set(milestone.key, milestone);
-  const ordered: Finding[] = [];
-  const seen = new Set<string>();
-  for (const finding of base) {
-    const next = byKey.get(finding.key) ?? finding;
-    ordered.push(next);
-    seen.add(next.key);
-  }
-  if (!seen.has(milestone.key)) ordered.push(milestone);
-  return ordered;
+  return mergeFinding(base, milestone);
 }

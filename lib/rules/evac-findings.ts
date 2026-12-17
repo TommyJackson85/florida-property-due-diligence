@@ -1,5 +1,6 @@
 import type { EvacuationResult } from "@/lib/evac";
 import type { Finding, FindingSeverity } from "@/lib/types/report";
+import { mergeFinding } from "@/lib/rules/merge-finding";
 
 export const EVAC_SOURCE_URL =
   "https://www.floridadisaster.org/knowyourzone/";
@@ -21,7 +22,7 @@ export function buildEvacuationFinding(result: EvacuationResult): Finding {
       result.county ? `${result.county} County` : null,
       result.region ? `region ${result.region}` : null,
       result.orderStatus ? `order status ${result.orderStatus}` : null,
-      "confirm current orders on Know Your Zone before closing travel plans",
+      "confirm current Know Your Zone orders against the association hurricane plan",
     ].filter(Boolean);
 
     return {
@@ -70,15 +71,5 @@ export function mergeEvacuationFinding(
   base: Finding[],
   evacFinding: Finding,
 ): Finding[] {
-  const byKey = new Map(base.map((f) => [f.key, f]));
-  byKey.set(evacFinding.key, evacFinding);
-  const ordered: Finding[] = [];
-  const seen = new Set<string>();
-  for (const finding of base) {
-    const next = byKey.get(finding.key) ?? finding;
-    ordered.push(next);
-    seen.add(next.key);
-  }
-  if (!seen.has(evacFinding.key)) ordered.push(evacFinding);
-  return ordered;
+  return mergeFinding(base, evacFinding);
 }

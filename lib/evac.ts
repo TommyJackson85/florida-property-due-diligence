@@ -41,7 +41,15 @@ type EvacAttributes = {
   COUNTY_ZON?: string | null;
 };
 
+type EvacFeatureBundle = {
+  result: EvacuationResult;
+  polygon: MapPolygonGeoJson | null;
+};
+
 let cachedLayerId: number | null = null;
+
+/** In-flight dedupe so attribute + polygon callers share one FeatureServer query. */
+const inflightByPoint = new Map<string, Promise<EvacFeatureBundle>>();
 
 async function fetchWithTimeout(
   url: string,
@@ -72,6 +80,10 @@ function clean(value: string | null | undefined): string | null {
   if (value == null) return null;
   const trimmed = value.trim();
   return trimmed.length > 0 ? trimmed : null;
+}
+
+function pointKey(lat: number, lon: number): string {
+  return `${lat.toFixed(5)},${lon.toFixed(5)}`;
 }
 
 /**
@@ -126,15 +138,27 @@ export async function findEvacuationLayerId(
   return layer.id;
 }
 
+function emptyResult(retrievedAt: string): EvacuationResult {
+  return {
+    zone: null,
+    county: null,
+    region: null,
+    orderStatus: null,
+    inEvacuationZone: false,
+    source: "Florida Know Your Zone (FDEM)",
+    retrievedAt,
+  };
+}
+
 /**
- * Look up Florida hurricane evacuation zone for a lat/lon.
- * Locations outside mapped zones return inEvacuationZone: false (not an error).
+ * One Know Your Zone point query (attrs + geometry). Throws on service errors.
+ * Valid empty intersection → inEvacuationZone false + null polygon (not an error).
  */
-export async function lookupEvacuationZone(
+async function queryEvacuationFeature(
   lat: number,
   lon: number,
-  timeoutMs = DEFAULT_TIMEOUT_MS,
-): Promise<EvacuationResult> {
+  timeoutMs: number,
+): Promise<EvacFeatureBundle> {
   const layerId = await findEvacuationLayerId(timeoutMs);
 
   const geometry = JSON.stringify({
@@ -150,7 +174,10 @@ export async function lookupEvacuationZone(
   url.searchParams.set("outSR", "4326");
   url.searchParams.set("spatialRel", "esriSpatialRelIntersects");
   url.searchParams.set("outFields", OUT_FIELDS);
-  url.searchParams.set("returnGeometry", "false");
+  url.searchParams.set("returnGeometry", "true");
+  url.searchParams.set("returnZ", "false");
+  url.searchParams.set("returnM", "false");
+  url.searchParams.set("maxAllowableOffset", String(MAP_GEOMETRY_OFFSET));
   url.searchParams.set("f", "json");
 
   let response: Response;
@@ -171,7 +198,10 @@ export async function lookupEvacuationZone(
 
   let data: {
     error?: { message?: string };
-    features?: Array<{ attributes?: EvacAttributes }>;
+    features?: Array<{
+      attributes?: EvacAttributes;
+      geometry?: EsriGeometry;
+    }>;
   };
 
   try {
@@ -190,34 +220,61 @@ export async function lookupEvacuationZone(
   }
 
   const retrievedAt = new Date().toISOString();
-  const attrs = data.features?.[0]?.attributes;
+  const feature = data.features?.[0];
+  const attrs = feature?.attributes;
   const zone = clean(attrs?.EZone);
 
   if (!attrs || !zone) {
-    return {
-      zone: null,
-      county: null,
-      region: null,
-      orderStatus: null,
-      inEvacuationZone: false,
-      source: "Florida Know Your Zone (FDEM)",
-      retrievedAt,
-    };
+    return { result: emptyResult(retrievedAt), polygon: null };
   }
 
   return {
-    zone,
-    county: clean(attrs.County_Nam),
-    region: clean(attrs.Region),
-    orderStatus: clean(attrs.STATUS),
-    inEvacuationZone: true,
-    source: "Florida Know Your Zone (FDEM)",
-    retrievedAt,
+    result: {
+      zone,
+      county: clean(attrs.County_Nam),
+      region: clean(attrs.Region),
+      orderStatus: clean(attrs.STATUS),
+      inEvacuationZone: true,
+      source: "Florida Know Your Zone (FDEM)",
+      retrievedAt,
+    },
+    polygon: esriPolygonToGeoJson(feature?.geometry),
   };
+}
+
+function queryEvacuationFeatureShared(
+  lat: number,
+  lon: number,
+  timeoutMs: number,
+): Promise<EvacFeatureBundle> {
+  const key = `${pointKey(lat, lon)}:${timeoutMs}`;
+  const existing = inflightByPoint.get(key);
+  if (existing) return existing;
+
+  const pending = queryEvacuationFeature(lat, lon, timeoutMs).finally(() => {
+    inflightByPoint.delete(key);
+  });
+  inflightByPoint.set(key, pending);
+  return pending;
+}
+
+/**
+ * Look up Florida hurricane evacuation zone for a lat/lon.
+ * Service errors throw EvacError. Locations outside mapped zones return
+ * inEvacuationZone: false (not an error).
+ */
+export async function lookupEvacuationZone(
+  lat: number,
+  lon: number,
+  timeoutMs = DEFAULT_TIMEOUT_MS,
+): Promise<EvacuationResult> {
+  const { result } = await queryEvacuationFeatureShared(lat, lon, timeoutMs);
+  return result;
 }
 
 /**
  * Soft map helper: intersecting Know Your Zone polygon as GeoJSON.
+ * Shares the same FeatureServer query as lookupEvacuationZone when both run.
  * Never throws — returns null on any failure (report map is best-effort).
  */
 export async function lookupEvacuationZonePolygon(
@@ -226,41 +283,13 @@ export async function lookupEvacuationZonePolygon(
   timeoutMs = DEFAULT_TIMEOUT_MS,
 ): Promise<MapPolygonGeoJson | null> {
   try {
-    const layerId = await findEvacuationLayerId(timeoutMs);
-    const geometry = JSON.stringify({
-      x: lon,
-      y: lat,
-      spatialReference: { wkid: 4326 },
-    });
-
-    const url = new URL(`${EVAC_FEATURE_SERVER}/${layerId}/query`);
-    url.searchParams.set("geometry", geometry);
-    url.searchParams.set("geometryType", "esriGeometryPoint");
-    url.searchParams.set("inSR", "4326");
-    url.searchParams.set("outSR", "4326");
-    url.searchParams.set("spatialRel", "esriSpatialRelIntersects");
-    url.searchParams.set("outFields", "EZone");
-    url.searchParams.set("returnGeometry", "true");
-    url.searchParams.set("returnZ", "false");
-    url.searchParams.set("returnM", "false");
-    url.searchParams.set("maxAllowableOffset", String(MAP_GEOMETRY_OFFSET));
-    url.searchParams.set("f", "json");
-
-    const response = await fetchWithTimeout(url.toString(), timeoutMs);
-    if (!response.ok) return null;
-
-    const data = (await response.json()) as {
-      error?: unknown;
-      features?: Array<{
-        attributes?: EvacAttributes;
-        geometry?: EsriGeometry;
-      }>;
-    };
-    if (data.error) return null;
-
-    const feature = data.features?.[0];
-    if (!feature?.attributes || !clean(feature.attributes.EZone)) return null;
-    return esriPolygonToGeoJson(feature.geometry);
+    const { result, polygon } = await queryEvacuationFeatureShared(
+      lat,
+      lon,
+      timeoutMs,
+    );
+    if (!result.inEvacuationZone) return null;
+    return polygon;
   } catch {
     return null;
   }
