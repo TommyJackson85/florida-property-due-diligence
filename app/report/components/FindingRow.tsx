@@ -90,20 +90,19 @@ export function FindingRow({ finding }: FindingRowProps) {
       ) : null}
       <div className="mt-2 space-y-0.5 border-t border-border/50 pt-2 text-xs text-muted">
         <p>
-          Source: {finding.source}
+          Source:{" "}
           {finding.sourceUrl ? (
-            <>
-              {" · "}
-              <a
-                href={finding.sourceUrl}
-                className="text-accent underline-offset-2 hover:underline"
-                target="_blank"
-                rel="noreferrer"
-              >
-                Source link
-              </a>
-            </>
-          ) : null}
+            <a
+              href={finding.sourceUrl}
+              className="text-accent underline-offset-2 hover:underline"
+              target="_blank"
+              rel="noreferrer"
+            >
+              {finding.source}
+            </a>
+          ) : (
+            finding.source
+          )}
         </p>
         <p>Retrieved {formatRetrievedAt(finding.retrievedAt)}</p>
         {matchMethod ? <p>Match: {matchMethod}</p> : null}

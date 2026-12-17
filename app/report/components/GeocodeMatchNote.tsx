@@ -21,13 +21,14 @@ export function GeocodeMatchNote({ geocode }: GeocodeMatchNoteProps) {
         <p key={line}>{line}</p>
       ))}
       <p>
+        Source:{" "}
         <a
           href={geocode.sourceUrl}
           className="text-accent underline-offset-2 hover:underline"
           target="_blank"
           rel="noreferrer"
         >
-          Census Geocoder
+          {geocode.source}
         </a>
       </p>
     </div>
