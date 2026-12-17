@@ -19,6 +19,7 @@ import { CopyReportLink } from "./components/CopyReportLink";
 import { EnvironmentalSection } from "./components/EnvironmentalSection";
 import { OutcomeSummary } from "./components/OutcomeSummary";
 import { PrintReportButton } from "./components/PrintReportButton";
+import { GeocodeMatchNote } from "./components/GeocodeMatchNote";
 import { ReportAuditTrail } from "./components/ReportAuditTrail";
 import { ReportFooter } from "./components/ReportFooter";
 import { ReportMap } from "./components/ReportMap";
@@ -166,6 +167,7 @@ export default async function ReportPage({ searchParams }: ReportPageProps) {
                 <p className="mt-1 font-medium text-foreground">
                   {report.address}
                 </p>
+                <GeocodeMatchNote geocode={report.geocode} />
               </div>
               <div className="flex flex-wrap gap-2 print-hide">
                 {requestedAddress ? (

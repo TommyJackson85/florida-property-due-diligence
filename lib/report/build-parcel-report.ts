@@ -64,6 +64,7 @@ import {
 } from "@/lib/wetlands";
 import { buildDocumentChecklist } from "@/lib/rules/checklist";
 import { applyEvidenceGuards } from "@/lib/rules/evidence";
+import { buildReportGeocode } from "@/lib/report/geocode-match";
 import { resolveStories } from "@/lib/rules/stories";
 import {
   buildDbprFindings,
@@ -647,6 +648,7 @@ async function assembleCoreParcelReport(
       outcome: scored.outcome,
       outcomeReasons: scored.reasons,
       checklist,
+      geocode: buildReportGeocode(address, geo.address),
       location: { lat: geo.lat, lon: geo.lon },
       floodZoneGeometry,
       parcelGeometry,

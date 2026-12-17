@@ -35,6 +35,7 @@ export function buildSkeletonReport(
     outcome: scored.outcome,
     outcomeReasons: scored.reasons,
     checklist: [],
+    geocode: null,
     location: null,
     floodZoneGeometry: null,
     parcelGeometry: null,

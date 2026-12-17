@@ -62,7 +62,8 @@ Numbers are **GitHub pull request** numbers (not a separate sequence).
 | 81 | Evidence panel (source / match / confidence) | Done |
 | 82 | Needs-attention strip for low-confidence findings | Done |
 | 83 | Snapshot freshness warnings (DBPR / Sunbiz) | Done |
-| 84 | Table/CSV export: evidence + audit fields | In progress |
+| 84 | Table/CSV export: evidence + audit fields | Done |
+| 85 | Geocode matched-address confirmation | In progress |
 
 **Data rules:** every field is `found`, `not_found`, or `unknown`. Missing data is never treated as safe. Each finding stores `value`, `source`, `sourceUrl`, and `retrievedAt`. Providers live under `lib/providers/*`; scoring under `lib/rules/*` (pure, no network).
 
@@ -153,6 +154,12 @@ Numbers are **GitHub pull request** numbers (not a separate sequence).
 - Export rows include `matchConfidence` + `matchMethod`; table UI shows a Confidence column
 - CSV header comments include report ID, rules version, content hash, and snapshot dates
 - Unknown / not found / request rows stay explicit — never clearance
+
+## Geocode match confirmation (GH #85)
+
+- `Report.geocode` stores query vs Census-matched address + provenance
+- Pure helper: `lib/report/geocode-match.ts` — soft compare; confirmation copy never claims title/survey verification
+- Shown under the report address (UI + PDF); highlights when the entered string differs from the match
 
 ## Evacuation zone + wind design (GH #78)
 
