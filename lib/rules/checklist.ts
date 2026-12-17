@@ -110,7 +110,7 @@ export function buildDocumentChecklist(findings: Finding[]): ChecklistItem[] {
     pushUnique(items, seen, {
       id: "special_assessments",
       label: "Special assessment history (last 5 years) and any pending/noticed assessments",
-      reason: `${special.label}: ${special.status}`,
+      reason: `${special.label}: ${special.status} (not in a public statewide feed)`,
     });
   }
 
@@ -119,7 +119,7 @@ export function buildDocumentChecklist(findings: Finding[]): ChecklistItem[] {
     pushUnique(items, seen, {
       id: "budget_dues",
       label: "Current operating budget, reserve schedule, and unit dues ledger",
-      reason: `${dues.label}: ${dues.status}`,
+      reason: `${dues.label}: ${dues.status} (not in a public statewide feed)`,
     });
   }
 
@@ -132,7 +132,7 @@ export function buildDocumentChecklist(findings: Finding[]): ChecklistItem[] {
       id: "master_policy",
       label:
         "Master insurance declarations page, COI, and recent renewal / premium notice",
-      reason: `${insurance.label}: ${insurance.status}`,
+      reason: `${insurance.label}: ${insurance.status} (master policy not auto-fetched)`,
     });
   }
 

@@ -40,6 +40,7 @@ import {
   lookupFloodForReport,
   FloodProviderError,
 } from "@/lib/providers/flood";
+import { buildDocumentAssist } from "@/lib/providers/documents/assist";
 import { buildLitigationAssist } from "@/lib/providers/litigation/assist";
 import {
   lookupParcelBuildingFacts,
@@ -78,6 +79,10 @@ import {
   buildFloodFinding,
   mergeFloodFinding,
 } from "@/lib/rules/flood-findings";
+import {
+  buildDocumentAssistFindings,
+  mergeDocumentAssistFindings,
+} from "@/lib/rules/document-findings";
 import {
   buildLitigationFinding,
   mergeLitigationFinding,
@@ -478,6 +483,10 @@ async function assembleCoreParcelReport(
     condoName: condo.match?.condoName ?? null,
     associationName: condo.match?.managingEntityName ?? null,
   });
+  const documentAssist = buildDocumentAssist({
+    managingEntityName: condo.match?.managingEntityName ?? null,
+    condoName: condo.match?.condoName ?? null,
+  });
 
   const parcelFindings = buildParcelFindings(facts);
   const dbprFindings = buildDbprFindings(condo, sirs);
@@ -499,6 +508,7 @@ async function assembleCoreParcelReport(
     ? buildFloodFinding(floodResult.value)
     : null;
   const litigationFinding = buildLitigationFinding(litigationAssist);
+  const documentFindings = buildDocumentAssistFindings(documentAssist);
   const isCondoOrCoop =
     facts.isCondo === true || condo.status === "found"
       ? true
@@ -527,6 +537,7 @@ async function assembleCoreParcelReport(
     findings = mergeFloodFinding(findings, floodFinding);
   }
   findings = mergeLitigationFinding(findings, litigationFinding);
+  findings = mergeDocumentAssistFindings(findings, documentFindings);
 
   const checklist = buildDocumentChecklist(findings);
   const scored = evaluateScreeningOutcome(findings);
@@ -553,6 +564,7 @@ async function assembleCoreParcelReport(
 /**
  * Geocode an address, load DOR parcel facts + DBPR condo/SIRS + Sunbiz +
  * FEMA flood / OpenFEMA community context + litigation clerk assist links +
+ * document-request assist (assessments / dues / master insurance) +
  * collapsed environmental context (contamination, tanks, wetlands, sinkhole, CCCL),
  * build the document checklist, and score continue / hold / pass.
  *
