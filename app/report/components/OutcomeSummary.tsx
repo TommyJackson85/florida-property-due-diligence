@@ -29,6 +29,11 @@ function countLine(summary: ScanSummary): string {
       `${summary.watchCount} watch${summary.watchCount === 1 ? "" : "es"}`,
     );
   }
+  if (summary.lowConfidenceCount > 0) {
+    parts.push(
+      `${summary.lowConfidenceCount} need${summary.lowConfidenceCount === 1 ? "s" : ""} confirmation`,
+    );
+  }
   if (summary.unknownCount > 0) {
     parts.push(
       `${summary.unknownCount} unknown${summary.unknownCount === 1 ? "" : "s"}`,

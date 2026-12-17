@@ -26,7 +26,8 @@ type AttentionSectionProps = {
 
 /**
  * Compact “needs attention” list for scanability — watches, red flags,
- * and material not-found items. Full detail stays in category sections.
+ * material not-found items, and low-confidence matches that need confirmation.
+ * Full detail stays in category sections.
  */
 export function AttentionSection({ findings }: AttentionSectionProps) {
   if (findings.length === 0) {
@@ -39,8 +40,8 @@ export function AttentionSection({ findings }: AttentionSectionProps) {
           Needs attention
         </h3>
         <p className="mt-2 text-sm text-muted">
-          No watch or red-flag findings in this run — still verify the checklist
-          and unknowns below.
+          No watch, red-flag, or low-confidence findings in this run — still
+          verify the checklist and unknowns below.
         </p>
       </section>
     );
@@ -61,6 +62,7 @@ export function AttentionSection({ findings }: AttentionSectionProps) {
       <ul className="mt-3 space-y-2">
         {findings.map((finding) => {
           const clipped = clipValue(finding.value);
+          const lowConfidence = finding.matchConfidence === "low";
           return (
             <li
               key={finding.key}
@@ -73,7 +75,11 @@ export function AttentionSection({ findings }: AttentionSectionProps) {
                 ) : null}
               </div>
               <span
-                className={`shrink-0 text-xs font-semibold tracking-wide ${SEVERITY_CLASS[finding.severity]}`}
+                className={`shrink-0 text-xs font-semibold tracking-wide ${
+                  lowConfidence && finding.severity === "info"
+                    ? "text-accent"
+                    : SEVERITY_CLASS[finding.severity]
+                }`}
               >
                 {STATUS_LABEL[finding.status]}
                 {finding.severity === "red_flag"
@@ -81,6 +87,7 @@ export function AttentionSection({ findings }: AttentionSectionProps) {
                   : finding.severity === "watch"
                     ? " · Watch"
                     : ""}
+                {lowConfidence ? " · Needs confirmation" : ""}
               </span>
             </li>
           );
