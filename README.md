@@ -67,7 +67,8 @@ Numbers are **GitHub pull request** numbers (not a separate sequence).
 | 86 | Copy report ID + content hash | Done |
 | 87 | Compare: report ID + needs-confirmation | Done |
 | 88 | Compare CSV export (audit + differs) | Done |
-| 89 | Compare: snapshot freshness alerts | In progress |
+| 89 | Compare: snapshot freshness alerts | Done |
+| 90 | Copy compare report IDs + hashes | In progress |
 
 **Data rules:** every field is `found`, `not_found`, or `unknown`. Missing data is never treated as safe. Each finding stores `value`, `source`, `sourceUrl`, and `retrievedAt`. Providers live under `lib/providers/*`; scoring under `lib/rules/*` (pure, no network).
 
@@ -187,6 +188,11 @@ Numbers are **GitHub pull request** numbers (not a separate sequence).
 - Compare side summaries reuse `snapshotFreshnessAlerts` — missing / stale DBPR / Sunbiz extracts listed per side
 - Compare table **Snapshot alerts** metric; CSV header includes alert counts
 - Side headers surface alert details — never imply extracts are current when dates are absent or stale
+
+## Copy compare report IDs (GH #90)
+
+- Pure helper: `lib/report/copy-compare-ids.ts` — clipboard text with both sides’ report IDs, outcomes, rules versions, and content hashes
+- Compare UI **Copy report IDs** (device clipboard; print-hidden) — provenance for notes/tickets, not a live re-run link
 
 ## Evacuation zone + wind design (GH #78)
 
