@@ -57,7 +57,7 @@ Numbers are **GitHub pull request** numbers (not a separate sequence).
 | 76 | Compare table horizontal scroll cues | Done |
 | 77 | Print-friendly report (browser print) | Done |
 | 78 | Evacuation zone + wind design findings | Done |
-| — | Evac/wind follow-up (shared query, mergeFinding, provenance) | In progress |
+| 79 | Evac/wind follow-up (shared query, mergeFinding, provenance) | In progress |
 
 **Data rules:** every field is `found`, `not_found`, or `unknown`. Missing data is never treated as safe. Each finding stores `value`, `source`, `sourceUrl`, and `retrievedAt`. Providers live under `lib/providers/*`; scoring under `lib/rules/*` (pure, no network).
 
