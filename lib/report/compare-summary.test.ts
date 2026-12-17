@@ -4,6 +4,8 @@ import {
   buildCompareRows,
   buildCompareSideSummary,
   compareRulesVersionMismatchNote,
+  countCompareDiffers,
+  filterCompareRows,
 } from "./compare-summary";
 
 function finding(
@@ -122,6 +124,47 @@ describe("compare-summary", () => {
     expect(checklist?.left).toBe("1");
     expect(checklist?.right).toBe("2");
     expect(compareRulesVersionMismatchNote(left, right)).toBeNull();
+  });
+
+  it("filters compare rows to differs-only when requested", () => {
+    const left = buildCompareSideSummary(
+      report({
+        address: "A St, Miami, FL",
+        findings: [
+          finding({
+            key: "flood_zone",
+            label: "Flood zone",
+            category: "flood",
+            status: "found",
+            value: "AE",
+            severity: "watch",
+          }),
+        ],
+      }),
+    );
+    const right = buildCompareSideSummary(
+      report({
+        address: "B St, Miami, FL",
+        outcome: "pass",
+        findings: [
+          finding({
+            key: "flood_zone",
+            label: "Flood zone",
+            category: "flood",
+            status: "found",
+            value: "X",
+            severity: "info",
+          }),
+        ],
+      }),
+    );
+    const rows = buildCompareRows(left, right);
+    const differs = filterCompareRows(rows, { differsOnly: true });
+    expect(differs.every((r) => r.differs)).toBe(true);
+    expect(countCompareDiffers(rows)).toBe(differs.length);
+    expect(filterCompareRows(rows, { differsOnly: false })).toHaveLength(
+      rows.length,
+    );
   });
 
   it("warns when compare sides use different rules versions", () => {
