@@ -1,6 +1,6 @@
 /**
- * Pure helpers for shareable screening report URLs.
- * Links encode only the address query — no auth or session state.
+ * Pure helpers for shareable screening report / compare URLs.
+ * Links encode only address query params — no auth or session state.
  */
 
 /**
@@ -21,6 +21,35 @@ export function buildReportShareUrl(
   address: string,
 ): string | null {
   const path = buildReportSharePath(address);
+  if (!path) return null;
+  const base = origin.trim().replace(/\/$/, "");
+  if (!base) return null;
+  return `${base}${path}`;
+}
+
+/**
+ * Build a same-origin path that re-runs a two-address compare.
+ * Returns null when either address is empty after trim.
+ */
+export function buildCompareSharePath(
+  addressA: string,
+  addressB: string,
+): string | null {
+  const a = addressA.trim();
+  const b = addressB.trim();
+  if (!a || !b) return null;
+  return `/compare?a=${encodeURIComponent(a)}&b=${encodeURIComponent(b)}`;
+}
+
+/**
+ * Absolute compare URL for clipboard share.
+ */
+export function buildCompareShareUrl(
+  origin: string,
+  addressA: string,
+  addressB: string,
+): string | null {
+  const path = buildCompareSharePath(addressA, addressB);
   if (!path) return null;
   const base = origin.trim().replace(/\/$/, "");
   if (!base) return null;
