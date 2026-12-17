@@ -19,6 +19,8 @@ export type ReportTableRow = {
   status: string;
   value: string;
   severity: string;
+  matchConfidence: string;
+  matchMethod: string;
   source: string;
   sourceUrl: string;
 };
@@ -31,6 +33,8 @@ const CSV_HEADERS = [
   "status",
   "value",
   "severity",
+  "matchConfidence",
+  "matchMethod",
   "source",
   "sourceUrl",
 ] as const;
@@ -60,6 +64,8 @@ function findingRows(findings: Finding[]): ReportTableRow[] {
         status: finding.status,
         value: finding.value?.trim() || "",
         severity: finding.severity,
+        matchConfidence: finding.matchConfidence ?? "",
+        matchMethod: finding.matchMethod?.trim() || "",
         source: finding.source,
         sourceUrl: finding.sourceUrl,
       });
@@ -82,6 +88,8 @@ export function buildReportTableRows(report: Report): ReportTableRow[] {
     status: "request",
     value: item.reason?.trim() || "",
     severity: "info",
+    matchConfidence: "",
+    matchMethod: "",
     source: "checklist",
     sourceUrl: "",
   }));
@@ -99,11 +107,34 @@ export type ReportCsvMeta = {
   address: string;
   outcome: string;
   outcomeReasons: string[];
+  reportId?: string;
+  rulesVersion?: string;
+  contentHash?: string;
+  snapshotsLine?: string;
 };
+
+export function buildReportCsvMeta(report: Report): ReportCsvMeta {
+  const { snapshots } = report.audit;
+  const snapBits = [
+    snapshots.dbprCondo ? `DBPR condo ${snapshots.dbprCondo}` : null,
+    snapshots.dbprSirs ? `DBPR SIRS ${snapshots.dbprSirs}` : null,
+    snapshots.sunbiz ? `Sunbiz ${snapshots.sunbiz}` : null,
+  ].filter(Boolean);
+  return {
+    address: report.address,
+    outcome: outcomeLabelForCsv(report),
+    outcomeReasons: report.outcomeReasons,
+    reportId: report.reportId,
+    rulesVersion: report.audit.rulesVersion,
+    contentHash: report.audit.contentHash,
+    snapshotsLine:
+      snapBits.length > 0 ? snapBits.join(" · ") : "none recorded",
+  };
+}
 
 /**
  * Build a UTF-8 CSV (with BOM) suitable for Excel.
- * Leading comment rows carry address / outcome context.
+ * Leading comment rows carry address / outcome / audit context.
  */
 export function serializeReportCsv(
   rows: ReportTableRow[],
@@ -114,7 +145,11 @@ export function serializeReportCsv(
     `# Address: ${meta.address}`,
     `# Outcome: ${meta.outcome}`,
     `# Reasons: ${meta.outcomeReasons.join(" | ") || "(none)"}`,
-    `# Note: unknown / not found / request are never clearance`,
+    `# Report ID: ${meta.reportId ?? "(none)"}`,
+    `# Rules version: ${meta.rulesVersion ?? "(none)"}`,
+    `# Content hash: ${meta.contentHash ?? "(none)"}`,
+    `# Snapshots: ${meta.snapshotsLine ?? "(none)"}`,
+    `# Note: unknown / not found / request are never clearance; low confidence needs confirmation`,
     CSV_HEADERS.join(","),
   ];
 
@@ -128,6 +163,8 @@ export function serializeReportCsv(
         row.status,
         row.value,
         row.severity,
+        row.matchConfidence,
+        row.matchMethod,
         row.source,
         row.sourceUrl,
       ]

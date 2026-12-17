@@ -61,7 +61,8 @@ Numbers are **GitHub pull request** numbers (not a separate sequence).
 | 80 | Reproducibility audit trail + why-this-outcome | Done |
 | 81 | Evidence panel (source / match / confidence) | Done |
 | 82 | Needs-attention strip for low-confidence findings | Done |
-| 83 | Snapshot freshness warnings (DBPR / Sunbiz) | In progress |
+| 83 | Snapshot freshness warnings (DBPR / Sunbiz) | Done |
+| 84 | Table/CSV export: evidence + audit fields | In progress |
 
 **Data rules:** every field is `found`, `not_found`, or `unknown`. Missing data is never treated as safe. Each finding stores `value`, `source`, `sourceUrl`, and `retrievedAt`. Providers live under `lib/providers/*`; scoring under `lib/rules/*` (pure, no network).
 
@@ -146,6 +147,12 @@ Numbers are **GitHub pull request** numbers (not a separate sequence).
 - Pure helper: `lib/report/snapshot-freshness.ts` — missing / unparsable / stale local extracts (DBPR condo 21d, SIRS 45d, Sunbiz 120d)
 - Never implies snapshots are current when dates are absent
 - Audit trail UI + PDF list freshness alerts under Snapshots
+
+## Table / CSV evidence + audit (GH #84)
+
+- Export rows include `matchConfidence` + `matchMethod`; table UI shows a Confidence column
+- CSV header comments include report ID, rules version, content hash, and snapshot dates
+- Unknown / not found / request rows stay explicit — never clearance
 
 ## Evacuation zone + wind design (GH #78)
 
