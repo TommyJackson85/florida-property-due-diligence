@@ -5,6 +5,7 @@ import {
 } from "@/lib/types/report";
 import {
   compareRulesVersionMismatchNote,
+  shortenContentHash,
   type CompareRow,
   type CompareSideSummary,
 } from "@/lib/report/compare-summary";
@@ -39,6 +40,9 @@ function SideHeader({ side }: { side: CompareSideSummary }) {
       <p className="mt-1 text-sm font-medium text-foreground">{side.address}</p>
       <p className="mt-1 font-mono text-xs text-muted">{side.reportId}</p>
       <p className="mt-0.5 text-xs text-muted">Rules {side.rulesVersion}</p>
+      <p className="mt-0.5 font-mono text-xs text-muted">
+        Hash {shortenContentHash(side.contentHash)}
+      </p>
       {side.geocodeMatch.lines.length > 0 ? (
         <div
           className={`mt-2 space-y-0.5 text-xs ${
