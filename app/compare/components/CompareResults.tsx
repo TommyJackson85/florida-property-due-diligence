@@ -9,6 +9,7 @@ import type {
 } from "@/lib/report/compare-summary";
 import { buildReportSharePath } from "@/lib/report/share-link";
 import { CompareScrollTable } from "./CompareScrollTable";
+import { CopyCompareIds } from "./CopyCompareIds";
 import { CopyCompareLink } from "./CopyCompareLink";
 import { DownloadCompareCsv } from "./DownloadCompareCsv";
 
@@ -80,6 +81,7 @@ export function CompareResults({ left, right, rows }: CompareResultsProps) {
         </p>
         <div className="flex flex-wrap gap-2">
           <DownloadCompareCsv left={left} right={right} rows={rows} />
+          <CopyCompareIds left={left} right={right} />
           <CopyCompareLink addressA={left.address} addressB={right.address} />
         </div>
       </div>
