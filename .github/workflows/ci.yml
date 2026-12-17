@@ -33,8 +33,12 @@ jobs:
         run: npm run typecheck
 
       - name: Unit tests
-        # Live validate:screening is opt-in and not run here.
+        # CI=true skips live ArcGIS/FDEP/FEMA suites (see vitest.config.ts).
+        # Run those locally with `npm test` (no CI) or `npm run test:live`.
+        # Live validate:screening stays opt-in via npm run validate:screening.
         run: npm test
+        env:
+          CI: true
 
       - name: Lint
         run: npm run lint

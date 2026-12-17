@@ -264,7 +264,7 @@ npm run lint
 
 Vitest covers a known Florida address (live Census + FEMA + DOR + FDEM + wind + FDEP + FGS + NWI + CCCL + surge + FLUCCS + SLR + conservation lands + OFW + ERP + STCM tanks + CHAZ + ICR + impaired waters + UIC + WAFR wastewater + PWS + aquatic preserves + septic systems + BMAP / restoration plans + mitigation banks + NNC + aquifer DRASTIC + ARMS air quality + Clean Marinas / CVA pumpouts) and an invalid address.
 
-**CI:** GitHub Actions (`.github/workflows/ci.yml`) runs typecheck, unit tests, and lint on pushes/PRs to `main`. Live `npm run validate:screening` stays opt-in (network + ~20–60s).
+**CI:** GitHub Actions (`.github/workflows/ci.yml`) runs typecheck, unit tests, and lint on pushes/PRs to `main`. With `CI=true`, Vitest skips live ArcGIS/FDEP/FEMA suites; run those locally with `npm test` (unset CI) or `npm run test:live`. Live `npm run validate:screening` stays opt-in (network + ~20–60s).
 
 ## Disclaimer
 

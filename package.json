@@ -9,6 +9,7 @@
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
+    "test:live": "vitest run lib/check.test.ts lib/aquatic.test.ts lib/aquifer.test.ts lib/arms.test.ts lib/bmap.test.ts lib/clean-marina.test.ts lib/evac-polygon.test.ts lib/impaired.test.ts lib/mitigation.test.ts lib/nnc.test.ts lib/pws.test.ts lib/septic.test.ts lib/uic.test.ts lib/wafr.test.ts lib/wetland-polygon.test.ts lib/providers/flood.test.ts lib/providers/parcel.test.ts lib/providers/parcel-polygon.test.ts",
     "validate:screening": "VALIDATION_WRITE=1 vitest run lib/report/validation-run.test.ts",
     "refresh:dbpr-condo": "node scripts/refresh-dbpr-condo-snapshots.mjs",
     "refresh:dbpr-sirs": "node scripts/refresh-dbpr-sirs-snapshot.mjs",
