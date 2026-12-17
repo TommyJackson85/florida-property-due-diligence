@@ -3,6 +3,7 @@
  * Comparison never treats missing / unknown as safe.
  */
 
+import { geocodeConfirmationLines } from "@/lib/report/geocode-match";
 import { buildScanSummary, type ScanSummary } from "@/lib/report/scan-summary";
 import { snapshotFreshnessAlerts } from "@/lib/report/snapshot-freshness";
 import {
@@ -40,6 +41,15 @@ export type CompareSideSummary = {
   snapshotsLine: string;
   /** Missing / stale local extract alerts — never treated as current. */
   freshnessAlerts: string[];
+  /**
+   * Geocode confirmation for this side.
+   * `label` is table/CSV cell text; lines are UI detail (never title-verified).
+   */
+  geocodeMatch: {
+    label: string;
+    differs: boolean;
+    lines: string[];
+  };
   outcome: ScreeningOutcome;
   outcomeLabel: string;
   primaryReasons: string[];
@@ -125,6 +135,20 @@ export function buildCompareSideSummary(
     report.audit.snapshots,
     now,
   ).map((item) => item.detail);
+  const geocode = geocodeConfirmationLines(report.geocode);
+  const geocodeMatch = !report.geocode
+    ? {
+        label: "unknown (no geocode)",
+        differs: false,
+        lines: [] as string[],
+      }
+    : {
+        label: geocode.differs
+          ? "needs confirmation"
+          : "matched (not a survey)",
+        differs: geocode.differs,
+        lines: geocode.lines,
+      };
   return {
     address: report.address,
     reportId: report.reportId,
@@ -132,6 +156,7 @@ export function buildCompareSideSummary(
     contentHash: report.audit.contentHash,
     snapshotsLine: snapshotsLine(report),
     freshnessAlerts,
+    geocodeMatch,
     outcome: scan.outcome,
     outcomeLabel: OUTCOME_LABELS[scan.outcome],
     primaryReasons: scan.primaryReasons,
@@ -164,6 +189,13 @@ export function buildCompareRows(
       left: left.reportId,
       right: right.reportId,
       differs: left.reportId !== right.reportId,
+    },
+    {
+      key: "geocode_match",
+      label: "Geocode match",
+      left: left.geocodeMatch.label,
+      right: right.geocodeMatch.label,
+      differs: left.geocodeMatch.label !== right.geocodeMatch.label,
     },
     {
       key: "red_flags",

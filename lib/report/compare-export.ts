@@ -19,6 +19,7 @@ export type CompareCsvSideMeta = Pick<
   | "contentHash"
   | "snapshotsLine"
   | "freshnessAlerts"
+  | "geocodeMatch"
   | "outcomeLabel"
   | "lowConfidenceCount"
 >;
@@ -49,7 +50,9 @@ export function serializeCompareCsv(
     `# Needs confirmation B: ${right.lowConfidenceCount}`,
     `# Snapshot alerts A: ${left.freshnessAlerts.length}`,
     `# Snapshot alerts B: ${right.freshnessAlerts.length}`,
-    `# Note: unknown / not found never count as safe; low confidence needs confirmation; stale/missing snapshots are not current; differs=true highlights mismatches only`,
+    `# Geocode match A: ${left.geocodeMatch.label}`,
+    `# Geocode match B: ${right.geocodeMatch.label}`,
+    `# Note: unknown / not found never count as safe; low confidence needs confirmation; stale/missing snapshots are not current; geocode is not a title survey; differs=true highlights mismatches only`,
     CSV_HEADERS.join(","),
   ];
 

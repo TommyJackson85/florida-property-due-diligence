@@ -68,7 +68,8 @@ Numbers are **GitHub pull request** numbers (not a separate sequence).
 | 87 | Compare: report ID + needs-confirmation | Done |
 | 88 | Compare CSV export (audit + differs) | Done |
 | 89 | Compare: snapshot freshness alerts | Done |
-| 90 | Copy compare report IDs + hashes | In progress |
+| 90 | Copy compare report IDs + hashes | Done |
+| 91 | Compare: geocode match confirmation | In progress |
 
 **Data rules:** every field is `found`, `not_found`, or `unknown`. Missing data is never treated as safe. Each finding stores `value`, `source`, `sourceUrl`, and `retrievedAt`. Providers live under `lib/providers/*`; scoring under `lib/rules/*` (pure, no network).
 
@@ -193,6 +194,12 @@ Numbers are **GitHub pull request** numbers (not a separate sequence).
 
 - Pure helper: `lib/report/copy-compare-ids.ts` — clipboard text with both sides’ report IDs, outcomes, rules versions, and content hashes
 - Compare UI **Copy report IDs** (device clipboard; print-hidden) — provenance for notes/tickets, not a live re-run link
+
+## Compare geocode match (GH #91)
+
+- Compare side summaries reuse `geocodeConfirmationLines` — query vs Census match never claimed as title/survey verified
+- Compare table **Geocode match** metric; CSV header includes match labels
+- Side headers show confirmation lines (or unknown when geocode is absent)
 
 ## Evacuation zone + wind design (GH #78)
 

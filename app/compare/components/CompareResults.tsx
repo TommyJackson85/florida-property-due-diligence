@@ -37,6 +37,21 @@ function SideHeader({ side }: { side: CompareSideSummary }) {
       </p>
       <p className="mt-1 text-sm font-medium text-foreground">{side.address}</p>
       <p className="mt-1 font-mono text-xs text-muted">{side.reportId}</p>
+      {side.geocodeMatch.lines.length > 0 ? (
+        <div
+          className={`mt-2 space-y-0.5 text-xs ${
+            side.geocodeMatch.differs ? "text-accent" : "text-muted"
+          }`}
+        >
+          {side.geocodeMatch.lines.map((line) => (
+            <p key={line}>{line}</p>
+          ))}
+        </div>
+      ) : (
+        <p className="mt-2 text-xs text-muted">
+          Geocode match unknown — confirm the pin before relying on overlays.
+        </p>
+      )}
       {side.lowConfidenceCount > 0 ? (
         <p className="mt-1 text-xs font-medium text-accent">
           {side.lowConfidenceCount} need
