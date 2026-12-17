@@ -8,6 +8,7 @@ import type {
   CompareSideSummary,
 } from "@/lib/report/compare-summary";
 import { buildReportSharePath } from "@/lib/report/share-link";
+import { CopyCompareLink } from "./CopyCompareLink";
 
 const OUTCOME_CLASS: Record<ScreeningOutcome, string> = {
   continue: "text-ok",
@@ -56,6 +57,13 @@ function SideHeader({ side }: { side: CompareSideSummary }) {
 export function CompareResults({ left, right, rows }: CompareResultsProps) {
   return (
     <div className="mt-8 space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="text-sm text-muted">
+          Share re-runs both live lookups — addresses only, no notes or marks.
+        </p>
+        <CopyCompareLink addressA={left.address} addressB={right.address} />
+      </div>
+
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="rounded-md border border-border bg-panel p-4">
           <p className="text-xs font-medium uppercase tracking-wide text-muted">

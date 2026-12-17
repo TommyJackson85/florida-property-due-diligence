@@ -49,7 +49,8 @@ Florida condo due-diligence **screening** tool for property flippers: public-rec
 | 39 | Document-request assist (assessments / dues / master insurance) | Done |
 | 40 | Compare picks from saved / recent on this device | Done |
 | 41 | Clear all screening data on this device | Done |
-| 42 | Validation re-run after device + document-assist stack | In progress |
+| 42 | Validation re-run after device + document-assist stack | Done |
+| 43 | Copy shareable compare link | In progress |
 
 **Data rules:** every field is `found`, `not_found`, or `unknown`. Missing data is never treated as safe. Each finding stores `value`, `source`, `sourceUrl`, and `retrievedAt`. Providers live under `lib/providers/*`; scoring under `lib/rules/*` (pure, no network).
 
@@ -66,7 +67,7 @@ Florida condo due-diligence **screening** tool for property flippers: public-rec
 - Clear device data: one control removes recent lookups, saved pins, notes, and checklist marks on this browser (confirm + reload)
 - Screening notes: device-local textarea per address (`localStorage`) — personal working text, not findings
 - Lookup progress: staged status while the ~45s public-records assemble runs (`ScreeningLookupShell` + `loading.tsx`)
-- Compare: [`/compare`](./app/compare/page.tsx) runs two addresses in parallel and highlights differing outcome / key findings; staged progress while both lookups run (`CompareLookupShell` + `loading.tsx`); pick A/B from saved or recent on this device
+- Compare: [`/compare`](./app/compare/page.tsx) runs two addresses in parallel and highlights differing outcome / key findings; staged progress while both lookups run (`CompareLookupShell` + `loading.tsx`); pick A/B from saved or recent on this device; **Copy compare link** shares `/compare?a=…&b=…` only
 
 ## Parcel and building facts (PR 2)
 
