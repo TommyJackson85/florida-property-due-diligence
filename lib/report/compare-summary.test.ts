@@ -88,23 +88,51 @@ describe("compare-summary", () => {
     expect(left.rulesVersion).toBe("1.0.0");
     expect(left.contentHash).toBe("0".repeat(64));
     expect(left.snapshotsLine).toBe("none recorded");
+    expect(left.freshnessAlerts.length).toBe(3);
+    expect(left.freshnessAlerts[0]).toContain("not loaded");
     expect(left.lowConfidenceCount).toBe(0);
 
     const rows = buildCompareRows(left, right);
     const outcome = rows.find((r) => r.key === "outcome");
     const reportId = rows.find((r) => r.key === "report_id");
     const needsConfirm = rows.find((r) => r.key === "needs_confirmation");
+    const snapshotAlerts = rows.find((r) => r.key === "snapshot_alerts");
     const flood = rows.find((r) => r.key === "flood_zone");
     const checklist = rows.find((r) => r.key === "checklist");
 
     expect(outcome?.differs).toBe(true);
     expect(reportId?.left).toBe("scr_test_compare");
     expect(needsConfirm?.left).toBe("0");
+    expect(snapshotAlerts?.left).toBe("3");
     expect(flood?.left).toBe("AE");
     expect(flood?.right).toBe("X");
     expect(flood?.differs).toBe(true);
     expect(checklist?.left).toBe("1");
     expect(checklist?.right).toBe("2");
+  });
+
+  it("surfaces stale snapshot freshness on compare sides", () => {
+    const now = new Date("2026-12-17T00:00:00.000Z");
+    const side = buildCompareSideSummary(
+      report({
+        address: "A St, Miami, FL",
+        audit: {
+          rulesVersion: "1.0.0",
+          snapshots: {
+            dbprCondo: "2026-01-01",
+            dbprSirs: "2026-12-10",
+            sunbiz: "2026-11-01",
+          },
+          contentHash: "0".repeat(64),
+          generatedAt: "2026-12-16T00:00:00.000Z",
+        },
+      }),
+      now,
+    );
+    expect(side.freshnessAlerts.some((a) => a.includes("DBPR condo"))).toBe(
+      true,
+    );
+    expect(side.freshnessAlerts.some((a) => a.includes("stale"))).toBe(true);
   });
 
   it("surfaces low-confidence needs confirmation on finding cells", () => {

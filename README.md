@@ -66,7 +66,8 @@ Numbers are **GitHub pull request** numbers (not a separate sequence).
 | 85 | Geocode matched-address confirmation | Done |
 | 86 | Copy report ID + content hash | Done |
 | 87 | Compare: report ID + needs-confirmation | Done |
-| 88 | Compare CSV export (audit + differs) | In progress |
+| 88 | Compare CSV export (audit + differs) | Done |
+| 89 | Compare: snapshot freshness alerts | In progress |
 
 **Data rules:** every field is `found`, `not_found`, or `unknown`. Missing data is never treated as safe. Each finding stores `value`, `source`, `sourceUrl`, and `retrievedAt`. Providers live under `lib/providers/*`; scoring under `lib/rules/*` (pure, no network).
 
@@ -180,6 +181,12 @@ Numbers are **GitHub pull request** numbers (not a separate sequence).
 - Pure helper: `lib/report/compare-export.ts` — Excel CSV of compare rows with both sides’ report IDs, rules versions, content hashes, snapshots, and needs-confirmation counts
 - `differs` column flags mismatches; unknown / not found stay explicit (never clearance)
 - Compare UI: **Download CSV (Excel)** beside Copy compare link
+
+## Compare snapshot freshness (GH #89)
+
+- Compare side summaries reuse `snapshotFreshnessAlerts` — missing / stale DBPR / Sunbiz extracts listed per side
+- Compare table **Snapshot alerts** metric; CSV header includes alert counts
+- Side headers surface alert details — never imply extracts are current when dates are absent or stale
 
 ## Evacuation zone + wind design (GH #78)
 

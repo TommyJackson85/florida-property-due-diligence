@@ -18,6 +18,7 @@ export type CompareCsvSideMeta = Pick<
   | "rulesVersion"
   | "contentHash"
   | "snapshotsLine"
+  | "freshnessAlerts"
   | "outcomeLabel"
   | "lowConfidenceCount"
 >;
@@ -46,7 +47,9 @@ export function serializeCompareCsv(
     `# Snapshots B: ${right.snapshotsLine}`,
     `# Needs confirmation A: ${left.lowConfidenceCount}`,
     `# Needs confirmation B: ${right.lowConfidenceCount}`,
-    `# Note: unknown / not found never count as safe; low confidence needs confirmation; differs=true highlights mismatches only`,
+    `# Snapshot alerts A: ${left.freshnessAlerts.length}`,
+    `# Snapshot alerts B: ${right.freshnessAlerts.length}`,
+    `# Note: unknown / not found never count as safe; low confidence needs confirmation; stale/missing snapshots are not current; differs=true highlights mismatches only`,
     CSV_HEADERS.join(","),
   ];
 
