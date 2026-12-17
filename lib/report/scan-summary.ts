@@ -47,6 +47,11 @@ export function isAttentionFinding(finding: Finding): boolean {
   if (finding.severity === "red_flag" || finding.severity === "watch") {
     return true;
   }
+  // Low-confidence matches are never "found" (evidence guard) — still surface
+  // them in Needs attention so confirmation work is not buried in category lists.
+  if (finding.matchConfidence === "low") {
+    return true;
+  }
   if (
     finding.status === "not_found" &&
     MATERIAL_NOT_FOUND_KEYS.has(finding.key)
@@ -68,6 +73,8 @@ export type ScanSummary = {
   redFlagCount: number;
   unknownCount: number;
   notFoundCount: number;
+  /** Findings marked low match confidence (needs confirmation). */
+  lowConfidenceCount: number;
   checklistCount: number;
 };
 
@@ -95,6 +102,9 @@ export function buildScanSummary(report: Report): ScanSummary {
     unknownCount: report.findings.filter((f) => f.status === "unknown").length,
     notFoundCount: report.findings.filter((f) => f.status === "not_found")
       .length,
+    lowConfidenceCount: report.findings.filter(
+      (f) => f.matchConfidence === "low",
+    ).length,
     checklistCount: report.checklist.length,
   };
 }

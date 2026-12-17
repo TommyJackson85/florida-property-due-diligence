@@ -213,6 +213,11 @@ function scanCountLine(summary: ScanSummary): string {
       `${summary.watchCount} watch${summary.watchCount === 1 ? "" : "es"}`,
     );
   }
+  if (summary.lowConfidenceCount > 0) {
+    parts.push(
+      `${summary.lowConfidenceCount} need${summary.lowConfidenceCount === 1 ? "s" : ""} confirmation`,
+    );
+  }
   if (summary.unknownCount > 0) {
     parts.push(
       `${summary.unknownCount} unknown${summary.unknownCount === 1 ? "" : "s"}`,
@@ -351,7 +356,7 @@ function drawOutcomeScan(ctx: DrawCtx, report: Report): ScanSummary {
   if (summary.attention.length === 0) {
     drawParagraph(
       ctx,
-      "No watch or red-flag findings in this run — still verify the checklist and unknowns below.",
+      "No watch, red-flag, or low-confidence findings in this run — still verify the checklist and unknowns below.",
       { size: 10, color: COLOR.muted },
     );
   } else {
@@ -362,16 +367,19 @@ function drawOutcomeScan(ctx: DrawCtx, report: Report): ScanSummary {
     );
     ctx.y -= 4;
     for (const finding of summary.attention) {
-      const severity =
+      const bits = [
+        statusLabel(finding),
         finding.severity === "red_flag"
           ? "Red flag"
           : finding.severity === "watch"
             ? "Watch"
-            : statusLabel(finding);
+            : null,
+        finding.matchConfidence === "low" ? "Needs confirmation" : null,
+      ].filter(Boolean);
       const clipped = clipForPdf(finding.value);
       const line = clipped
-        ? `• ${finding.label} — ${statusLabel(finding)} · ${severity} · ${clipped}`
-        : `• ${finding.label} — ${statusLabel(finding)} · ${severity}`;
+        ? `• ${finding.label} — ${bits.join(" · ")} · ${clipped}`
+        : `• ${finding.label} — ${bits.join(" · ")}`;
       drawParagraph(ctx, line, { size: 10, indent: 4 });
       ctx.y -= 2;
     }

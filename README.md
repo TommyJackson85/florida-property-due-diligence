@@ -59,7 +59,8 @@ Numbers are **GitHub pull request** numbers (not a separate sequence).
 | 78 | Evacuation zone + wind design findings | Done |
 | 79 | Evac/wind follow-up (shared query, mergeFinding, provenance) | Done |
 | 80 | Reproducibility audit trail + why-this-outcome | Done |
-| 81 | Evidence panel (source / match / confidence) | In progress |
+| 81 | Evidence panel (source / match / confidence) | Done |
+| 82 | Needs-attention strip for low-confidence findings | In progress |
 
 **Data rules:** every field is `found`, `not_found`, or `unknown`. Missing data is never treated as safe. Each finding stores `value`, `source`, `sourceUrl`, and `retrievedAt`. Providers live under `lib/providers/*`; scoring under `lib/rules/*` (pure, no network).
 
@@ -132,6 +133,12 @@ Numbers are **GitHub pull request** numbers (not a separate sequence).
 - Pure guard: `lib/rules/evidence.ts` — **low confidence never stays `found`** (downgrades to `unknown` / needs confirmation)
 - Providers/mappers set match metadata (street address, project number, name, point-in-polygon, manual assist, etc.)
 - UI: finding rows show source, URL, retrievedAt, match method, and confidence; PDF mirrors the same evidence lines
+
+## Low-confidence attention (GH #82)
+
+- `isAttentionFinding` / `buildScanSummary` include `matchConfidence: "low"` so confirmation work is not buried in category lists
+- Outcome count line surfaces “needs confirmation”; attention list + PDF mark those rows
+- Soft info-severity assist findings (e.g. document-request) still appear when confidence is low
 
 ## Evacuation zone + wind design (GH #78)
 

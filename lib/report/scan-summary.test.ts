@@ -53,6 +53,30 @@ describe("isAttentionFinding", () => {
       ),
     ).toBe(false);
   });
+
+  it("flags low-confidence matches that need confirmation", () => {
+    expect(
+      isAttentionFinding(
+        finding({
+          key: "special_assessment",
+          status: "unknown",
+          severity: "info",
+          matchConfidence: "low",
+          matchMethod: "document-request assist only",
+        }),
+      ),
+    ).toBe(true);
+    expect(
+      isAttentionFinding(
+        finding({
+          key: "year_built",
+          status: "found",
+          severity: "info",
+          matchConfidence: "high",
+        }),
+      ),
+    ).toBe(false);
+  });
 });
 
 describe("classifyOutcomeReason", () => {
@@ -114,6 +138,15 @@ describe("buildScanSummary", () => {
           severity: "info",
           category: "structure",
         }),
+        finding({
+          key: "special_assessment",
+          status: "unknown",
+          severity: "info",
+          category: "financial",
+          matchConfidence: "low",
+          matchMethod: "document-request assist only",
+          value: "Request seller docs — not a filed match",
+        }),
       ],
     };
 
@@ -123,8 +156,12 @@ describe("buildScanSummary", () => {
     ]);
     expect(summary.softReasons[0]).toContain("Also request docs");
     expect(summary.watchCount).toBe(2);
-    expect(summary.unknownCount).toBe(2);
+    expect(summary.unknownCount).toBe(3);
+    expect(summary.lowConfidenceCount).toBe(1);
     expect(summary.checklistCount).toBe(1);
-    expect(summary.attention).toHaveLength(2);
+    expect(summary.attention).toHaveLength(3);
+    expect(
+      summary.attention.some((f) => f.key === "special_assessment"),
+    ).toBe(true);
   });
 });
