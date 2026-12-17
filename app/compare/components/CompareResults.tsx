@@ -8,6 +8,7 @@ import type {
   CompareSideSummary,
 } from "@/lib/report/compare-summary";
 import { buildReportSharePath } from "@/lib/report/share-link";
+import { CompareScrollTable } from "./CompareScrollTable";
 import { CopyCompareLink } from "./CopyCompareLink";
 
 const OUTCOME_CLASS: Record<ScreeningOutcome, string> = {
@@ -83,40 +84,7 @@ export function CompareResults({ left, right, rows }: CompareResultsProps) {
         </div>
       </div>
 
-      <div className="overflow-x-auto rounded-md border border-border bg-panel">
-        <table className="w-full min-w-[36rem] text-left text-sm">
-          <thead>
-            <tr className="border-b border-border text-xs uppercase tracking-wide text-muted">
-              <th className="px-3 py-2 font-medium">Field</th>
-              <th className="px-3 py-2 font-medium">A</th>
-              <th className="px-3 py-2 font-medium">B</th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((row) => (
-              <tr
-                key={row.key}
-                className={
-                  row.differs
-                    ? "border-b border-border/70 bg-accent/5"
-                    : "border-b border-border/70"
-                }
-              >
-                <td className="px-3 py-2 font-medium text-foreground">
-                  {row.label}
-                  {row.differs ? (
-                    <span className="ml-2 text-xs font-semibold text-accent">
-                      differs
-                    </span>
-                  ) : null}
-                </td>
-                <td className="px-3 py-2 text-foreground">{row.left}</td>
-                <td className="px-3 py-2 text-foreground">{row.right}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <CompareScrollTable rows={rows} />
 
       <p className="text-xs text-muted">
         Highlighted rows differ. Unknown / not found never count as safe — open
