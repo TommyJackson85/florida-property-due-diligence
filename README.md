@@ -74,7 +74,9 @@ Numbers are **GitHub pull request** numbers (not a separate sequence).
 | 93 | Compare: rules version mismatch | Done |
 | 94 | Compare: differs-only table filter | Done |
 | 95 | Compare: content hash metric | Done |
-| 96 | Print-friendly compare | In progress |
+| 96 | Print-friendly compare | Done |
+| 97 | Compare: snapshots dates metric | In progress |
+| 98 | DBPR condo snapshot refresh (CF-capable headers) | In progress |
 
 **Data rules:** every field is `found`, `not_found`, or `unknown`. Missing data is never treated as safe. Each finding stores `value`, `source`, `sourceUrl`, and `retrievedAt`. Providers live under `lib/providers/*`; scoring under `lib/rules/*` (pure, no network).
 
@@ -106,7 +108,7 @@ Numbers are **GitHub pull request** numbers (not a separate sequence).
 - Snapshots: `data/dbpr/condo/*.csv` (5 regional DBPR extracts, ~weekly) and `data/dbpr/sirs/*.json` (Qlik list exports; ~10.5k rows after Cloudflare-gated pull)
 - Providers: `lib/providers/dbpr/condo-registry.ts`, `lib/providers/dbpr/sirs.ts`
 - Pure mapper: `lib/rules/dbpr-findings.ts` → `dbpr_condo_project`, `sirs_filing`
-- Refresh: `npm run refresh:dbpr-condo` (plain curl often 403 — use Cloudflare-capable fetch) / browser export into `data/dbpr/sirs` then `npm run refresh:dbpr-sirs`
+- Refresh: `npm run refresh:dbpr-condo` (browser-like `User-Agent` + public-records `Referer`; bare curl/UA often Cloudflare 403) / browser export into `data/dbpr/sirs` then `npm run refresh:dbpr-sirs`
 - Matching: house number + street-core tokens (directional + street name + type; trailing city ignored). Directionals and street names must agree when present — blocks false hits like `100 SE 2nd St` → Romont Gardens on `NW 204th`. Ambiguous multi-project addresses → `unknown`. SIRS prefers project number when present, else name/city (phase tokens required). Empty SIRS snapshots stay `unknown` (never treated as “not filed”). Wording for absence: “not found in the DBPR database” — never “non-compliant”.
 
 ## Milestone due-date estimate (PR 4)

@@ -2,36 +2,22 @@
   "source": "Florida DBPR CTMH public records condominium extracts",
   "sourceUrl": "https://www2.myfloridalicense.com/condos-timeshares-mobile-homes/public-records/",
   "refreshCadence": "weekly (per DBPR readme)",
-  "retrievedAt": "2026-12-14T08:39:05Z",
+  "retrievedAt": "2026-12-17T15:42:53.989Z",
   "files": [
-    {
-      "name": "Condo_CW.csv",
-      "rowCount": 9360,
-      "counties": [
-        "Charlotte",
-        "Citrus",
-        "Collier",
-        "DeSoto",
-        "Glades",
-        "Hardee",
-        "Hendry",
-        "Hernando",
-        "Highlands",
-        "Hillsborough",
-        "Lee",
-        "Manatee",
-        "Pasco",
-        "Pinellas",
-        "Sarasota",
-        "Sumter"
-      ]
-    },
     {
       "name": "Condo_MD.csv",
       "rowCount": 5817,
       "counties": [
         "Dade",
         "Monroe"
+      ]
+    },
+    {
+      "name": "condo_PB.csv",
+      "rowCount": 7350,
+      "counties": [
+        "Broward",
+        "Palm Beach"
       ]
     },
     {
@@ -67,6 +53,28 @@
       ]
     },
     {
+      "name": "Condo_CW.csv",
+      "rowCount": 9360,
+      "counties": [
+        "Charlotte",
+        "Citrus",
+        "Collier",
+        "DeSoto",
+        "Glades",
+        "Hardee",
+        "Hendry",
+        "Hernando",
+        "Highlands",
+        "Hillsborough",
+        "Lee",
+        "Manatee",
+        "Pasco",
+        "Pinellas",
+        "Sarasota",
+        "Sumter"
+      ]
+    },
+    {
       "name": "condo_CE.csv",
       "rowCount": 3311,
       "counties": [
@@ -82,15 +90,6 @@
         "St. Lucie",
         "Volusia"
       ]
-    },
-    {
-      "name": "condo_PB.csv",
-      "rowCount": 7350,
-      "counties": [
-        "Broward",
-        "Palm Beach"
-      ]
     }
-  ],
-  "note": "Refreshed via Cloudflare-capable fetch (direct curl returns 403)."
+  ]
 }

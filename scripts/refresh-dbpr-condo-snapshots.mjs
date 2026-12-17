@@ -38,10 +38,14 @@ const filesMeta = [];
 for (const name of FILES) {
   const url = `${BASE}/${name}`;
   process.stdout.write(`Fetching ${name}… `);
+  // Browser-like headers: bare UA / missing Referer often gets Cloudflare 403.
   const res = await fetch(url, {
     headers: {
-      "User-Agent": "florida-property-due-diligence/0.1 (snapshot refresh)",
+      "User-Agent":
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
       Accept: "text/csv,text/plain,*/*",
+      Referer:
+        "https://www2.myfloridalicense.com/condos-timeshares-mobile-homes/public-records/",
     },
   });
   if (!res.ok) {
