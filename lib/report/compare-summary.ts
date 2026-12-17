@@ -34,6 +34,9 @@ export type CompareFindingCell = {
 export type CompareSideSummary = {
   address: string;
   reportId: string;
+  rulesVersion: string;
+  contentHash: string;
+  snapshotsLine: string;
   outcome: ScreeningOutcome;
   outcomeLabel: string;
   primaryReasons: string[];
@@ -46,6 +49,16 @@ export type CompareSideSummary = {
   checklistCount: number;
   findings: Record<string, CompareFindingCell>;
 };
+
+function snapshotsLine(report: Report): string {
+  const { snapshots } = report.audit;
+  const bits = [
+    snapshots.dbprCondo ? `DBPR condo ${snapshots.dbprCondo}` : null,
+    snapshots.dbprSirs ? `DBPR SIRS ${snapshots.dbprSirs}` : null,
+    snapshots.sunbiz ? `Sunbiz ${snapshots.sunbiz}` : null,
+  ].filter(Boolean);
+  return bits.length > 0 ? bits.join(" · ") : "none recorded";
+}
 
 export type CompareRow = {
   key: string;
@@ -105,6 +118,9 @@ export function buildCompareSideSummary(report: Report): CompareSideSummary {
   return {
     address: report.address,
     reportId: report.reportId,
+    rulesVersion: report.audit.rulesVersion,
+    contentHash: report.audit.contentHash,
+    snapshotsLine: snapshotsLine(report),
     outcome: scan.outcome,
     outcomeLabel: OUTCOME_LABELS[scan.outcome],
     primaryReasons: scan.primaryReasons,

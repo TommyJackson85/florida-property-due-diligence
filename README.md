@@ -65,7 +65,8 @@ Numbers are **GitHub pull request** numbers (not a separate sequence).
 | 84 | Table/CSV export: evidence + audit fields | Done |
 | 85 | Geocode matched-address confirmation | Done |
 | 86 | Copy report ID + content hash | Done |
-| 87 | Compare: report ID + needs-confirmation | In progress |
+| 87 | Compare: report ID + needs-confirmation | Done |
+| 88 | Compare CSV export (audit + differs) | In progress |
 
 **Data rules:** every field is `found`, `not_found`, or `unknown`. Missing data is never treated as safe. Each finding stores `value`, `source`, `sourceUrl`, and `retrievedAt`. Providers live under `lib/providers/*`; scoring under `lib/rules/*` (pure, no network).
 
@@ -173,6 +174,12 @@ Numbers are **GitHub pull request** numbers (not a separate sequence).
 - Compare side summaries include `reportId` and `lowConfidenceCount`
 - Compare table rows for Report ID and Needs confirmation; low-confidence finding cells append “needs confirmation”
 - UI side headers show report ID + confirmation count
+
+## Compare CSV export (GH #88)
+
+- Pure helper: `lib/report/compare-export.ts` — Excel CSV of compare rows with both sides’ report IDs, rules versions, content hashes, snapshots, and needs-confirmation counts
+- `differs` column flags mismatches; unknown / not found stay explicit (never clearance)
+- Compare UI: **Download CSV (Excel)** beside Copy compare link
 
 ## Evacuation zone + wind design (GH #78)
 
