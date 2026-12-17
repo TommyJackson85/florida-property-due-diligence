@@ -115,11 +115,12 @@ Florida condo due-diligence **screening** tool for property flippers: public-rec
 
 ## Evacuation zone + wind design (PR 46)
 
-- Soft lookups (12s): `lookupEvacuationZone` (FDEM Know Your Zone) + `lookupWindDesign` (FBC HVHZ / ASCE 7-22 Cat II contours)
+- Soft lookups (12s, **outside** the core 45s deadline, same isolation pattern as env GIS): `lookupEvacuationZone` (FDEM Know Your Zone) + `lookupWindDesign` (FBC HVHZ / ASCE 7-22 Cat II contours)
 - Pure mappers: `lib/rules/evac-findings.ts` → `evacuation_zone` (flood category); `lib/rules/wind-findings.ts` → `wind_design` (structure)
 - In-zone / HVHZ / wind-borne debris → `watch` (checklist prompts); soft unknowns — do **not** alone force Hold
 - Outside a mapped evac polygon is a real `found` answer — never invents “safe from storms”
 - Compare table includes both keys; map still uses the existing evac polygon overlay
+- Slow / hanging storm services cannot abort `/report` or PDF export
 
 ## Litigation manual-assist (PR 7)
 

@@ -545,6 +545,26 @@ describe("buildParcelReport env isolation", () => {
     expect(result.warnings.some((w) => /wind design/i.test(w))).toBe(true);
   });
 
+  it("keeps the report when storm lookups hang past their deadline", async () => {
+    lookupEvacuationZone.mockImplementation(() => neverResolve());
+    lookupWindDesign.mockImplementation(() => neverResolve());
+    const result = await buildParcelReport("40 Alton Road, Miami Beach, FL", {
+      deadlineMs: 2_000,
+      envLookupTimeoutMs: 80,
+    });
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(
+      result.report.findings.find((f) => f.key === "evacuation_zone")?.status,
+    ).toBe("unknown");
+    expect(
+      result.report.findings.find((f) => f.key === "wind_design")?.status,
+    ).toBe("unknown");
+    expect(result.warnings.some((w) => /timed out|could not be retrieved/i.test(w))).toBe(
+      true,
+    );
+  });
+
   afterEach(() => {
     vi.useRealTimers();
   });
