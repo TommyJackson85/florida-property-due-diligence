@@ -1,4 +1,5 @@
 import type { Report } from "@/lib/types/report";
+import { snapshotFreshnessAlerts } from "@/lib/report/snapshot-freshness";
 
 type ReportAuditTrailProps = {
   report: Report;
@@ -16,8 +17,11 @@ function snapshotLine(report: Report): string {
 
 /**
  * Compact reproducibility block: report ID, rules version, snapshots, content hash.
+ * Highlights missing / stale local extracts (never implies they are current).
  */
 export function ReportAuditTrail({ report }: ReportAuditTrailProps) {
+  const freshnessAlerts = snapshotFreshnessAlerts(report.audit.snapshots);
+
   return (
     <div className="mt-4 rounded-md border border-border/70 bg-background/30 px-3 py-2 text-xs text-muted">
       <p className="font-medium uppercase tracking-wide text-muted">
@@ -45,6 +49,13 @@ export function ReportAuditTrail({ report }: ReportAuditTrailProps) {
           </dd>
         </div>
       </dl>
+      {freshnessAlerts.length > 0 ? (
+        <ul className="mt-2 space-y-1 border-t border-border/50 pt-2 text-accent">
+          {freshnessAlerts.map((item) => (
+            <li key={item.key}>{item.detail}</li>
+          ))}
+        </ul>
+      ) : null}
     </div>
   );
 }
