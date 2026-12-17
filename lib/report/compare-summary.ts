@@ -191,6 +191,13 @@ export function buildCompareRows(
       differs: left.reportId !== right.reportId,
     },
     {
+      key: "rules_version",
+      label: "Rules version",
+      left: left.rulesVersion,
+      right: right.rulesVersion,
+      differs: left.rulesVersion !== right.rulesVersion,
+    },
+    {
       key: "geocode_match",
       label: "Geocode match",
       left: left.geocodeMatch.label,
@@ -268,4 +275,16 @@ export function buildCompareRows(
   });
 
   return [...metricRows, ...findingRows];
+}
+
+/**
+ * Warning when the two sides were scored under different rules versions.
+ * Outcomes are not apples-to-apples until both re-run on the same rules.
+ */
+export function compareRulesVersionMismatchNote(
+  left: Pick<CompareSideSummary, "rulesVersion">,
+  right: Pick<CompareSideSummary, "rulesVersion">,
+): string | null {
+  if (left.rulesVersion === right.rulesVersion) return null;
+  return `Rules versions differ (A ${left.rulesVersion} vs B ${right.rulesVersion}) — re-run both screenings before treating outcome differences as property differences.`;
 }

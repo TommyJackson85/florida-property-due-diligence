@@ -3,9 +3,10 @@ import {
   OUTCOME_LABELS,
   type ScreeningOutcome,
 } from "@/lib/types/report";
-import type {
-  CompareRow,
-  CompareSideSummary,
+import {
+  compareRulesVersionMismatchNote,
+  type CompareRow,
+  type CompareSideSummary,
 } from "@/lib/report/compare-summary";
 import { buildReportSharePath } from "@/lib/report/share-link";
 import { CompareScrollTable } from "./CompareScrollTable";
@@ -37,6 +38,7 @@ function SideHeader({ side }: { side: CompareSideSummary }) {
       </p>
       <p className="mt-1 text-sm font-medium text-foreground">{side.address}</p>
       <p className="mt-1 font-mono text-xs text-muted">{side.reportId}</p>
+      <p className="mt-0.5 text-xs text-muted">Rules {side.rulesVersion}</p>
       {side.geocodeMatch.lines.length > 0 ? (
         <div
           className={`mt-2 space-y-0.5 text-xs ${
@@ -104,6 +106,7 @@ function SideHeader({ side }: { side: CompareSideSummary }) {
 }
 
 export function CompareResults({ left, right, rows }: CompareResultsProps) {
+  const rulesMismatch = compareRulesVersionMismatchNote(left, right);
   return (
     <div className="mt-8 space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -117,6 +120,12 @@ export function CompareResults({ left, right, rows }: CompareResultsProps) {
           <CopyCompareLink addressA={left.address} addressB={right.address} />
         </div>
       </div>
+
+      {rulesMismatch ? (
+        <p className="rounded-md border border-accent/40 bg-accent/10 px-3 py-2 text-sm font-medium text-accent">
+          {rulesMismatch}
+        </p>
+      ) : null}
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="rounded-md border border-border bg-panel p-4">
