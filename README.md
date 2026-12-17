@@ -74,7 +74,8 @@ Numbers are **GitHub pull request** numbers (not a separate sequence).
 | 93 | Compare: rules version mismatch | Done |
 | 94 | Compare: differs-only table filter | Done |
 | 95 | Compare: content hash metric | Done |
-| 96 | Print-friendly compare | In progress |
+| 96 | Print-friendly compare | Done |
+| 97 | Compare: snapshots dates metric | In progress |
 
 **Data rules:** every field is `found`, `not_found`, or `unknown`. Missing data is never treated as safe. Each finding stores `value`, `source`, `sourceUrl`, and `retrievedAt`. Providers live under `lib/providers/*`; scoring under `lib/rules/*` (pure, no network).
 
@@ -233,6 +234,11 @@ Numbers are **GitHub pull request** numbers (not a separate sequence).
 - Pure helpers `buildComparePrintHeadline` / `buildComparePrintProvenance` for the paper masthead
 - Compare **Print** button; form, nav, and action toolbar are `print-hide`
 - `beforeprint` clears the differs-only filter so matching rows still appear on paper (equal never means safe)
+
+## Compare snapshots dates (GH #97)
+
+- Compare table **Snapshots** metric shows each side’s `snapshotsLine` (DBPR condo / SIRS / Sunbiz as-of dates, or “none recorded”)
+- Side headers echo the same line — dates absent still read as not loaded, never “current”
 
 ## Evacuation zone + wind design (GH #78)
 

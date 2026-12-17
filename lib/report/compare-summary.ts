@@ -247,6 +247,13 @@ export function buildCompareRows(
       differs: left.freshnessAlerts.length !== right.freshnessAlerts.length,
     },
     {
+      key: "snapshots",
+      label: "Snapshots",
+      left: left.snapshotsLine,
+      right: right.snapshotsLine,
+      differs: left.snapshotsLine !== right.snapshotsLine,
+    },
+    {
       key: "unknowns",
       label: "Unknowns",
       left: String(left.unknownCount),

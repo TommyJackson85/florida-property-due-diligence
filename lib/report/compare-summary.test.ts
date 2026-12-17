@@ -106,6 +106,7 @@ describe("compare-summary", () => {
     const needsConfirm = rows.find((r) => r.key === "needs_confirmation");
     const needsAttention = rows.find((r) => r.key === "needs_attention");
     const snapshotAlerts = rows.find((r) => r.key === "snapshot_alerts");
+    const snapshots = rows.find((r) => r.key === "snapshots");
     const geocode = rows.find((r) => r.key === "geocode_match");
     const flood = rows.find((r) => r.key === "flood_zone");
     const checklist = rows.find((r) => r.key === "checklist");
@@ -121,6 +122,8 @@ describe("compare-summary", () => {
     expect(needsAttention?.right).toBe("0");
     expect(needsAttention?.differs).toBe(true);
     expect(snapshotAlerts?.left).toBe("3");
+    expect(snapshots?.left).toBe("none recorded");
+    expect(snapshots?.differs).toBe(false);
     expect(geocode?.left).toBe("unknown (no geocode)");
     expect(flood?.left).toBe("AE");
     expect(flood?.right).toBe("X");
@@ -282,6 +285,45 @@ describe("compare-summary", () => {
       true,
     );
     expect(side.freshnessAlerts.some((a) => a.includes("stale"))).toBe(true);
+    expect(side.snapshotsLine).toContain("DBPR condo 2026-01-01");
+    expect(side.snapshotsLine).toContain("Sunbiz 2026-11-01");
+  });
+
+  it("marks snapshots metric when extract dates differ", () => {
+    const left = buildCompareSideSummary(
+      report({
+        address: "A St, Miami, FL",
+        audit: {
+          rulesVersion: "1.0.0",
+          snapshots: {
+            dbprCondo: "2026-12-01",
+            dbprSirs: null,
+            sunbiz: null,
+          },
+          contentHash: "0".repeat(64),
+          generatedAt: "2026-12-16T00:00:00.000Z",
+        },
+      }),
+    );
+    const right = buildCompareSideSummary(
+      report({
+        address: "B St, Miami, FL",
+        audit: {
+          rulesVersion: "1.0.0",
+          snapshots: {
+            dbprCondo: "2026-11-01",
+            dbprSirs: null,
+            sunbiz: null,
+          },
+          contentHash: "0".repeat(64),
+          generatedAt: "2026-12-16T00:00:00.000Z",
+        },
+      }),
+    );
+    const row = buildCompareRows(left, right).find((r) => r.key === "snapshots");
+    expect(row?.differs).toBe(true);
+    expect(row?.left).toContain("2026-12-01");
+    expect(row?.right).toContain("2026-11-01");
   });
 
   it("surfaces low-confidence needs confirmation on finding cells", () => {

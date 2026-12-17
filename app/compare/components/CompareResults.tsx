@@ -48,6 +48,7 @@ function SideHeader({ side }: { side: CompareSideSummary }) {
       <p className="mt-0.5 font-mono text-xs text-muted">
         Hash {shortenContentHash(side.contentHash)}
       </p>
+      <p className="mt-0.5 text-xs text-muted">Snapshots: {side.snapshotsLine}</p>
       {side.geocodeMatch.lines.length > 0 ? (
         <div
           className={`mt-2 space-y-0.5 text-xs ${
