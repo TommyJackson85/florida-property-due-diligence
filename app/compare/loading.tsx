@@ -1,3 +1,9 @@
+import { CompareLoadingStatus } from "./components/CompareLoadingStatus";
+
+/**
+ * Shown on hard navigations / first paint of `/compare` while both
+ * screenings assemble (including `?a=` / `?b=` deep links).
+ */
 export default function CompareLoading() {
   return (
     <div className="animate-fade-up">
@@ -10,19 +16,7 @@ export default function CompareLoading() {
       >
         Compare screenings
       </h1>
-      <div
-        className="mt-6 rounded-md border border-border bg-panel px-4 py-5"
-        role="status"
-        aria-live="polite"
-        aria-busy="true"
-      >
-        <p className="animate-pulse-soft text-sm text-accent">
-          Running both screening lookups in parallel…
-        </p>
-        <p className="mt-2 text-xs text-muted">
-          Two public-record assembles can take up to about 45 seconds.
-        </p>
-      </div>
+      <CompareLoadingStatus />
     </div>
   );
 }

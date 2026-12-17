@@ -9,7 +9,7 @@ import {
   buildCompareRows,
   buildCompareSideSummary,
 } from "@/lib/report/compare-summary";
-import { CompareForm } from "./components/CompareForm";
+import { CompareLookupShell } from "./components/CompareLookupShell";
 import { CompareResults } from "./components/CompareResults";
 
 type ComparePageProps = {
@@ -112,28 +112,28 @@ export default async function ComparePage({ searchParams }: ComparePageProps) {
         </Link>
       </p>
 
-      <CompareForm defaultA={addressA} defaultB={addressB} />
-
-      {gateError ? (
-        <div className="mt-4 rounded-md border border-danger/30 bg-panel px-4 py-3 text-sm text-danger">
-          {gateError}
-        </div>
-      ) : null}
-
-      {ready && !gateError && left && right ? (
-        left.ok && right.ok ? (
-          <CompareResults
-            left={left.summary}
-            right={right.summary}
-            rows={rows}
-          />
-        ) : (
-          <div className="mt-6 grid gap-4 sm:grid-cols-2">
-            <SideError side="A" result={left} />
-            <SideError side="B" result={right} />
+      <CompareLookupShell defaultA={addressA} defaultB={addressB}>
+        {gateError ? (
+          <div className="mt-4 rounded-md border border-danger/30 bg-panel px-4 py-3 text-sm text-danger">
+            {gateError}
           </div>
-        )
-      ) : null}
+        ) : null}
+
+        {ready && !gateError && left && right ? (
+          left.ok && right.ok ? (
+            <CompareResults
+              left={left.summary}
+              right={right.summary}
+              rows={rows}
+            />
+          ) : (
+            <div className="mt-6 grid gap-4 sm:grid-cols-2">
+              <SideError side="A" result={left} />
+              <SideError side="B" result={right} />
+            </div>
+          )
+        ) : null}
+      </CompareLookupShell>
     </div>
   );
 }
