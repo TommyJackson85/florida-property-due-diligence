@@ -58,6 +58,23 @@ function SideHeader({ side }: { side: CompareSideSummary }) {
           {side.lowConfidenceCount === 1 ? "s" : ""} confirmation
         </p>
       ) : null}
+      {side.attentionLabels.length > 0 ? (
+        <div className="mt-2">
+          <p className="text-xs font-medium uppercase tracking-wide text-accent">
+            Needs attention
+          </p>
+          <ul className="mt-1 list-disc space-y-1 pl-5 text-xs text-accent">
+            {side.attentionLabels.slice(0, 5).map((label) => (
+              <li key={label}>{label}</li>
+            ))}
+          </ul>
+          {side.attentionLabels.length > 5 ? (
+            <p className="mt-1 text-xs text-muted">
+              +{side.attentionLabels.length - 5} more in the full report
+            </p>
+          ) : null}
+        </div>
+      ) : null}
       {side.freshnessAlerts.length > 0 ? (
         <ul className="mt-2 list-disc space-y-1 pl-5 text-xs text-accent">
           {side.freshnessAlerts.map((alert) => (
