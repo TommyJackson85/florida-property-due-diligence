@@ -70,6 +70,15 @@ export function CompareScrollTable({ rows }: CompareScrollTableProps) {
     };
   }, [visibleRows.length, differsOnly]);
 
+  useEffect(() => {
+    // Paper copies should include matching rows — equal never means safe.
+    function onBeforePrint() {
+      setDiffersOnly(false);
+    }
+    window.addEventListener("beforeprint", onBeforePrint);
+    return () => window.removeEventListener("beforeprint", onBeforePrint);
+  }, []);
+
   function scrollByDirection(direction: -1 | 1) {
     scrollerRef.current?.scrollBy({
       left: direction * 200,
@@ -87,7 +96,7 @@ export function CompareScrollTable({ rows }: CompareScrollTableProps) {
               ? "Scroll sideways to see Field, A, and B columns"
               : "Field-by-field comparison"}
         </p>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 print-hide">
           <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-foreground">
             <input
               type="checkbox"

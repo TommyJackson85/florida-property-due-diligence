@@ -73,7 +73,8 @@ Numbers are **GitHub pull request** numbers (not a separate sequence).
 | 92 | Compare: needs-attention strip | Done |
 | 93 | Compare: rules version mismatch | Done |
 | 94 | Compare: differs-only table filter | Done |
-| 95 | Compare: content hash metric | In progress |
+| 95 | Compare: content hash metric | Done |
+| 96 | Print-friendly compare | In progress |
 
 **Data rules:** every field is `found`, `not_found`, or `unknown`. Missing data is never treated as safe. Each finding stores `value`, `source`, `sourceUrl`, and `retrievedAt`. Providers live under `lib/providers/*`; scoring under `lib/rules/*` (pure, no network).
 
@@ -226,6 +227,12 @@ Numbers are **GitHub pull request** numbers (not a separate sequence).
 
 - Compare table **Content hash** metric (short display via `shortenContentHash`); side headers show the truncated hash
 - Full hashes remain in CSV / Copy report IDs — short form is for scanability only
+
+## Print-friendly compare (GH #96)
+
+- Pure helpers `buildComparePrintHeadline` / `buildComparePrintProvenance` for the paper masthead
+- Compare **Print** button; form, nav, and action toolbar are `print-hide`
+- `beforeprint` clears the differs-only filter so matching rows still appear on paper (equal never means safe)
 
 ## Evacuation zone + wind design (GH #78)
 
