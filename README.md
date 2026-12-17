@@ -45,7 +45,8 @@ Florida condo due-diligence **screening** tool for property flippers: public-rec
 | 35 | Compare lookup loading / progress UX | Done |
 | 36 | Report table view + CSV (Excel) export | Done |
 | 37 | GitHub Actions CI (typecheck, unit tests, lint) | Done |
-| 38 | Saved screenings on this device (localStorage) | In progress |
+| 38 | Saved screenings on this device (localStorage) | Done |
+| 39 | Document-request assist (assessments / dues / master insurance) | In progress |
 
 **Data rules:** every field is `found`, `not_found`, or `unknown`. Missing data is never treated as safe. Each finding stores `value`, `source`, `sourceUrl`, and `retrievedAt`. Providers live under `lib/providers/*`; scoring under `lib/rules/*` (pure, no network).
 
@@ -110,6 +111,12 @@ Florida condo due-diligence **screening** tool for property flippers: public-rec
 - Pure mapper: `lib/rules/litigation-findings.ts` → `litigation` (always `unknown` + watch; never “no cases found”)
 - Uses DBPR managing-entity name as the suggested search party; UI renders `Finding.links`
 - Clerk portals are captcha / registration gated — **no docket scraping**
+
+## Document-request assist — assessments / dues / insurance (PR 39)
+
+- Provider: `lib/providers/documents/assist.ts` — guidance + DBPR / Ch. 718 links for `special_assessment`, `association_dues`, `master_insurance`
+- Pure mapper: `lib/rules/document-findings.ts` — always `unknown` (never invents amounts or a master policy from silence)
+- Wired in `lib/report/build-parcel-report.ts` after litigation assist; replaces “Not yet queried” skeleton stubs on live lookups
 
 ## Document-request checklist (PR 8)
 
