@@ -38,8 +38,8 @@ export default function Home() {
 
       <ScreeningLookupShell defaultAddress="" recentRecord={null}>
         <p className="mt-6 text-sm text-muted">
-          Run a lookup to open the full screening report. Recent addresses on
-          this device appear above after your first successful run.
+          Run a lookup to open the full screening report. Recent lookups and
+          saved screenings on this device appear with the address form.
         </p>
       </ScreeningLookupShell>
     </div>

@@ -44,7 +44,8 @@ Florida condo due-diligence **screening** tool for property flippers: public-rec
 | 34 | Validation re-run after productization stack | Done |
 | 35 | Compare lookup loading / progress UX | Done |
 | 36 | Report table view + CSV (Excel) export | Done |
-| 37 | GitHub Actions CI (typecheck, unit tests, lint) | In progress |
+| 37 | GitHub Actions CI (typecheck, unit tests, lint) | Done |
+| 38 | Saved screenings on this device (localStorage) | In progress |
 
 **Data rules:** every field is `found`, `not_found`, or `unknown`. Missing data is never treated as safe. Each finding stores `value`, `source`, `sourceUrl`, and `retrievedAt`. Providers live under `lib/providers/*`; scoring under `lib/rules/*` (pure, no network).
 
@@ -57,6 +58,7 @@ Florida condo due-diligence **screening** tool for property flippers: public-rec
 - Demo report: `lib/report/fixture.ts`
 - UI: [`/report`](./app/report/page.tsx) — findings grouped by Structure, Reserves, Financial, Insurance, Litigation, Flood, Entity
 - Recent lookups: device-local list under the address form (`localStorage`, clearable) — not account history
+- Saved screenings: pinned addresses (optional short name) under the same form — survive the recent-list cap and a recent-list clear
 - Screening notes: device-local textarea per address (`localStorage`) — personal working text, not findings
 - Lookup progress: staged status while the ~45s public-records assemble runs (`ScreeningLookupShell` + `loading.tsx`)
 - Compare: [`/compare`](./app/compare/page.tsx) runs two addresses in parallel and highlights differing outcome / key findings; staged progress while both lookups run (`CompareLookupShell` + `loading.tsx`)
