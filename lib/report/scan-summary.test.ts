@@ -79,6 +79,21 @@ describe("buildScanSummary", () => {
         "Also request docs for soft unknowns: Stories",
         "Screening only — Hold means investigate / request documents, not a final underwriting decision",
       ],
+      whyOutcome: [
+        {
+          ruleId: "hold_flood_severity",
+          findingKey: "flood_zone",
+          findingLabel: "FEMA flood zone",
+          detail: "FEMA flood zone is watch",
+        },
+      ],
+      reportId: "scr_test_scan",
+      audit: {
+        rulesVersion: "1.0.0",
+        snapshots: { dbprCondo: null, dbprSirs: null, sunbiz: null },
+        contentHash: "0".repeat(64),
+        generatedAt: "2026-12-16T00:00:00.000Z",
+      },
       checklist: [{ id: "a", label: "Doc A" }],
       findings: [
         finding({

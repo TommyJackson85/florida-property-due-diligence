@@ -281,6 +281,67 @@ function drawOutcomeScan(ctx: DrawCtx, report: Report): ScanSummary {
   );
   drawRule(ctx);
 
+  drawParagraph(ctx, "Why this outcome", {
+    size: 12,
+    font: ctx.fontBold,
+    color: COLOR.accent,
+  });
+  ctx.y -= 4;
+  if (report.whyOutcome.length === 0) {
+    drawParagraph(ctx, "No structured rule triggers on this report.", {
+      size: 9,
+      color: COLOR.muted,
+    });
+  } else {
+    for (const item of report.whyOutcome) {
+      const label = item.findingLabel
+        ? `${item.ruleId} · ${item.findingLabel}`
+        : item.ruleId;
+      drawParagraph(ctx, `• ${label} — ${item.detail}`, {
+        size: 9,
+        indent: 4,
+      });
+      ctx.y -= 2;
+    }
+  }
+  drawRule(ctx);
+
+  drawParagraph(ctx, "Audit trail", {
+    size: 12,
+    font: ctx.fontBold,
+    color: COLOR.accent,
+  });
+  ctx.y -= 4;
+  drawParagraph(ctx, `Report ID: ${report.reportId}`, {
+    size: 9,
+    color: COLOR.text,
+  });
+  drawParagraph(ctx, `Rules version: ${report.audit.rulesVersion}`, {
+    size: 9,
+    color: COLOR.text,
+  });
+  const snapBits = [
+    report.audit.snapshots.dbprCondo
+      ? `DBPR condo ${report.audit.snapshots.dbprCondo}`
+      : null,
+    report.audit.snapshots.dbprSirs
+      ? `DBPR SIRS ${report.audit.snapshots.dbprSirs}`
+      : null,
+    report.audit.snapshots.sunbiz
+      ? `Sunbiz ${report.audit.snapshots.sunbiz}`
+      : null,
+  ].filter(Boolean);
+  drawParagraph(
+    ctx,
+    `Snapshots: ${snapBits.length > 0 ? snapBits.join(" · ") : "none recorded"}`,
+    { size: 9, color: COLOR.text },
+  );
+  drawParagraph(ctx, `Content hash: ${report.audit.contentHash}`, {
+    size: 8,
+    color: COLOR.muted,
+  });
+  drawRule(ctx);
+
   drawParagraph(ctx, "Needs attention", {
     size: 12,
     font: ctx.fontBold,
