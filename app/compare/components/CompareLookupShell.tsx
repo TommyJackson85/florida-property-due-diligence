@@ -27,6 +27,7 @@ import {
   OUTCOME_LABELS,
   type ScreeningOutcome,
 } from "@/lib/types/report";
+import { ClearDeviceData } from "@/app/components/ClearDeviceData";
 import { CompareLoadingStatus } from "./CompareLoadingStatus";
 
 const OUTCOME_CLASS: Record<ScreeningOutcome, string> = {
@@ -231,6 +232,8 @@ export function CompareLookupShell({
         >
           {isPending ? "Comparing…" : "Compare screenings"}
         </button>
+
+        <ClearDeviceData disabled={isPending} />
       </form>
 
       {showLoading && pendingPair ? (
