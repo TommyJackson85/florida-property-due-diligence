@@ -100,4 +100,18 @@ body {
   .report-print-root li {
     break-inside: avoid;
   }
+
+  .compare-print-root {
+    border: none !important;
+    background: #fff !important;
+  }
+
+  .compare-print-root tr,
+  .compare-print-root li {
+    break-inside: avoid;
+  }
+
+  .compare-print-root a[href]::after {
+    content: none;
+  }
 }

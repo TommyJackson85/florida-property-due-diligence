@@ -1,0 +1,28 @@
+import { describe, expect, it } from "vitest";
+import {
+  buildComparePrintHeadline,
+  buildComparePrintProvenance,
+} from "./compare-print";
+
+describe("compare-print", () => {
+  it("builds print masthead and provenance lines", () => {
+    const left = {
+      address: "A St, Miami, FL",
+      outcomeLabel: "Hold",
+      reportId: "scr_a",
+    };
+    const right = {
+      address: "B St, Miami, FL",
+      outcomeLabel: "Continue",
+      reportId: "scr_b",
+    };
+    expect(buildComparePrintHeadline(left, right)).toBe(
+      "Compare: Hold (A St, Miami, FL) vs Continue (B St, Miami, FL)",
+    );
+    expect(buildComparePrintProvenance(left, right)).toContain("scr_a");
+    expect(buildComparePrintProvenance(left, right)).toContain("scr_b");
+    expect(buildComparePrintProvenance(left, right)).toContain(
+      "never count as safe",
+    );
+  });
+});

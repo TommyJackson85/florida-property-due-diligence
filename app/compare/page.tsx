@@ -97,7 +97,7 @@ export default async function ComparePage({ searchParams }: ComparePageProps) {
         Run two Florida addresses side by side. Differences are highlighted;
         unknown and not found never count as safe.
       </p>
-      <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm">
+      <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm print-hide">
         <Link
           href="/"
           className="font-medium text-accent underline-offset-2 hover:underline"

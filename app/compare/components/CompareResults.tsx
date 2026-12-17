@@ -4,6 +4,10 @@ import {
   type ScreeningOutcome,
 } from "@/lib/types/report";
 import {
+  buildComparePrintHeadline,
+  buildComparePrintProvenance,
+} from "@/lib/report/compare-print";
+import {
   compareRulesVersionMismatchNote,
   shortenContentHash,
   type CompareRow,
@@ -14,6 +18,7 @@ import { CompareScrollTable } from "./CompareScrollTable";
 import { CopyCompareIds } from "./CopyCompareIds";
 import { CopyCompareLink } from "./CopyCompareLink";
 import { DownloadCompareCsv } from "./DownloadCompareCsv";
+import { PrintCompareButton } from "./PrintCompareButton";
 
 const OUTCOME_CLASS: Record<ScreeningOutcome, string> = {
   continue: "text-ok",
@@ -89,7 +94,7 @@ function SideHeader({ side }: { side: CompareSideSummary }) {
         </ul>
       ) : null}
       {href ? (
-        <p className="mt-1 text-sm">
+        <p className="mt-1 text-sm print-hide">
           <Link
             href={href}
             className="font-medium text-accent underline-offset-2 hover:underline"
@@ -112,13 +117,29 @@ function SideHeader({ side }: { side: CompareSideSummary }) {
 export function CompareResults({ left, right, rows }: CompareResultsProps) {
   const rulesMismatch = compareRulesVersionMismatchNote(left, right);
   return (
-    <div className="mt-8 space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+    <div className="compare-print-root mt-8 space-y-6">
+      <div className="mb-3 hidden print:block">
+        <p className="text-sm font-medium tracking-wide text-accent">
+          Florida condo screening
+        </p>
+        <p
+          className="mt-1 text-base font-semibold text-foreground"
+          style={{ fontFamily: "var(--font-display), Georgia, serif" }}
+        >
+          {buildComparePrintHeadline(left, right)}
+        </p>
+        <p className="mt-1 text-xs text-muted">
+          {buildComparePrintProvenance(left, right)}
+        </p>
+      </div>
+
+      <div className="flex flex-wrap items-center justify-between gap-3 print-hide">
         <p className="text-sm text-muted">
           Share re-runs both live lookups — addresses only, no notes or marks.
           CSV keeps both report IDs and content hashes for audit notes.
         </p>
         <div className="flex flex-wrap gap-2">
+          <PrintCompareButton />
           <DownloadCompareCsv left={left} right={right} rows={rows} />
           <CopyCompareIds left={left} right={right} />
           <CopyCompareLink addressA={left.address} addressB={right.address} />
