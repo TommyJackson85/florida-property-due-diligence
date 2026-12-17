@@ -42,7 +42,8 @@ Florida condo due-diligence **screening** tool for property flippers: public-rec
 | 32 | Condo screening as home entry (`/` → report; GIS on `/gis`) | Done |
 | 33 | Compare two screenings side by side | Done |
 | 34 | Validation re-run after productization stack | Done |
-| 35 | Compare lookup loading / progress UX | In progress |
+| 35 | Compare lookup loading / progress UX | Done |
+| 36 | Report table view + CSV (Excel) export | In progress |
 
 **Data rules:** every field is `found`, `not_found`, or `unknown`. Missing data is never treated as safe. Each finding stores `value`, `source`, `sourceUrl`, and `retrievedAt`. Providers live under `lib/providers/*`; scoring under `lib/rules/*` (pure, no network).
 
@@ -137,6 +138,7 @@ Florida condo due-diligence **screening** tool for property flippers: public-rec
 - Renderer: `lib/report/render-pdf.ts` (pdf-lib) — scan-friendly outcome (short reasons + counts), Needs attention, checklist, optional map snapshot, findings by category, shared disclaimer
 - API: `GET /api/report/pdf?address=...` — runs the same Florida-gated report builder, returns `application/pdf` (`includeMap: true`)
 - UI: **Download PDF** and **Copy link** on [`/report`](./app/report/page.tsx) after a successful lookup (share URL is `/report?address=…` only)
+- Table tab: spreadsheet-friendly findings + checklist rows; **Download CSV (Excel)** (UTF-8 BOM, no extra deps)
 - Rate-limited separately (20 / minute / client IP); fail-closed on invalid / out-of-state addresses
 
 ## Validation run on real buildings (PR 12)
