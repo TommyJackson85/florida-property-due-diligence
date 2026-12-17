@@ -4,6 +4,7 @@
  */
 
 import { buildScanSummary, type ScanSummary } from "@/lib/report/scan-summary";
+import { snapshotFreshnessAlerts } from "@/lib/report/snapshot-freshness";
 import {
   OUTCOME_LABELS,
   type Finding,
@@ -37,6 +38,8 @@ export type CompareSideSummary = {
   rulesVersion: string;
   contentHash: string;
   snapshotsLine: string;
+  /** Missing / stale local extract alerts — never treated as current. */
+  freshnessAlerts: string[];
   outcome: ScreeningOutcome;
   outcomeLabel: string;
   primaryReasons: string[];
@@ -108,19 +111,27 @@ function findingsByKey(report: Report): Map<string, Finding> {
   return new Map(report.findings.map((f) => [f.key, f]));
 }
 
-export function buildCompareSideSummary(report: Report): CompareSideSummary {
+export function buildCompareSideSummary(
+  report: Report,
+  now: Date = new Date(),
+): CompareSideSummary {
   const scan: ScanSummary = buildScanSummary(report);
   const byKey = findingsByKey(report);
   const findings: Record<string, CompareFindingCell> = {};
   for (const row of COMPARE_FINDING_KEYS) {
     findings[row.key] = findingCell(byKey.get(row.key));
   }
+  const freshnessAlerts = snapshotFreshnessAlerts(
+    report.audit.snapshots,
+    now,
+  ).map((item) => item.detail);
   return {
     address: report.address,
     reportId: report.reportId,
     rulesVersion: report.audit.rulesVersion,
     contentHash: report.audit.contentHash,
     snapshotsLine: snapshotsLine(report),
+    freshnessAlerts,
     outcome: scan.outcome,
     outcomeLabel: OUTCOME_LABELS[scan.outcome],
     primaryReasons: scan.primaryReasons,
@@ -174,6 +185,13 @@ export function buildCompareRows(
       left: String(left.lowConfidenceCount),
       right: String(right.lowConfidenceCount),
       differs: left.lowConfidenceCount !== right.lowConfidenceCount,
+    },
+    {
+      key: "snapshot_alerts",
+      label: "Snapshot alerts",
+      left: String(left.freshnessAlerts.length),
+      right: String(right.freshnessAlerts.length),
+      differs: left.freshnessAlerts.length !== right.freshnessAlerts.length,
     },
     {
       key: "unknowns",

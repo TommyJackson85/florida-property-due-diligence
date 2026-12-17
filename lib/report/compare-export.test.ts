@@ -10,6 +10,7 @@ function side(
     rulesVersion: "1.0.0",
     contentHash: "abc",
     snapshotsLine: "none recorded",
+    freshnessAlerts: [],
     outcome: "hold",
     outcomeLabel: "Hold",
     primaryReasons: [],
@@ -33,6 +34,7 @@ describe("compare-export", () => {
       contentHash: "hash_a",
       lowConfidenceCount: 1,
       snapshotsLine: "DBPR condo 2026-12-01",
+      freshnessAlerts: ["DBPR SIRS snapshot not loaded — refresh local extracts"],
     });
     const right = side({
       address: "B St, Miami, FL",
@@ -64,6 +66,7 @@ describe("compare-export", () => {
     expect(csv).toContain("# Report ID B: scr_b");
     expect(csv).toContain("# Content hash A: hash_a");
     expect(csv).toContain("# Needs confirmation A: 1");
+    expect(csv).toContain("# Snapshot alerts A: 1");
     expect(csv).toContain("# Snapshots A: DBPR condo 2026-12-01");
     expect(csv).toContain("key,label,address_a,address_b,differs");
     expect(csv).toContain("outcome,Outcome,Hold,Continue,true");

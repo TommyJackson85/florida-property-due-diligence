@@ -42,6 +42,13 @@ function SideHeader({ side }: { side: CompareSideSummary }) {
           {side.lowConfidenceCount === 1 ? "s" : ""} confirmation
         </p>
       ) : null}
+      {side.freshnessAlerts.length > 0 ? (
+        <ul className="mt-2 list-disc space-y-1 pl-5 text-xs text-accent">
+          {side.freshnessAlerts.map((alert) => (
+            <li key={alert}>{alert}</li>
+          ))}
+        </ul>
+      ) : null}
       {href ? (
         <p className="mt-1 text-sm">
           <Link
