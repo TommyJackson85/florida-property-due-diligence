@@ -19,9 +19,12 @@ import {
   ContaminationError,
 } from "@/lib/contamination";
 import {
+  EvacError,
+  lookupEvacuationZone,
   lookupEvacuationZonePolygon,
 } from "@/lib/evac";
 import { FemaError, lookupFloodZonePolygon } from "@/lib/fema";
+import { lookupWindDesign, WindError } from "@/lib/wind";
 import {
   DBPR_CONDO_SOURCE,
   DBPR_CONDO_SOURCE_URL,
@@ -79,6 +82,16 @@ import {
   buildFloodFinding,
   mergeFloodFinding,
 } from "@/lib/rules/flood-findings";
+import {
+  buildEvacuationFinding,
+  mergeEvacuationFinding,
+  unknownEvacuationFinding,
+} from "@/lib/rules/evac-findings";
+import {
+  buildWindFinding,
+  mergeWindFinding,
+  unknownWindFinding,
+} from "@/lib/rules/wind-findings";
 import {
   buildDocumentAssistFindings,
   mergeDocumentAssistFindings,
@@ -339,6 +352,61 @@ export async function loadEnvironmentalContext(
   return { findings, warnings };
 }
 
+/**
+ * Storm context (evac + wind) outside the core deadline race.
+ * Each lookup is capped; failures become unknown findings (never omit, never safe).
+ */
+async function loadStormContext(
+  lat: number,
+  lon: number,
+  timeoutMs: number,
+): Promise<{ findings: Finding[]; warnings: string[] }> {
+  const retrievedAt = new Date().toISOString();
+  const [evacSettled, windSettled] = await Promise.all([
+    softLookup(
+      () =>
+        withDeadline(
+          lookupEvacuationZone(lat, lon, timeoutMs),
+          timeoutMs,
+          "Hurricane evacuation zone lookup timed out.",
+        ),
+      (error): error is Error =>
+        error instanceof EvacError || error instanceof DeadlineError,
+      "Hurricane evacuation zone data could not be retrieved for this location.",
+    ),
+    softLookup(
+      () =>
+        withDeadline(
+          lookupWindDesign(lat, lon, timeoutMs),
+          timeoutMs,
+          "Wind design / HVHZ lookup timed out.",
+        ),
+      (error): error is Error =>
+        error instanceof WindError || error instanceof DeadlineError,
+      "Wind design / HVHZ data could not be retrieved for this location.",
+    ),
+  ]);
+
+  const findings: Finding[] = [];
+  const warnings: string[] = [];
+
+  if (evacSettled.ok) {
+    findings.push(buildEvacuationFinding(evacSettled.value));
+  } else {
+    warnings.push(evacSettled.error);
+    findings.push(unknownEvacuationFinding(retrievedAt));
+  }
+
+  if (windSettled.ok) {
+    findings.push(buildWindFinding(windSettled.value));
+  } else {
+    warnings.push(windSettled.error);
+    findings.push(unknownWindFinding(retrievedAt));
+  }
+
+  return { findings, warnings };
+}
+
 type CoreAssembly = {
   lat: number;
   lon: number;
@@ -448,6 +516,7 @@ async function assembleCoreParcelReport(
   if (!floodResult.ok) warnings.push(floodResult.error);
 
   // Best-effort map overlays — never fail the core report.
+  // Evac / wind *attribute* findings load outside the core deadline (see loadStormContext).
   const [floodZoneGeometry, parcelGeometry, evacZoneGeometry, wetlandGeometry] =
     await Promise.all([
       floodResult.ok && floodResult.value.status === "found"
@@ -563,15 +632,17 @@ async function assembleCoreParcelReport(
 
 /**
  * Geocode an address, load DOR parcel facts + DBPR condo/SIRS + Sunbiz +
- * FEMA flood / OpenFEMA community context + litigation clerk assist links +
+ * FEMA flood / OpenFEMA community context + FDEM evacuation zone +
+ * FBC/ASCE wind design + litigation clerk assist links +
  * document-request assist (assessments / dues / master insurance) +
  * collapsed environmental context (contamination, tanks, wetlands, sinkhole, CCCL),
  * build the document checklist, and score continue / hold / pass.
  *
  * Guardrails: address length, Florida-only gate, per-provider soft-fail,
- * and a wall-clock deadline on the **core** path only. Environmental GIS runs
- * outside that race with a shorter per-lookup timeout; failures become unknown
- * findings (never omit, never safe) and cannot abort the report or PDF.
+ * and a wall-clock deadline on the **core** path only. Environmental GIS and
+ * storm context (evac / wind) run outside that race with a shorter per-lookup
+ * timeout; failures become unknown findings (never omit, never safe) and
+ * cannot abort the report or PDF.
  */
 export async function buildParcelReport(
   address: string,
@@ -585,28 +656,47 @@ export async function buildParcelReport(
 
     let envPromise: Promise<{ findings: Finding[]; warnings: string[] }> | null =
       null;
+    let stormPromise: Promise<{
+      findings: Finding[];
+      warnings: string[];
+    }> | null = null;
 
     const core = await withDeadline(
       assembleCoreParcelReport(normalized, (lat, lon) => {
         envPromise = loadEnvironmentalContext(lat, lon, envLookupTimeoutMs);
+        stormPromise = loadStormContext(lat, lon, envLookupTimeoutMs);
       }),
       deadlineMs,
     );
 
-    // Env runs outside the core deadline race (started at geocode when possible).
-    const envResult = await (envPromise ??
-      loadEnvironmentalContext(core.lat, core.lon, envLookupTimeoutMs));
+    // Env + storm run outside the core deadline race (started at geocode when possible).
+    const [envResult, stormResult] = await Promise.all([
+      envPromise ??
+        loadEnvironmentalContext(core.lat, core.lon, envLookupTimeoutMs),
+      stormPromise ?? loadStormContext(core.lat, core.lon, envLookupTimeoutMs),
+    ]);
 
-    const findings = mergeEnvironmentalFindings(
+    let findings = mergeEnvironmentalFindings(
       core.report.findings,
       envResult.findings,
     );
+    for (const finding of stormResult.findings) {
+      if (finding.key === "evacuation_zone") {
+        findings = mergeEvacuationFinding(findings, finding);
+      } else if (finding.key === "wind_design") {
+        findings = mergeWindFinding(findings, finding);
+      }
+    }
     const checklist = buildDocumentChecklist(findings);
     const scored = evaluateScreeningOutcome(findings);
 
     return {
       ok: true,
-      warnings: [...core.warnings, ...envResult.warnings],
+      warnings: [
+        ...core.warnings,
+        ...envResult.warnings,
+        ...stormResult.warnings,
+      ],
       report: {
         ...core.report,
         findings,

@@ -28,6 +28,9 @@ const SOFT_UNKNOWN_KEYS = new Set([
   "litigation", // manual-assist only today
   "assessed_value",
   "last_sale",
+  // Storm context — material for insurance / planning, not alone a Hold gate.
+  "evacuation_zone",
+  "wind_design",
   // Optional environmental context — supplemental, not a core screening gate.
   "nearby_contamination",
   "storage_tanks",

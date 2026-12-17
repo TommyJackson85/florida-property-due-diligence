@@ -52,7 +52,8 @@ Florida condo due-diligence **screening** tool for property flippers: public-rec
 | 42 | Validation re-run after device + document-assist stack | Done |
 | 43 | Copy shareable compare link | Done |
 | 44 | Compare table horizontal scroll cues | Done |
-| 45 | Print-friendly report (browser print) | In progress |
+| 45 | Print-friendly report (browser print) | Done |
+| 46 | Evacuation zone + wind design findings | In progress |
 
 **Data rules:** every field is `found`, `not_found`, or `unknown`. Missing data is never treated as safe. Each finding stores `value`, `source`, `sourceUrl`, and `retrievedAt`. Providers live under `lib/providers/*`; scoring under `lib/rules/*` (pure, no network).
 
@@ -111,6 +112,15 @@ Florida condo due-diligence **screening** tool for property flippers: public-rec
 - Pure mapper: `lib/rules/flood-findings.ts` → `flood_zone` (plain-language zone note; VE → red_flag, SFHA/A-zones → watch)
 - Reuses `lib/fema.ts` + `floodZoneNote` from `lib/glossaries.ts`
 - Missing NFHL data stays `unknown` / `not_found` — never treated as “no flood risk”
+
+## Evacuation zone + wind design (PR 46)
+
+- Soft lookups (12s, **outside** the core 45s deadline, same isolation pattern as env GIS): `lookupEvacuationZone` (FDEM Know Your Zone) + `lookupWindDesign` (FBC HVHZ / ASCE 7-22 Cat II contours)
+- Pure mappers: `lib/rules/evac-findings.ts` → `evacuation_zone` (flood category); `lib/rules/wind-findings.ts` → `wind_design` (structure)
+- In-zone / HVHZ / wind-borne debris → `watch` (checklist prompts); soft unknowns — do **not** alone force Hold
+- Outside a mapped evac polygon is a real `found` answer — never invents “safe from storms”
+- Compare table includes both keys; map still uses the existing evac polygon overlay
+- Slow / hanging storm services cannot abort `/report` or PDF export
 
 ## Litigation manual-assist (PR 7)
 

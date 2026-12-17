@@ -111,6 +111,16 @@ export const SKELETON_FINDING_SPECS: readonly PlaceholderFindingInput[] = [
     category: "flood",
   },
   {
+    key: "evacuation_zone",
+    label: "Hurricane evacuation zone",
+    category: "flood",
+  },
+  {
+    key: "wind_design",
+    label: "Wind design / HVHZ",
+    category: "structure",
+  },
+  {
     key: "association_standing",
     label: "Association entity standing",
     category: "entity",

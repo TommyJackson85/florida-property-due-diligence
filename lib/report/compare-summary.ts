@@ -14,6 +14,8 @@ import {
 /** High-signal keys shown in the compare table. */
 export const COMPARE_FINDING_KEYS = [
   { key: "flood_zone", label: "Flood zone" },
+  { key: "evacuation_zone", label: "Evacuation zone" },
+  { key: "wind_design", label: "Wind design / HVHZ" },
   { key: "dbpr_condo_project", label: "DBPR condo project" },
   { key: "sirs_filing", label: "SIRS filing" },
   { key: "association_standing", label: "Association standing" },
