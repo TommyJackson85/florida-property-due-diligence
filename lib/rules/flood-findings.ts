@@ -1,5 +1,6 @@
 import type { FloodLookupResult } from "@/lib/providers/flood";
 import type { Finding, FindingSeverity } from "@/lib/types/report";
+import { withEvidence } from "@/lib/rules/evidence";
 import { mergeFinding } from "@/lib/rules/merge-finding";
 
 function floodSeverity(result: FloodLookupResult): FindingSeverity {
@@ -60,54 +61,72 @@ export function buildFloodFinding(result: FloodLookupResult): Finding {
       ...communityBits(result),
     ].filter(Boolean);
 
-    return {
-      key: "flood_zone",
-      label: "FEMA flood zone",
-      category: "flood",
-      status: "found",
-      value: bits.join(" — "),
-      severity: floodSeverity(result),
-      source: result.community
-        ? `${result.source}; ${result.communitySource}`
-        : result.source,
-      sourceUrl,
-      retrievedAt: result.retrievedAt,
-    };
+    return withEvidence(
+      {
+        key: "flood_zone",
+        label: "FEMA flood zone",
+        category: "flood",
+        status: "found",
+        value: bits.join(" — "),
+        severity: floodSeverity(result),
+        source: result.community
+          ? `${result.source}; ${result.communitySource}`
+          : result.source,
+        sourceUrl,
+        retrievedAt: result.retrievedAt,
+      },
+      {
+        matchMethod: "point-in-polygon (FEMA NFHL) at geocoded address",
+        matchConfidence: "high",
+      },
+    );
   }
 
   if (result.status === "not_found") {
-    return {
+    return withEvidence(
+      {
+        key: "flood_zone",
+        label: "FEMA flood zone",
+        category: "flood",
+        status: "not_found",
+        value:
+          "No flood hazard zone polygon found at this point in the FEMA NFHL" +
+          (communityBits(result).length
+            ? ` — ${communityBits(result).join(" — ")}`
+            : ""),
+        severity: "watch",
+        source: result.source,
+        sourceUrl,
+        retrievedAt: result.retrievedAt,
+      },
+      {
+        matchMethod: "no NFHL flood polygon at geocoded point",
+        matchConfidence: "high",
+      },
+    );
+  }
+
+  return withEvidence(
+    {
       key: "flood_zone",
       label: "FEMA flood zone",
       category: "flood",
-      status: "not_found",
+      status: "unknown",
       value:
-        "No flood hazard zone polygon found at this point in the FEMA NFHL" +
+        "FEMA NFHL flood zone could not be confirmed for this location" +
         (communityBits(result).length
           ? ` — ${communityBits(result).join(" — ")}`
           : ""),
-      severity: "watch",
+      severity: "info",
       source: result.source,
       sourceUrl,
       retrievedAt: result.retrievedAt,
-    };
-  }
-
-  return {
-    key: "flood_zone",
-    label: "FEMA flood zone",
-    category: "flood",
-    status: "unknown",
-    value:
-      "FEMA NFHL flood zone could not be confirmed for this location" +
-      (communityBits(result).length
-        ? ` — ${communityBits(result).join(" — ")}`
-        : ""),
-    severity: "info",
-    source: result.source,
-    sourceUrl,
-    retrievedAt: result.retrievedAt,
-  };
+    },
+    {
+      matchMethod: "FEMA NFHL / OpenFEMA lookup incomplete",
+      matchConfidence: "medium",
+    },
+  );
 }
 
 /** Merge flood finding into a full finding list by key (flood wins). */

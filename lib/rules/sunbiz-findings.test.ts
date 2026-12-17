@@ -15,6 +15,7 @@ function base(
   return {
     status: "unknown",
     match: null,
+    matchScore: null,
     ambiguous: false,
     snapshotLoaded: true,
     snapshotAsOf: "2026-10-06",
@@ -32,6 +33,7 @@ describe("buildSunbizStandingFinding", () => {
     const finding = buildSunbizStandingFinding(
       base({
         status: "found",
+        matchScore: 1,
         match: {
           documentNumber: "752835",
           entityName: "BYRON MARINA ASSOCIATION, INC.",
@@ -55,12 +57,14 @@ describe("buildSunbizStandingFinding", () => {
     expect(finding.value).toContain("752835");
     expect(finding.value).toContain("2026");
     expect(finding.sourceUrl).toContain("752835");
+    expect(finding.matchConfidence).toBe("high");
   });
 
   it("flags inactive standing as red_flag", () => {
     const finding = buildSunbizStandingFinding(
       base({
         status: "found",
+        matchScore: 0.99,
         match: {
           documentNumber: "N99999999999",
           entityName: "EXAMPLE ASSOCIATION, INC.",
@@ -80,6 +84,7 @@ describe("buildSunbizStandingFinding", () => {
     const finding = buildSunbizStandingFinding(
       base({
         status: "found",
+        matchScore: 0.9,
         match: {
           documentNumber: "N111",
           entityName: "STALE ASSOCIATION, INC.",
@@ -93,6 +98,7 @@ describe("buildSunbizStandingFinding", () => {
       now,
     );
     expect(finding.severity).toBe("watch");
+    expect(finding.matchConfidence).toBe("medium");
   });
 
   it("explains active-only not_found without compliance wording", () => {
@@ -128,6 +134,7 @@ describe("mergeSunbizFinding", () => {
     const sunbiz = buildSunbizStandingFinding(
       base({
         status: "found",
+        matchScore: 1,
         match: {
           documentNumber: "752835",
           entityName: "BYRON MARINA ASSOCIATION, INC.",

@@ -1,5 +1,6 @@
 import type { ParcelBuildingFacts } from "@/lib/providers/parcel";
 import type { Finding } from "@/lib/types/report";
+import { withEvidence } from "@/lib/rules/evidence";
 
 function formatMoney(value: number): string {
   return new Intl.NumberFormat("en-US", {
@@ -183,7 +184,27 @@ export function buildParcelFindings(facts: ParcelBuildingFacts): Finding[] {
     };
   }
 
-  return [yearBuilt, stories, propertyUse, assessedValue, lastSale];
+  return [yearBuilt, stories, propertyUse, assessedValue, lastSale].map(
+    (finding) => {
+      if (finding.status === "found") {
+        return withEvidence(finding, {
+          matchMethod:
+            "geocode point to Florida DOR Statewide Cadastral parcel attributes",
+          matchConfidence: "high",
+        });
+      }
+      if (finding.status === "not_found") {
+        return withEvidence(finding, {
+          matchMethod: "attribute absent on matched DOR cadastral parcel",
+          matchConfidence: "high",
+        });
+      }
+      return withEvidence(finding, {
+        matchMethod: "attribute not published in DOR cadastral extract",
+        matchConfidence: "medium",
+      });
+    },
+  );
 }
 
 /** Merge parcel findings into a full finding list by key (parcel wins). */

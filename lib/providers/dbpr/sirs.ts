@@ -43,9 +43,13 @@ export type SirsFilingRecord = {
   constructionYear: number | null;
 };
 
+export type SirsMatchMethod = "project_number" | "name";
+
 export type SirsLookupResult = {
   status: "found" | "not_found" | "unknown";
   match: SirsFilingRecord | null;
+  /** How a found row was selected; null when not found / unknown. */
+  matchedBy: SirsMatchMethod | null;
   ambiguous: boolean;
   snapshotLoaded: boolean;
   snapshotAsOf: string | null;
@@ -228,6 +232,7 @@ export async function lookupSirsFiling(
   const snap = loadSirsSnapshots(cwd);
   const base: Omit<SirsLookupResult, "status"> = {
     match: null,
+    matchedBy: null,
     ambiguous: false,
     snapshotLoaded: snap.loaded,
     snapshotAsOf: snap.snapshotAsOf,
@@ -244,7 +249,12 @@ export async function lookupSirsFiling(
   if (projectNumber) {
     const hits = snap.byProject.get(projectNumber) ?? [];
     if (hits.length === 1) {
-      return { ...base, status: "found", match: hits[0] };
+      return {
+        ...base,
+        status: "found",
+        match: hits[0],
+        matchedBy: "project_number",
+      };
     }
     if (hits.length > 1) {
       const withDate = hits.find((h) => h.completedDate);
@@ -252,6 +262,7 @@ export async function lookupSirsFiling(
         ...base,
         status: "found",
         match: withDate ?? hits[0],
+        matchedBy: "project_number",
       };
     }
   }
@@ -301,5 +312,10 @@ export async function lookupSirsFiling(
     return { ...base, status: "unknown", ambiguous: true };
   }
 
-  return { ...base, status: "found", match: best.row };
+  return {
+    ...base,
+    status: "found",
+    match: best.row,
+    matchedBy: "name",
+  };
 }

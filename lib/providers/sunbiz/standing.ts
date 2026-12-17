@@ -45,6 +45,8 @@ export type SunbizEntityRecord = {
 export type SunbizLookupResult = {
   status: "found" | "not_found" | "unknown";
   match: SunbizEntityRecord | null;
+  /** Best name-similarity score when status is found; null otherwise. */
+  matchScore: number | null;
   ambiguous: boolean;
   snapshotLoaded: boolean;
   snapshotAsOf: string | null;
@@ -223,6 +225,7 @@ export function lookupSunbizStanding(
       ...base,
       status: "unknown",
       match: null,
+      matchScore: null,
       ambiguous: false,
       snapshotLoaded: false,
       snapshotAsOf: null,
@@ -235,6 +238,7 @@ export function lookupSunbizStanding(
       ...base,
       status: "unknown",
       match: null,
+      matchScore: null,
       ambiguous: false,
       snapshotLoaded: false,
       snapshotAsOf: snapshot.snapshotAsOf,
@@ -248,6 +252,7 @@ export function lookupSunbizStanding(
       ...base,
       status: "not_found",
       match: null,
+      matchScore: null,
       ambiguous: false,
       snapshotLoaded: true,
       snapshotAsOf: snapshot.snapshotAsOf,
@@ -267,6 +272,7 @@ export function lookupSunbizStanding(
       ...base,
       status: "unknown",
       match: null,
+      matchScore: null,
       ambiguous: true,
       snapshotLoaded: true,
       snapshotAsOf: snapshot.snapshotAsOf,
@@ -277,6 +283,7 @@ export function lookupSunbizStanding(
     ...base,
     status: "found",
     match: best.entity,
+    matchScore: best.score,
     ambiguous: false,
     snapshotLoaded: true,
     snapshotAsOf: snapshot.snapshotAsOf,

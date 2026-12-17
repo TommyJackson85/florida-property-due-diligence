@@ -1,5 +1,6 @@
 import type { EvacuationResult } from "@/lib/evac";
 import type { Finding, FindingSeverity } from "@/lib/types/report";
+import { withEvidence } from "@/lib/rules/evidence";
 import { mergeFinding } from "@/lib/rules/merge-finding";
 
 export const EVAC_SOURCE_URL =
@@ -25,46 +26,64 @@ export function buildEvacuationFinding(result: EvacuationResult): Finding {
       "confirm current Know Your Zone orders against the association hurricane plan",
     ].filter(Boolean);
 
-    return {
+    return withEvidence(
+      {
+        key: "evacuation_zone",
+        label: "Hurricane evacuation zone",
+        category: "flood",
+        status: "found",
+        value: bits.join(" — "),
+        severity: evacSeverity(result),
+        source: result.source,
+        sourceUrl: EVAC_SOURCE_URL,
+        retrievedAt: result.retrievedAt,
+      },
+      {
+        matchMethod: "point-in-polygon (Florida Know Your Zone)",
+        matchConfidence: "high",
+      },
+    );
+  }
+
+  return withEvidence(
+    {
       key: "evacuation_zone",
       label: "Hurricane evacuation zone",
       category: "flood",
       status: "found",
-      value: bits.join(" — "),
-      severity: evacSeverity(result),
+      value:
+        "Not in a mapped Florida Know Your Zone evacuation polygon at this point — verify locally; zones and orders change",
+      severity: "info",
       source: result.source,
       sourceUrl: EVAC_SOURCE_URL,
       retrievedAt: result.retrievedAt,
-    };
-  }
-
-  return {
-    key: "evacuation_zone",
-    label: "Hurricane evacuation zone",
-    category: "flood",
-    status: "found",
-    value:
-      "Not in a mapped Florida Know Your Zone evacuation polygon at this point — verify locally; zones and orders change",
-    severity: "info",
-    source: result.source,
-    sourceUrl: EVAC_SOURCE_URL,
-    retrievedAt: result.retrievedAt,
-  };
+    },
+    {
+      matchMethod: "point outside Know Your Zone polygons at geocode",
+      matchConfidence: "high",
+    },
+  );
 }
 
 /** Soft-fail stub when the Know Your Zone service is unavailable. */
 export function unknownEvacuationFinding(retrievedAt: string): Finding {
-  return {
-    key: "evacuation_zone",
-    label: "Hurricane evacuation zone",
-    category: "flood",
-    status: "unknown",
-    value: "Know Your Zone evacuation data could not be confirmed for this location",
-    severity: "info",
-    source: "Florida Know Your Zone (FDEM)",
-    sourceUrl: EVAC_SOURCE_URL,
-    retrievedAt,
-  };
+  return withEvidence(
+    {
+      key: "evacuation_zone",
+      label: "Hurricane evacuation zone",
+      category: "flood",
+      status: "unknown",
+      value: "Know Your Zone evacuation data could not be confirmed for this location",
+      severity: "info",
+      source: "Florida Know Your Zone (FDEM)",
+      sourceUrl: EVAC_SOURCE_URL,
+      retrievedAt,
+    },
+    {
+      matchMethod: "Know Your Zone service unavailable",
+      matchConfidence: "medium",
+    },
+  );
 }
 
 export function mergeEvacuationFinding(

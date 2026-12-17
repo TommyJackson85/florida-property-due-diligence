@@ -29,6 +29,7 @@ function sirsResult(
       floors,
       constructionYear: null,
     },
+    matchedBy: "project_number",
     ambiguous: false,
     snapshotLoaded: true,
     snapshotAsOf: retrievedAt,

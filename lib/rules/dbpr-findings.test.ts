@@ -35,6 +35,7 @@ function sirsBase(
   return {
     status: "unknown",
     match: null,
+    matchedBy: null,
     ambiguous: false,
     snapshotLoaded: false,
     snapshotAsOf: null,
@@ -72,6 +73,8 @@ describe("buildDbprCondoFinding", () => {
     expect(finding.status).toBe("found");
     expect(finding.value).toContain("PR1G025754");
     expect(finding.value?.toLowerCase()).not.toMatch(/non-compliant/);
+    expect(finding.matchConfidence).toBe("high");
+    expect(finding.matchMethod?.toLowerCase()).toContain("street");
   });
 
   it("uses not found in the DBPR condominium extract wording", () => {

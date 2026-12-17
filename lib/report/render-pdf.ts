@@ -674,6 +674,26 @@ export async function renderReportPdf(
           indent: 8,
         });
       }
+      if (finding.matchMethod) {
+        drawParagraph(ctx, `Match: ${finding.matchMethod}`, {
+          size: 8,
+          color: COLOR.muted,
+          indent: 8,
+        });
+      }
+      if (finding.matchConfidence) {
+        const confidenceLabel =
+          finding.matchConfidence === "high"
+            ? "High confidence"
+            : finding.matchConfidence === "medium"
+              ? "Medium confidence"
+              : "Low confidence — needs confirmation";
+        drawParagraph(ctx, confidenceLabel, {
+          size: 8,
+          color: COLOR.muted,
+          indent: 8,
+        });
+      }
       if (finding.links?.length) {
         for (const link of finding.links) {
           drawParagraph(ctx, `${link.label}: ${link.url}`, {

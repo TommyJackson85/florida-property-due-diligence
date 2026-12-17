@@ -1,6 +1,7 @@
 import type { DbprCondoLookupResult } from "@/lib/providers/dbpr/condo-registry";
 import type { SirsLookupResult } from "@/lib/providers/dbpr/sirs";
 import type { Finding } from "@/lib/types/report";
+import { withEvidence } from "@/lib/rules/evidence";
 
 function formatUnits(units: number | null): string {
   if (units == null) return "unit count not in extract";
@@ -33,31 +34,45 @@ export function buildDbprCondoFinding(
       .filter(Boolean)
       .join(" — ");
 
-    return {
-      key: "dbpr_condo_project",
-      label: "DBPR condo project",
-      category: "entity",
-      status: "found",
-      value,
-      severity: "info",
-      source,
-      sourceUrl,
-      retrievedAt,
-    };
+    return withEvidence(
+      {
+        key: "dbpr_condo_project",
+        label: "DBPR condo project",
+        category: "entity",
+        status: "found",
+        value,
+        severity: "info",
+        source,
+        sourceUrl,
+        retrievedAt,
+      },
+      {
+        matchMethod:
+          "street address match (house number + street-core tokens)",
+        matchConfidence: "high",
+      },
+    );
   }
 
   if (result.status === "not_found") {
-    return {
-      key: "dbpr_condo_project",
-      label: "DBPR condo project",
-      category: "entity",
-      status: "not_found",
-      value: "Not found in the DBPR condominium extract for this address",
-      severity: "watch",
-      source,
-      sourceUrl,
-      retrievedAt,
-    };
+    return withEvidence(
+      {
+        key: "dbpr_condo_project",
+        label: "DBPR condo project",
+        category: "entity",
+        status: "not_found",
+        value: "Not found in the DBPR condominium extract for this address",
+        severity: "watch",
+        source,
+        sourceUrl,
+        retrievedAt,
+      },
+      {
+        matchMethod:
+          "no street-core address hit in loaded DBPR regional extract",
+        matchConfidence: "high",
+      },
+    );
   }
 
   const reason = result.ambiguous
@@ -66,17 +81,25 @@ export function buildDbprCondoFinding(
       ? "DBPR regional extract not loaded for this county — refresh snapshots or verify manually"
       : "DBPR condo match could not be confirmed";
 
-  return {
-    key: "dbpr_condo_project",
-    label: "DBPR condo project",
-    category: "entity",
-    status: "unknown",
-    value: reason,
-    severity: "info",
-    source,
-    sourceUrl,
-    retrievedAt,
-  };
+  return withEvidence(
+    {
+      key: "dbpr_condo_project",
+      label: "DBPR condo project",
+      category: "entity",
+      status: "unknown",
+      value: reason,
+      severity: "info",
+      source,
+      sourceUrl,
+      retrievedAt,
+    },
+    {
+      matchMethod: result.ambiguous
+        ? "ambiguous among multiple street-address candidates"
+        : "DBPR extract unavailable or match incomplete",
+      matchConfidence: result.ambiguous ? "low" : "medium",
+    },
+  );
 }
 
 /**
@@ -104,31 +127,46 @@ export function buildSirsFinding(result: SirsLookupResult): Finding {
         : null,
     ].filter(Boolean);
 
-    return {
-      key: "sirs_filing",
-      label: "SIRS filing",
-      category: "reserves",
-      status: "found",
-      value: bits.join(" — "),
-      severity: "info",
-      source,
-      sourceUrl,
-      retrievedAt,
-    };
+    const byProject = result.matchedBy === "project_number";
+    return withEvidence(
+      {
+        key: "sirs_filing",
+        label: "SIRS filing",
+        category: "reserves",
+        status: "found",
+        value: bits.join(" — "),
+        severity: "info",
+        source,
+        sourceUrl,
+        retrievedAt,
+      },
+      {
+        matchMethod: byProject
+          ? "matched by DBPR project number"
+          : "matched by association / project name (phase-aware)",
+        matchConfidence: byProject ? "high" : "medium",
+      },
+    );
   }
 
   if (result.status === "not_found") {
-    return {
-      key: "sirs_filing",
-      label: "SIRS filing",
-      category: "reserves",
-      status: "not_found",
-      value: "Not found in the DBPR database",
-      severity: "watch",
-      source,
-      sourceUrl,
-      retrievedAt,
-    };
+    return withEvidence(
+      {
+        key: "sirs_filing",
+        label: "SIRS filing",
+        category: "reserves",
+        status: "not_found",
+        value: "Not found in the DBPR database",
+        severity: "watch",
+        source,
+        sourceUrl,
+        retrievedAt,
+      },
+      {
+        matchMethod: "no project-number or name hit in loaded SIRS snapshots",
+        matchConfidence: "high",
+      },
+    );
   }
 
   const reason = !result.snapshotLoaded
@@ -137,17 +175,25 @@ export function buildSirsFinding(result: SirsLookupResult): Finding {
       ? "Multiple SIRS list rows could match — confirm filing with the association"
       : "SIRS filing status unknown";
 
-  return {
-    key: "sirs_filing",
-    label: "SIRS filing",
-    category: "reserves",
-    status: "unknown",
-    value: reason,
-    severity: "info",
-    source,
-    sourceUrl,
-    retrievedAt,
-  };
+  return withEvidence(
+    {
+      key: "sirs_filing",
+      label: "SIRS filing",
+      category: "reserves",
+      status: "unknown",
+      value: reason,
+      severity: "info",
+      source,
+      sourceUrl,
+      retrievedAt,
+    },
+    {
+      matchMethod: result.ambiguous
+        ? "ambiguous among multiple name candidates"
+        : "SIRS snapshot unavailable or match incomplete",
+      matchConfidence: result.ambiguous ? "low" : "medium",
+    },
+  );
 }
 
 export function buildDbprFindings(

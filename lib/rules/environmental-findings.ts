@@ -10,6 +10,7 @@ import type { SinkholeResult } from "@/lib/sinkhole";
 import type { TanksResult } from "@/lib/tanks";
 import type { Finding } from "@/lib/types/report";
 import type { WetlandsResult } from "@/lib/wetlands";
+import { withEvidence } from "@/lib/rules/evidence";
 
 const CONTAMINATION_SOURCE_URL =
   "https://geodata.dep.state.fl.us/datasets/FDEP::dep-cleanup-sites/about";
@@ -73,17 +74,49 @@ export function unknownEnvironmentalFinding(
 ): Finding {
   const meta = ENV_LAYER_META[key];
   const detail = reason.trim() || "service unavailable";
-  return {
-    key,
-    label: meta.label,
-    category: "environmental",
-    status: "unknown",
-    value: `${ENV_DATA_UNAVAILABLE_LABEL} (${detail})`,
-    severity: "info",
-    source: meta.source,
-    sourceUrl: meta.sourceUrl,
-    retrievedAt,
-  };
+  return withEvidence(
+    {
+      key,
+      label: meta.label,
+      category: "environmental",
+      status: "unknown",
+      value: `${ENV_DATA_UNAVAILABLE_LABEL} (${detail})`,
+      severity: "info",
+      source: meta.source,
+      sourceUrl: meta.sourceUrl,
+      retrievedAt,
+    },
+    {
+      matchMethod: "environmental GIS layer unavailable or timed out",
+      matchConfidence: "medium",
+    },
+  );
+}
+
+const ENV_MATCH_METHOD: Record<EnvironmentalFindingKey, string> = {
+  nearby_contamination:
+    "FDEP cleanup/brownfield point-in-polygon or proximity search",
+  storage_tanks: "FDEP STCM proximity search",
+  wetlands: "NWI point-in-polygon or proximity search",
+  sinkhole_hazard:
+    "FGS sinkhole-type area / subsidence proximity search",
+  cccl_proximity: "FDEP CCCL proximity search",
+};
+
+function withEnvEvidence(finding: Finding): Finding {
+  const key = finding.key as EnvironmentalFindingKey;
+  if (finding.matchConfidence) return finding;
+  if (!(key in ENV_MATCH_METHOD)) return finding;
+  if (finding.status === "unknown") {
+    return withEvidence(finding, {
+      matchMethod: "environmental GIS layer unavailable or timed out",
+      matchConfidence: "medium",
+    });
+  }
+  return withEvidence(finding, {
+    matchMethod: ENV_MATCH_METHOD[key],
+    matchConfidence: "high",
+  });
 }
 
 function miles(n: number): string {
@@ -322,9 +355,10 @@ export function mergeEnvironmentalFindings(
   existing: Finding[],
   environmental: Finding[],
 ): Finding[] {
-  const envKeys = new Set(environmental.map((f) => f.key));
+  const decorated = environmental.map(withEnvEvidence);
+  const envKeys = new Set(decorated.map((f) => f.key));
   return [
     ...existing.filter((f) => !envKeys.has(f.key)),
-    ...environmental,
+    ...decorated,
   ];
 }

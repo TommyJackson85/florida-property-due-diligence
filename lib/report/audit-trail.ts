@@ -13,8 +13,8 @@ import type {
   ScreeningOutcome,
 } from "@/lib/types/report";
 
-/** Bump when continue / hold / pass gates change. */
-export const RULES_VERSION = "1.0.0";
+/** Bump when continue / hold / pass gates or evidence guards change. */
+export const RULES_VERSION = "1.1.0";
 
 export const EMPTY_SNAPSHOTS: ReportDataSnapshots = {
   dbprCondo: null,
@@ -27,6 +27,8 @@ type CanonicalFinding = {
   status: Finding["status"];
   severity: Finding["severity"];
   value: string | null;
+  matchConfidence: Finding["matchConfidence"] | null;
+  matchMethod: string | null;
 };
 
 export type ContentHashInput = {
@@ -44,6 +46,8 @@ function canonicalizeFindings(findings: Finding[]): CanonicalFinding[] {
       status: f.status,
       severity: f.severity,
       value: f.value,
+      matchConfidence: f.matchConfidence ?? null,
+      matchMethod: f.matchMethod ?? null,
     }))
     .sort((a, b) => a.key.localeCompare(b.key));
 }

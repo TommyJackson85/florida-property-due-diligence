@@ -1,4 +1,4 @@
-import type { Finding } from "@/lib/types/report";
+import type { Finding, MatchConfidence } from "@/lib/types/report";
 
 const STATUS_LABEL: Record<Finding["status"], string> = {
   found: "Found",
@@ -16,6 +16,12 @@ const SEVERITY_EDGE: Record<Finding["severity"], string> = {
   info: "border-l-border",
   watch: "border-l-accent",
   red_flag: "border-l-danger",
+};
+
+const CONFIDENCE_LABEL: Record<MatchConfidence, string> = {
+  high: "High confidence",
+  medium: "Medium confidence",
+  low: "Low confidence — needs confirmation",
 };
 
 function formatRetrievedAt(iso: string): string {
@@ -37,6 +43,9 @@ type FindingRowProps = {
 };
 
 export function FindingRow({ finding }: FindingRowProps) {
+  const confidence = finding.matchConfidence ?? null;
+  const matchMethod = finding.matchMethod?.trim() || null;
+
   return (
     <li
       className={`rounded-md border border-border/70 border-l-2 ${SEVERITY_EDGE[finding.severity]} px-3 py-2`}
@@ -79,24 +88,35 @@ export function FindingRow({ finding }: FindingRowProps) {
           ))}
         </ul>
       ) : null}
-      <p className="mt-1.5 text-xs text-muted">
-        Source: {finding.source}
-        {finding.sourceUrl ? (
-          <>
-            {" · "}
-            <a
-              href={finding.sourceUrl}
-              className="text-accent underline-offset-2 hover:underline"
-              target="_blank"
-              rel="noreferrer"
-            >
-              Source link
-            </a>
-          </>
+      <div className="mt-2 space-y-0.5 border-t border-border/50 pt-2 text-xs text-muted">
+        <p>
+          Source: {finding.source}
+          {finding.sourceUrl ? (
+            <>
+              {" · "}
+              <a
+                href={finding.sourceUrl}
+                className="text-accent underline-offset-2 hover:underline"
+                target="_blank"
+                rel="noreferrer"
+              >
+                Source link
+              </a>
+            </>
+          ) : null}
+        </p>
+        <p>Retrieved {formatRetrievedAt(finding.retrievedAt)}</p>
+        {matchMethod ? <p>Match: {matchMethod}</p> : null}
+        {confidence ? (
+          <p
+            className={
+              confidence === "low" ? "font-medium text-accent" : undefined
+            }
+          >
+            {CONFIDENCE_LABEL[confidence]}
+          </p>
         ) : null}
-        {" · "}
-        Retrieved {formatRetrievedAt(finding.retrievedAt)}
-      </p>
+      </div>
     </li>
   );
 }

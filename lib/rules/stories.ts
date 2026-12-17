@@ -13,6 +13,7 @@ import {
   DBPR_SIRS_SOURCE_URL,
 } from "@/lib/providers/dbpr/sirs";
 import type { Finding } from "@/lib/types/report";
+import { withEvidence } from "@/lib/rules/evidence";
 
 export type StoriesResolution = {
   finding: Finding;
@@ -27,18 +28,24 @@ function cadastralUnknownStories(input: {
   sourceUrl: string;
   retrievedAt: string;
 }): Finding {
-  return {
-    key: "stories",
-    label: "Stories",
-    category: "structure",
-    status: "unknown",
-    value:
-      "Not published in Florida DOR Statewide Cadastral — ask seller / building docs",
-    severity: "info",
-    source: input.source,
-    sourceUrl: input.sourceUrl,
-    retrievedAt: input.retrievedAt,
-  };
+  return withEvidence(
+    {
+      key: "stories",
+      label: "Stories",
+      category: "structure",
+      status: "unknown",
+      value:
+        "Not published in Florida DOR Statewide Cadastral — ask seller / building docs",
+      severity: "info",
+      source: input.source,
+      sourceUrl: input.sourceUrl,
+      retrievedAt: input.retrievedAt,
+    },
+    {
+      matchMethod: "stories not published in DOR cadastral extract",
+      matchConfidence: "medium",
+    },
+  );
 }
 
 /**
@@ -64,17 +71,24 @@ export function resolveStories(input: {
     return {
       floors: parcelStories,
       storiesAtLeastThree: parcelStories >= 3,
-      finding: {
-        key: "stories",
-        label: "Stories",
-        category: "structure",
-        status: "found",
-        value: `${parcelStories} (Florida DOR Statewide Cadastral)`,
-        severity: "info",
-        source: parcelSource,
-        sourceUrl: parcelSourceUrl,
-        retrievedAt,
-      },
+      finding: withEvidence(
+        {
+          key: "stories",
+          label: "Stories",
+          category: "structure",
+          status: "found",
+          value: `${parcelStories} (Florida DOR Statewide Cadastral)`,
+          severity: "info",
+          source: parcelSource,
+          sourceUrl: parcelSourceUrl,
+          retrievedAt,
+        },
+        {
+          matchMethod:
+            "geocode point to Florida DOR Statewide Cadastral story count",
+          matchConfidence: "high",
+        },
+      ),
     };
   }
 
@@ -90,17 +104,23 @@ export function resolveStories(input: {
     return {
       floors,
       storiesAtLeastThree: floors >= 3,
-      finding: {
-        key: "stories",
-        label: "Stories",
-        category: "structure",
-        status: "found",
-        value: `${floors} floors (DBPR SIRS as submitted)`,
-        severity: "info",
-        source: DBPR_SIRS_SOURCE,
-        sourceUrl: DBPR_SIRS_SOURCE_URL,
-        retrievedAt: sirs?.retrievedAt ?? retrievedAt,
-      },
+      finding: withEvidence(
+        {
+          key: "stories",
+          label: "Stories",
+          category: "structure",
+          status: "found",
+          value: `${floors} floors (DBPR SIRS as submitted)`,
+          severity: "info",
+          source: DBPR_SIRS_SOURCE,
+          sourceUrl: DBPR_SIRS_SOURCE_URL,
+          retrievedAt: sirs?.retrievedAt ?? retrievedAt,
+        },
+        {
+          matchMethod: "floors field on matched DBPR SIRS list row",
+          matchConfidence: "high",
+        },
+      ),
     };
   }
 
@@ -108,18 +128,25 @@ export function resolveStories(input: {
     return {
       floors: null,
       storiesAtLeastThree: true,
-      finding: {
-        key: "stories",
-        label: "Stories",
-        category: "structure",
-        status: "found",
-        value:
-          "At least 3 habitable stories (inferred — association appears on the DBPR SIRS list; SIRS under §718.112 applies to buildings three or more habitable stories). Exact count not in the public extract — confirm in building docs",
-        severity: "info",
-        source: DBPR_SIRS_SOURCE,
-        sourceUrl: DBPR_SIRS_SOURCE_URL,
-        retrievedAt: sirs.retrievedAt,
-      },
+      finding: withEvidence(
+        {
+          key: "stories",
+          label: "Stories",
+          category: "structure",
+          status: "found",
+          value:
+            "At least 3 habitable stories (inferred — association appears on the DBPR SIRS list; SIRS under §718.112 applies to buildings three or more habitable stories). Exact count not in the public extract — confirm in building docs",
+          severity: "info",
+          source: DBPR_SIRS_SOURCE,
+          sourceUrl: DBPR_SIRS_SOURCE_URL,
+          retrievedAt: sirs.retrievedAt,
+        },
+        {
+          matchMethod:
+            "inferred at least 3 stories from SIRS filing presence (exact floors not submitted)",
+          matchConfidence: "medium",
+        },
+      ),
     };
   }
 
