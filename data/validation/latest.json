@@ -1,5 +1,5 @@
 {
-  "ranAt": "2026-12-17T08:38:03.121Z",
+  "ranAt": "2026-12-17T12:23:22.555Z",
   "caseCount": 7,
   "passedCount": 7,
   "failedCount": 0,
@@ -75,11 +75,32 @@
           "status": "unknown",
           "severity": "watch",
           "value": "Not auto-queried (clerk portals are captcha / registration gated) — Search party name: “MURANO GRANDE AT PORTOFINO CONDO ASSOC.,INC.” — Start with the Miami-Dade County clerk civil search — Check civil cases as plaintiff and defendant; also ask the seller for pending claims / lawsuits disclosure"
+        },
+        {
+          "key": "special_assessment",
+          "label": "Special assessments",
+          "status": "unknown",
+          "severity": "info",
+          "value": "Not in a public statewide feed — Request from “MURANO GRANDE AT PORTOFINO CONDO ASSOC.,INC.” (or the seller / closing agent) — Ask for special assessment history (last 5 years) and any pending or noticed assessments"
+        },
+        {
+          "key": "association_dues",
+          "label": "Current association dues",
+          "status": "unknown",
+          "severity": "info",
+          "value": "Not in a public statewide feed — Request from “MURANO GRANDE AT PORTOFINO CONDO ASSOC.,INC.” (or the seller / closing agent) — Ask for the current operating budget, reserve schedule, and unit dues / ledger"
+        },
+        {
+          "key": "master_insurance",
+          "label": "Master insurance policy",
+          "status": "unknown",
+          "severity": "info",
+          "value": "Master policy pages are not auto-fetched — Request from “MURANO GRANDE AT PORTOFINO CONDO ASSOC.,INC.” (or the seller / closing agent) — Ask for the declarations page, certificate of insurance, and latest renewal / premium notice"
         }
       ],
       "passed": true,
       "failures": [],
-      "elapsedMs": 4757
+      "elapsedMs": 3357
     },
     {
       "id": "shores-long-bayou-st-pete",
@@ -154,11 +175,32 @@
           "status": "unknown",
           "severity": "watch",
           "value": "Not auto-queried (clerk portals are captcha / registration gated) — Search party name: “SHORES OF LONG BAYOU VI CONDO ASSN INC” — Start with the Pinellas County clerk civil search — Check civil cases as plaintiff and defendant; also ask the seller for pending claims / lawsuits disclosure"
+        },
+        {
+          "key": "special_assessment",
+          "label": "Special assessments",
+          "status": "unknown",
+          "severity": "info",
+          "value": "Not in a public statewide feed — Request from “SHORES OF LONG BAYOU VI CONDO ASSN INC” (or the seller / closing agent) — Ask for special assessment history (last 5 years) and any pending or noticed assessments"
+        },
+        {
+          "key": "association_dues",
+          "label": "Current association dues",
+          "status": "unknown",
+          "severity": "info",
+          "value": "Not in a public statewide feed — Request from “SHORES OF LONG BAYOU VI CONDO ASSN INC” (or the seller / closing agent) — Ask for the current operating budget, reserve schedule, and unit dues / ledger"
+        },
+        {
+          "key": "master_insurance",
+          "label": "Master insurance policy",
+          "status": "unknown",
+          "severity": "info",
+          "value": "Master policy pages are not auto-fetched — Request from “SHORES OF LONG BAYOU VI CONDO ASSN INC” (or the seller / closing agent) — Ask for the declarations page, certificate of insurance, and latest renewal / premium notice"
         }
       ],
       "passed": true,
       "failures": [],
-      "elapsedMs": 3378
+      "elapsedMs": 5860
     },
     {
       "id": "courtyards-orlando",
@@ -233,11 +275,32 @@
           "status": "unknown",
           "severity": "watch",
           "value": "Not auto-queried (clerk portals are captcha / registration gated) — Search party name: “COURTYARDS OF COLLEGE PARK CONDO ASN INC” — Start with the Orange County clerk civil search — Check civil cases as plaintiff and defendant; also ask the seller for pending claims / lawsuits disclosure"
+        },
+        {
+          "key": "special_assessment",
+          "label": "Special assessments",
+          "status": "unknown",
+          "severity": "info",
+          "value": "Not in a public statewide feed — Request from “COURTYARDS OF COLLEGE PARK CONDO ASN INC” (or the seller / closing agent) — Ask for special assessment history (last 5 years) and any pending or noticed assessments"
+        },
+        {
+          "key": "association_dues",
+          "label": "Current association dues",
+          "status": "unknown",
+          "severity": "info",
+          "value": "Not in a public statewide feed — Request from “COURTYARDS OF COLLEGE PARK CONDO ASN INC” (or the seller / closing agent) — Ask for the current operating budget, reserve schedule, and unit dues / ledger"
+        },
+        {
+          "key": "master_insurance",
+          "label": "Master insurance policy",
+          "status": "unknown",
+          "severity": "info",
+          "value": "Master policy pages are not auto-fetched — Request from “COURTYARDS OF COLLEGE PARK CONDO ASN INC” (or the seller / closing agent) — Ask for the declarations page, certificate of insurance, and latest renewal / premium notice"
         }
       ],
       "passed": true,
       "failures": [],
-      "elapsedMs": 3035
+      "elapsedMs": 4178
     },
     {
       "id": "pier-point-st-augustine-beach",
@@ -311,11 +374,32 @@
           "status": "unknown",
           "severity": "watch",
           "value": "Not auto-queried (clerk portals are captcha / registration gated) — Search party name: “PIER POINT SOUTH CONDO ASSN” — County “ST. JOHNS” has no curated clerk link yet — use Florida Courts / Civitek OCRS — Check civil cases as plaintiff and defendant; also ask the seller for pending claims / lawsuits disclosure"
+        },
+        {
+          "key": "special_assessment",
+          "label": "Special assessments",
+          "status": "unknown",
+          "severity": "info",
+          "value": "Not in a public statewide feed — Request from “PIER POINT SOUTH CONDO ASSN” (or the seller / closing agent) — Ask for special assessment history (last 5 years) and any pending or noticed assessments"
+        },
+        {
+          "key": "association_dues",
+          "label": "Current association dues",
+          "status": "unknown",
+          "severity": "info",
+          "value": "Not in a public statewide feed — Request from “PIER POINT SOUTH CONDO ASSN” (or the seller / closing agent) — Ask for the current operating budget, reserve schedule, and unit dues / ledger"
+        },
+        {
+          "key": "master_insurance",
+          "label": "Master insurance policy",
+          "status": "unknown",
+          "severity": "info",
+          "value": "Master policy pages are not auto-fetched — Request from “PIER POINT SOUTH CONDO ASSN” (or the seller / closing agent) — Ask for the declarations page, certificate of insurance, and latest renewal / premium notice"
         }
       ],
       "passed": true,
       "failures": [],
-      "elapsedMs": 2861
+      "elapsedMs": 6227
     },
     {
       "id": "camelot-ambiguous-miami",
@@ -391,11 +475,32 @@
           "status": "unknown",
           "severity": "watch",
           "value": "Not auto-queried (clerk portals are captcha / registration gated) — Search party name unavailable — use the association / managing entity legal name from DBPR or Sunbiz — Start with the Miami-Dade County clerk civil search — Check civil cases as plaintiff and defendant; also ask the seller for pending claims / lawsuits disclosure"
+        },
+        {
+          "key": "special_assessment",
+          "label": "Special assessments",
+          "status": "unknown",
+          "severity": "info",
+          "value": "Not in a public statewide feed — Request from the association managing entity, seller, or closing agent — Ask for special assessment history (last 5 years) and any pending or noticed assessments"
+        },
+        {
+          "key": "association_dues",
+          "label": "Current association dues",
+          "status": "unknown",
+          "severity": "info",
+          "value": "Not in a public statewide feed — Request from the association managing entity, seller, or closing agent — Ask for the current operating budget, reserve schedule, and unit dues / ledger"
+        },
+        {
+          "key": "master_insurance",
+          "label": "Master insurance policy",
+          "status": "unknown",
+          "severity": "info",
+          "value": "Master policy pages are not auto-fetched — Request from the association managing entity, seller, or closing agent — Ask for the declarations page, certificate of insurance, and latest renewal / premium notice"
         }
       ],
       "passed": true,
       "failures": [],
-      "elapsedMs": 4327
+      "elapsedMs": 18103
     },
     {
       "id": "downtown-miami-control",
@@ -471,11 +576,32 @@
           "status": "unknown",
           "severity": "watch",
           "value": "Not auto-queried (clerk portals are captcha / registration gated) — Search party name unavailable — use the association / managing entity legal name from DBPR or Sunbiz — Start with the Miami-Dade County clerk civil search — Check civil cases as plaintiff and defendant; also ask the seller for pending claims / lawsuits disclosure"
+        },
+        {
+          "key": "special_assessment",
+          "label": "Special assessments",
+          "status": "unknown",
+          "severity": "info",
+          "value": "Not in a public statewide feed — Request from the association managing entity, seller, or closing agent — Ask for special assessment history (last 5 years) and any pending or noticed assessments"
+        },
+        {
+          "key": "association_dues",
+          "label": "Current association dues",
+          "status": "unknown",
+          "severity": "info",
+          "value": "Not in a public statewide feed — Request from the association managing entity, seller, or closing agent — Ask for the current operating budget, reserve schedule, and unit dues / ledger"
+        },
+        {
+          "key": "master_insurance",
+          "label": "Master insurance policy",
+          "status": "unknown",
+          "severity": "info",
+          "value": "Master policy pages are not auto-fetched — Request from the association managing entity, seller, or closing agent — Ask for the declarations page, certificate of insurance, and latest renewal / premium notice"
         }
       ],
       "passed": true,
       "failures": [],
-      "elapsedMs": 4346
+      "elapsedMs": 3648
     },
     {
       "id": "out-of-state-ny",
@@ -491,7 +617,7 @@
       "findings": [],
       "passed": true,
       "failures": [],
-      "elapsedMs": 109
+      "elapsedMs": 108
     }
   ]
 }
