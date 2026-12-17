@@ -48,7 +48,8 @@ Florida condo due-diligence **screening** tool for property flippers: public-rec
 | 38 | Saved screenings on this device (localStorage) | Done |
 | 39 | Document-request assist (assessments / dues / master insurance) | Done |
 | 40 | Compare picks from saved / recent on this device | Done |
-| 41 | Clear all screening data on this device | In progress |
+| 41 | Clear all screening data on this device | Done |
+| 42 | Validation re-run after device + document-assist stack | In progress |
 
 **Data rules:** every field is `found`, `not_found`, or `unknown`. Missing data is never treated as safe. Each finding stores `value`, `source`, `sourceUrl`, and `retrievedAt`. Providers live under `lib/providers/*`; scoring under `lib/rules/*` (pure, no network).
 
@@ -159,7 +160,7 @@ Florida condo due-diligence **screening** tool for property flippers: public-rec
 - Cases: `lib/report/validation-cases.ts` — Murano Grande, Pinellas coastal, Orlando inland, St. Augustine Beach, ambiguous Camelot address, downtown Miami control, out-of-state NY
 - Runner: `lib/report/validation-run.ts` — soft structural expectations (outcome band, key finding statuses, checklist present); never treats missing data as safe
 - Command: `npm run validate:screening` (sets `VALIDATION_WRITE=1`; skipped in default `npm test`)
-- Snapshot: [`data/validation/latest.md`](./data/validation/latest.md) + `latest.json` from the last green run (7/7 passed; Europe/Dublin ~8:38 AM after productization stack)
+- Snapshot: [`data/validation/latest.md`](./data/validation/latest.md) + `latest.json` from the last green run (7/7 passed; Europe/Dublin ~12:23 PM after device-data + document-assist stack). Summary now includes assessments / dues / master insurance assist findings.
 
 Latest run outcomes were all **Hold** for in-state screens (SFHA watches and/or hard unknowns such as milestone/story count) — consistent with “Continue is not the default.” NY failed closed on the Florida-only gate.
 

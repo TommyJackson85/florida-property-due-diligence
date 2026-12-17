@@ -159,6 +159,10 @@ function summarizeFindings(findings: Finding[]): ValidationFindingSummary[] {
     "property_use",
     "year_built",
     "litigation",
+    // Document-request assist (never invent amounts / master policy).
+    "special_assessment",
+    "association_dues",
+    "master_insurance",
   ];
   return keys
     .map((key) => findingByKey(findings, key))
