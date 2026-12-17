@@ -288,3 +288,19 @@ export function compareRulesVersionMismatchNote(
   if (left.rulesVersion === right.rulesVersion) return null;
   return `Rules versions differ (A ${left.rulesVersion} vs B ${right.rulesVersion}) — re-run both screenings before treating outcome differences as property differences.`;
 }
+
+/**
+ * Optionally keep only rows marked differs.
+ * Matching rows stay available when the filter is off — equal never means safe.
+ */
+export function filterCompareRows(
+  rows: CompareRow[],
+  options: { differsOnly: boolean },
+): CompareRow[] {
+  if (!options.differsOnly) return rows;
+  return rows.filter((row) => row.differs);
+}
+
+export function countCompareDiffers(rows: CompareRow[]): number {
+  return rows.filter((row) => row.differs).length;
+}

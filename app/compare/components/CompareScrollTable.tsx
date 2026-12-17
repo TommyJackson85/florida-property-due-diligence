@@ -1,7 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import type { CompareRow } from "@/lib/report/compare-summary";
+import {
+  countCompareDiffers,
+  filterCompareRows,
+  type CompareRow,
+} from "@/lib/report/compare-summary";
 
 type CompareScrollTableProps = {
   rows: CompareRow[];
@@ -33,6 +37,10 @@ export function CompareScrollTable({ rows }: CompareScrollTableProps) {
   const [hasOverflow, setHasOverflow] = useState(false);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(false);
+  const [differsOnly, setDiffersOnly] = useState(false);
+
+  const differCount = countCompareDiffers(rows);
+  const visibleRows = filterCompareRows(rows, { differsOnly });
 
   function updateScrollState() {
     const el = scrollerRef.current;
@@ -60,7 +68,7 @@ export function CompareScrollTable({ rows }: CompareScrollTableProps) {
       el.removeEventListener("scroll", updateScrollState);
       window.removeEventListener("resize", updateScrollState);
     };
-  }, [rows.length]);
+  }, [visibleRows.length, differsOnly]);
 
   function scrollByDirection(direction: -1 | 1) {
     scrollerRef.current?.scrollBy({
@@ -71,38 +79,51 @@ export function CompareScrollTable({ rows }: CompareScrollTableProps) {
 
   return (
     <div className="overflow-hidden rounded-md border border-accent/30 bg-[#dcecf1] shadow-[inset_0_1px_0_rgba(255,255,255,0.55)]">
-      <div className="flex items-center justify-between gap-3 border-b border-accent/20 px-3 py-2">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-accent/20 px-3 py-2">
         <p className="text-xs text-muted">
-          {hasOverflow
-            ? "Scroll sideways to see Field, A, and B columns"
-            : "Field-by-field comparison"}
+          {differsOnly
+            ? `${differCount} differing row${differCount === 1 ? "" : "s"} (matching rows hidden — equal never means safe)`
+            : hasOverflow
+              ? "Scroll sideways to see Field, A, and B columns"
+              : "Field-by-field comparison"}
         </p>
-        {hasOverflow ? (
-          <div
-            className="flex items-center gap-1"
-            role="group"
-            aria-label="Scroll comparison table"
-          >
-            <button
-              type="button"
-              aria-label="Scroll table left"
-              disabled={!canScrollLeft}
-              onClick={() => scrollByDirection(-1)}
-              className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-accent/25 bg-panel/80 text-accent transition hover:border-accent hover:bg-panel disabled:cursor-default disabled:border-border disabled:bg-panel/40 disabled:text-muted/50"
+        <div className="flex flex-wrap items-center gap-2">
+          <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-foreground">
+            <input
+              type="checkbox"
+              checked={differsOnly}
+              onChange={(event) => setDiffersOnly(event.target.checked)}
+              className="h-3.5 w-3.5 accent-[var(--accent,#0f6e7c)]"
+            />
+            Differs only
+          </label>
+          {hasOverflow ? (
+            <div
+              className="flex items-center gap-1"
+              role="group"
+              aria-label="Scroll comparison table"
             >
-              <ChevronIcon direction="left" />
-            </button>
-            <button
-              type="button"
-              aria-label="Scroll table right"
-              disabled={!canScrollRight}
-              onClick={() => scrollByDirection(1)}
-              className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-accent/25 bg-panel/80 text-accent transition hover:border-accent hover:bg-panel disabled:cursor-default disabled:border-border disabled:bg-panel/40 disabled:text-muted/50"
-            >
-              <ChevronIcon direction="right" />
-            </button>
-          </div>
-        ) : null}
+              <button
+                type="button"
+                aria-label="Scroll table left"
+                disabled={!canScrollLeft}
+                onClick={() => scrollByDirection(-1)}
+                className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-accent/25 bg-panel/80 text-accent transition hover:border-accent hover:bg-panel disabled:cursor-default disabled:border-border disabled:bg-panel/40 disabled:text-muted/50"
+              >
+                <ChevronIcon direction="left" />
+              </button>
+              <button
+                type="button"
+                aria-label="Scroll table right"
+                disabled={!canScrollRight}
+                onClick={() => scrollByDirection(1)}
+                className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-accent/25 bg-panel/80 text-accent transition hover:border-accent hover:bg-panel disabled:cursor-default disabled:border-border disabled:bg-panel/40 disabled:text-muted/50"
+              >
+                <ChevronIcon direction="right" />
+              </button>
+            </div>
+          ) : null}
+        </div>
       </div>
 
       <div className="relative">
@@ -133,38 +154,45 @@ export function CompareScrollTable({ rows }: CompareScrollTableProps) {
           tabIndex={0}
           aria-label="Comparison table"
         >
-          <table className="w-full min-w-[36rem] text-left text-sm">
-            <thead>
-              <tr className="border-b border-accent/20 text-xs uppercase tracking-wide text-muted">
-                <th className="px-3 py-2 font-medium">Field</th>
-                <th className="px-3 py-2 font-medium">A</th>
-                <th className="px-3 py-2 font-medium">B</th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((row) => (
-                <tr
-                  key={row.key}
-                  className={
-                    row.differs
-                      ? "border-b border-accent/15 bg-accent/10"
-                      : "border-b border-accent/15"
-                  }
-                >
-                  <td className="px-3 py-2 font-medium text-foreground">
-                    {row.label}
-                    {row.differs ? (
-                      <span className="ml-2 text-xs font-semibold text-accent">
-                        differs
-                      </span>
-                    ) : null}
-                  </td>
-                  <td className="px-3 py-2 text-foreground">{row.left}</td>
-                  <td className="px-3 py-2 text-foreground">{row.right}</td>
+          {visibleRows.length === 0 ? (
+            <p className="px-3 py-4 text-sm text-muted">
+              No differing rows in this compare. Matching values still do not
+              mean safe — open each full report before deciding.
+            </p>
+          ) : (
+            <table className="w-full min-w-[36rem] text-left text-sm">
+              <thead>
+                <tr className="border-b border-accent/20 text-xs uppercase tracking-wide text-muted">
+                  <th className="px-3 py-2 font-medium">Field</th>
+                  <th className="px-3 py-2 font-medium">A</th>
+                  <th className="px-3 py-2 font-medium">B</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {visibleRows.map((row) => (
+                  <tr
+                    key={row.key}
+                    className={
+                      row.differs
+                        ? "border-b border-accent/15 bg-accent/10"
+                        : "border-b border-accent/15"
+                    }
+                  >
+                    <td className="px-3 py-2 font-medium text-foreground">
+                      {row.label}
+                      {row.differs ? (
+                        <span className="ml-2 text-xs font-semibold text-accent">
+                          differs
+                        </span>
+                      ) : null}
+                    </td>
+                    <td className="px-3 py-2 text-foreground">{row.left}</td>
+                    <td className="px-3 py-2 text-foreground">{row.right}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
         </div>
       </div>
     </div>
