@@ -175,6 +175,8 @@ vi.mock("@/lib/cccl", async (importOriginal) => {
 
 const lookupFloodZonePolygon = vi.fn();
 const lookupEvacuationZonePolygon = vi.fn();
+const lookupEvacuationZone = vi.fn();
+const lookupWindDesign = vi.fn();
 
 vi.mock("@/lib/fema", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/lib/fema")>();
@@ -189,8 +191,17 @@ vi.mock("@/lib/evac", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/lib/evac")>();
   return {
     ...actual,
+    lookupEvacuationZone: (...args: unknown[]) => lookupEvacuationZone(...args),
     lookupEvacuationZonePolygon: (...args: unknown[]) =>
       lookupEvacuationZonePolygon(...args),
+  };
+});
+
+vi.mock("@/lib/wind", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/lib/wind")>();
+  return {
+    ...actual,
+    lookupWindDesign: (...args: unknown[]) => lookupWindDesign(...args),
   };
 });
 
@@ -380,6 +391,26 @@ function stubCoreHappyPath(): void {
     sourceUrl: SUNBIZ_SOURCE_URL,
     retrievedAt,
   });
+
+  lookupEvacuationZone.mockResolvedValue({
+    zone: "B",
+    county: "Miami-Dade",
+    region: "Southeast",
+    orderStatus: "None",
+    inEvacuationZone: true,
+    source: "Florida Know Your Zone (FDEM)",
+    retrievedAt,
+  });
+
+  lookupWindDesign.mockResolvedValue({
+    county: "Miami-Dade",
+    riskCategoryIIWindMph: 175,
+    inHighVelocityHurricaneZone: true,
+    inWindBorneDebrisRegion: true,
+    method: "fbc-hvhz",
+    source: "Florida Building Code / ASCE 7-22 wind contours (FGDL)",
+    retrievedAt,
+  });
 }
 
 describe("buildParcelReport env isolation", () => {
@@ -471,6 +502,47 @@ describe("buildParcelReport env isolation", () => {
     expect(result.report.findings.some((f) => f.key === "flood_zone")).toBe(
       true,
     );
+  });
+
+  it("merges evacuation zone and wind design findings from soft lookups", async () => {
+    const result = await buildParcelReport("40 Alton Road, Miami Beach, FL", {
+      deadlineMs: 2_000,
+      envLookupTimeoutMs: 200,
+    });
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    const evac = result.report.findings.find((f) => f.key === "evacuation_zone");
+    const wind = result.report.findings.find((f) => f.key === "wind_design");
+    expect(evac?.status).toBe("found");
+    expect(evac?.value).toContain("Zone B");
+    expect(wind?.status).toBe("found");
+    expect(wind?.value).toContain("175 mph");
+    expect(wind?.severity).toBe("watch");
+  });
+
+  it("keeps unknown storm findings when evac/wind soft-fail", async () => {
+    const { EvacError } = await import("@/lib/evac");
+    const { WindError } = await import("@/lib/wind");
+    lookupEvacuationZone.mockRejectedValue(
+      new EvacError("Hurricane evacuation zone data could not be retrieved."),
+    );
+    lookupWindDesign.mockRejectedValue(
+      new WindError("Wind design / HVHZ data could not be retrieved."),
+    );
+    const result = await buildParcelReport("40 Alton Road, Miami Beach, FL", {
+      deadlineMs: 2_000,
+      envLookupTimeoutMs: 200,
+    });
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(
+      result.report.findings.find((f) => f.key === "evacuation_zone")?.status,
+    ).toBe("unknown");
+    expect(
+      result.report.findings.find((f) => f.key === "wind_design")?.status,
+    ).toBe("unknown");
+    expect(result.warnings.some((w) => /evacuation zone/i.test(w))).toBe(true);
+    expect(result.warnings.some((w) => /wind design/i.test(w))).toBe(true);
   });
 
   afterEach(() => {

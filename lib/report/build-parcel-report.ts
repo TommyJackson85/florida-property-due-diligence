@@ -19,9 +19,12 @@ import {
   ContaminationError,
 } from "@/lib/contamination";
 import {
+  EvacError,
+  lookupEvacuationZone,
   lookupEvacuationZonePolygon,
 } from "@/lib/evac";
 import { FemaError, lookupFloodZonePolygon } from "@/lib/fema";
+import { lookupWindDesign, WindError } from "@/lib/wind";
 import {
   DBPR_CONDO_SOURCE,
   DBPR_CONDO_SOURCE_URL,
@@ -79,6 +82,16 @@ import {
   buildFloodFinding,
   mergeFloodFinding,
 } from "@/lib/rules/flood-findings";
+import {
+  buildEvacuationFinding,
+  mergeEvacuationFinding,
+  unknownEvacuationFinding,
+} from "@/lib/rules/evac-findings";
+import {
+  buildWindFinding,
+  mergeWindFinding,
+  unknownWindFinding,
+} from "@/lib/rules/wind-findings";
 import {
   buildDocumentAssistFindings,
   mergeDocumentAssistFindings,
@@ -447,16 +460,34 @@ async function assembleCoreParcelReport(
   if (!sirsResult.ok) warnings.push(sirsResult.error);
   if (!floodResult.ok) warnings.push(floodResult.error);
 
-  // Best-effort map overlays — never fail the core report.
-  const [floodZoneGeometry, parcelGeometry, evacZoneGeometry, wetlandGeometry] =
-    await Promise.all([
-      floodResult.ok && floodResult.value.status === "found"
-        ? lookupFloodZonePolygon(geo.lat, geo.lon)
-        : Promise.resolve(null),
-      lookupParcelPolygon(geo.lat, geo.lon),
-      lookupEvacuationZonePolygon(geo.lat, geo.lon),
-      lookupWetlandPolygon(geo.lat, geo.lon),
-    ]);
+  // Best-effort map overlays + storm context — never fail the core report.
+  const [
+    floodZoneGeometry,
+    parcelGeometry,
+    evacZoneGeometry,
+    wetlandGeometry,
+    evacLookup,
+    windLookup,
+  ] = await Promise.all([
+    floodResult.ok && floodResult.value.status === "found"
+      ? lookupFloodZonePolygon(geo.lat, geo.lon)
+      : Promise.resolve(null),
+    lookupParcelPolygon(geo.lat, geo.lon),
+    lookupEvacuationZonePolygon(geo.lat, geo.lon),
+    lookupWetlandPolygon(geo.lat, geo.lon),
+    softLookup(
+      () => lookupEvacuationZone(geo.lat, geo.lon, ENV_LOOKUP_TIMEOUT_MS),
+      (error): error is EvacError => error instanceof EvacError,
+      "Hurricane evacuation zone data could not be retrieved for this location.",
+    ),
+    softLookup(
+      () => lookupWindDesign(geo.lat, geo.lon, ENV_LOOKUP_TIMEOUT_MS),
+      (error): error is WindError => error instanceof WindError,
+      "Wind design / HVHZ data could not be retrieved for this location.",
+    ),
+  ]);
+  if (!evacLookup.ok) warnings.push(evacLookup.error);
+  if (!windLookup.ok) warnings.push(windLookup.error);
 
   const sirs = sirsResult.ok
     ? sirsResult.value
@@ -507,6 +538,12 @@ async function assembleCoreParcelReport(
   const floodFinding = floodResult.ok
     ? buildFloodFinding(floodResult.value)
     : null;
+  const evacFinding = evacLookup.ok
+    ? buildEvacuationFinding(evacLookup.value)
+    : unknownEvacuationFinding(new Date().toISOString());
+  const windFinding = windLookup.ok
+    ? buildWindFinding(windLookup.value)
+    : unknownWindFinding(new Date().toISOString());
   const litigationFinding = buildLitigationFinding(litigationAssist);
   const documentFindings = buildDocumentAssistFindings(documentAssist);
   const isCondoOrCoop =
@@ -536,6 +573,8 @@ async function assembleCoreParcelReport(
   if (floodFinding) {
     findings = mergeFloodFinding(findings, floodFinding);
   }
+  findings = mergeEvacuationFinding(findings, evacFinding);
+  findings = mergeWindFinding(findings, windFinding);
   findings = mergeLitigationFinding(findings, litigationFinding);
   findings = mergeDocumentAssistFindings(findings, documentFindings);
 
@@ -563,7 +602,8 @@ async function assembleCoreParcelReport(
 
 /**
  * Geocode an address, load DOR parcel facts + DBPR condo/SIRS + Sunbiz +
- * FEMA flood / OpenFEMA community context + litigation clerk assist links +
+ * FEMA flood / OpenFEMA community context + FDEM evacuation zone +
+ * FBC/ASCE wind design + litigation clerk assist links +
  * document-request assist (assessments / dues / master insurance) +
  * collapsed environmental context (contamination, tanks, wetlands, sinkhole, CCCL),
  * build the document checklist, and score continue / hold / pass.

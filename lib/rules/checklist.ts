@@ -168,6 +168,40 @@ export function buildDocumentChecklist(findings: Finding[]): ChecklistItem[] {
     }
   }
 
+  const evacuation = byKey.get("evacuation_zone");
+  if (
+    evacuation &&
+    (evacuation.status !== "found" ||
+      evacuation.severity === "watch" ||
+      evacuation.severity === "red_flag")
+  ) {
+    pushUnique(items, seen, {
+      id: "evac_zone_confirm",
+      label:
+        "Confirm current Know Your Zone orders and association hurricane / evacuation procedures",
+      reason: `${evacuation.label}: ${evacuation.status}${
+        evacuation.severity !== "info" ? ` (${evacuation.severity})` : ""
+      }`,
+    });
+  }
+
+  const wind = byKey.get("wind_design");
+  if (
+    wind &&
+    (wind.status !== "found" ||
+      wind.severity === "watch" ||
+      wind.severity === "red_flag")
+  ) {
+    pushUnique(items, seen, {
+      id: "wind_mitigation",
+      label:
+        "Wind mitigation inspection / Form 1802 and master policy wind deductible terms",
+      reason: `${wind.label}: ${wind.status}${
+        wind.severity !== "info" ? ` (${wind.severity})` : ""
+      }`,
+    });
+  }
+
   const standing = byKey.get("association_standing");
   if (
     standing &&
