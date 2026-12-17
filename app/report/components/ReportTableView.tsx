@@ -2,8 +2,8 @@
 
 import type { Report } from "@/lib/types/report";
 import {
+  buildReportCsvMeta,
   buildReportTableRows,
-  outcomeLabelForCsv,
   reportCsvFilename,
   serializeReportCsv,
   type ReportTableRow,
@@ -14,11 +14,7 @@ type ReportTableViewProps = {
 };
 
 function downloadCsv(report: Report, rows: ReportTableRow[]) {
-  const csv = serializeReportCsv(rows, {
-    address: report.address,
-    outcome: outcomeLabelForCsv(report),
-    outcomeReasons: report.outcomeReasons,
-  });
+  const csv = serializeReportCsv(rows, buildReportCsvMeta(report));
   const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
   const url = URL.createObjectURL(blob);
   const anchor = document.createElement("a");
@@ -42,8 +38,9 @@ export function ReportTableView({ report }: ReportTableViewProps) {
             Findings table
           </h3>
           <p className="mt-1 text-xs text-muted">
-            Spreadsheet-friendly view. Unknown / not found / document requests
-            are never clearance. CSV opens in Excel.
+            Spreadsheet-friendly view with match confidence. Unknown / not found
+            / document requests are never clearance. CSV includes report ID and
+            content hash for reproducibility.
           </p>
         </div>
         <button
@@ -56,7 +53,7 @@ export function ReportTableView({ report }: ReportTableViewProps) {
       </div>
 
       <div className="mt-4 overflow-x-auto rounded-md border border-border">
-        <table className="w-full min-w-[48rem] text-left text-sm">
+        <table className="w-full min-w-[56rem] text-left text-sm">
           <thead>
             <tr className="border-b border-border bg-background/50 text-xs uppercase tracking-wide text-muted">
               <th className="px-3 py-2 font-medium">Section</th>
@@ -65,6 +62,7 @@ export function ReportTableView({ report }: ReportTableViewProps) {
               <th className="px-3 py-2 font-medium">Status</th>
               <th className="px-3 py-2 font-medium">Value / reason</th>
               <th className="px-3 py-2 font-medium">Severity</th>
+              <th className="px-3 py-2 font-medium">Confidence</th>
             </tr>
           </thead>
           <tbody>
@@ -83,6 +81,15 @@ export function ReportTableView({ report }: ReportTableViewProps) {
                   {row.value || "—"}
                 </td>
                 <td className="px-3 py-2 text-muted">{row.severity}</td>
+                <td
+                  className={`px-3 py-2 ${
+                    row.matchConfidence === "low"
+                      ? "font-medium text-accent"
+                      : "text-muted"
+                  }`}
+                >
+                  {row.matchConfidence || "—"}
+                </td>
               </tr>
             ))}
           </tbody>
