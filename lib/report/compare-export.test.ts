@@ -11,6 +11,11 @@ function side(
     contentHash: "abc",
     snapshotsLine: "none recorded",
     freshnessAlerts: [],
+    geocodeMatch: {
+      label: "matched (not a survey)",
+      differs: false,
+      lines: ["Address matched via Census (not a title survey)."],
+    },
     outcome: "hold",
     outcomeLabel: "Hold",
     primaryReasons: [],
@@ -67,6 +72,7 @@ describe("compare-export", () => {
     expect(csv).toContain("# Content hash A: hash_a");
     expect(csv).toContain("# Needs confirmation A: 1");
     expect(csv).toContain("# Snapshot alerts A: 1");
+    expect(csv).toContain("# Geocode match A: matched (not a survey)");
     expect(csv).toContain("# Snapshots A: DBPR condo 2026-12-01");
     expect(csv).toContain("key,label,address_a,address_b,differs");
     expect(csv).toContain("outcome,Outcome,Hold,Continue,true");

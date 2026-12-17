@@ -90,6 +90,7 @@ describe("compare-summary", () => {
     expect(left.snapshotsLine).toBe("none recorded");
     expect(left.freshnessAlerts.length).toBe(3);
     expect(left.freshnessAlerts[0]).toContain("not loaded");
+    expect(left.geocodeMatch.label).toBe("unknown (no geocode)");
     expect(left.lowConfidenceCount).toBe(0);
 
     const rows = buildCompareRows(left, right);
@@ -97,6 +98,7 @@ describe("compare-summary", () => {
     const reportId = rows.find((r) => r.key === "report_id");
     const needsConfirm = rows.find((r) => r.key === "needs_confirmation");
     const snapshotAlerts = rows.find((r) => r.key === "snapshot_alerts");
+    const geocode = rows.find((r) => r.key === "geocode_match");
     const flood = rows.find((r) => r.key === "flood_zone");
     const checklist = rows.find((r) => r.key === "checklist");
 
@@ -104,11 +106,29 @@ describe("compare-summary", () => {
     expect(reportId?.left).toBe("scr_test_compare");
     expect(needsConfirm?.left).toBe("0");
     expect(snapshotAlerts?.left).toBe("3");
+    expect(geocode?.left).toBe("unknown (no geocode)");
     expect(flood?.left).toBe("AE");
     expect(flood?.right).toBe("X");
     expect(flood?.differs).toBe(true);
     expect(checklist?.left).toBe("1");
     expect(checklist?.right).toBe("2");
+  });
+
+  it("flags geocode query vs match differences on compare sides", () => {
+    const side = buildCompareSideSummary(
+      report({
+        address: "100 Main St, Miami, FL",
+        geocode: {
+          queryAddress: "100 Main Street Miami FL",
+          matchedAddress: "100 MAIN ST, MIAMI, FL, 33130",
+          source: "US Census Bureau Geocoder",
+          sourceUrl: "https://geocoding.geo.census.gov/geocoder/",
+        },
+      }),
+    );
+    expect(side.geocodeMatch.differs).toBe(true);
+    expect(side.geocodeMatch.label).toBe("needs confirmation");
+    expect(side.geocodeMatch.lines[0]).toContain("You entered:");
   });
 
   it("surfaces stale snapshot freshness on compare sides", () => {
