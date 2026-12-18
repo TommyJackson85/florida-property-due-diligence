@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { Report } from "@/lib/types/report";
 import { snapshotFreshnessAlerts } from "@/lib/report/snapshot-freshness";
 import { CopyReportId } from "./CopyReportId";
@@ -68,6 +69,14 @@ export function ReportAuditTrail({ report }: ReportAuditTrailProps) {
           ))}
         </ul>
       ) : null}
+      <p className="mt-2 border-t border-border/50 pt-2 print-hide">
+        <Link
+          href="/compliance"
+          className="font-medium text-accent underline-offset-2 hover:underline"
+        >
+          Full compliance inventory →
+        </Link>
+      </p>
     </div>
   );
 }
