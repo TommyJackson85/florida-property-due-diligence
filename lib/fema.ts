@@ -3,6 +3,7 @@ import {
   type EsriGeometry,
   type MapPolygonGeoJson,
 } from "@/lib/map/esri-geojson";
+import { appUserAgent } from "@/lib/http/user-agent";
 
 export { esriPolygonToGeoJson } from "@/lib/map/esri-geojson";
 
@@ -51,7 +52,7 @@ async function fetchWithTimeout(
       return await fetch(url, {
         signal: controller.signal,
         headers: {
-          "User-Agent": "florida-property-due-diligence/0.1 (nfhl)",
+          "User-Agent": appUserAgent("nfhl"),
         },
       });
     } catch (error) {

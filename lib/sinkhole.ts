@@ -1,3 +1,5 @@
+import { appUserAgent } from "@/lib/http/user-agent";
+
 const SUBSIDENCE_MAP_SERVER =
   "https://ca.dep.state.fl.us/arcgis/rest/services/OpenData/FGS_SUBSIDENCE/MapServer";
 const FGS_PUBLIC_MAP_SERVER =
@@ -174,7 +176,7 @@ async function fetchWithTimeout(
   try {
     return await fetch(url, {
       signal: controller.signal,
-      headers: { "User-Agent": "florida-property-due-diligence/0.1" },
+      headers: { "User-Agent": appUserAgent() },
     });
   } catch (error) {
     if (error instanceof Error && error.name === "AbortError") {

@@ -107,6 +107,7 @@ Numbers are **GitHub pull request** numbers (not a separate sequence).
 - Providers: `lib/providers/dbpr/condo-registry.ts`, `lib/providers/dbpr/sirs.ts`
 - Pure mapper: `lib/rules/dbpr-findings.ts` → `dbpr_condo_project`, `sirs_filing`
 - Refresh: `npm run refresh:dbpr-condo` (identifying UA only — if Cloudflare returns 403, **download the CSVs manually** in a browser from the DBPR public-records page and re-run; do not spoof browser headers) / browser export into `data/dbpr/sirs` then `npm run refresh:dbpr-sirs`
+- Upstream fetches share `lib/http/user-agent.ts` (`florida-property-due-diligence/0.1 (+repo URL)`) — honest product identity, never a forged browser UA
 - Matching: house number + street-core tokens (directional + street name + type; trailing city ignored). Directionals and street names must agree when present — blocks false hits like `100 SE 2nd St` → Romont Gardens on `NW 204th`. Ambiguous multi-project addresses → `unknown`. SIRS prefers project number when present, else name/city (phase tokens required). Empty SIRS snapshots stay `unknown` (never treated as “not filed”). Wording for absence: “not found in the DBPR database” — never “non-compliant”.
 
 ## Milestone due-date estimate (PR 4)

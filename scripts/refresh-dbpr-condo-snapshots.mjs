@@ -41,7 +41,9 @@ for (const name of FILES) {
   process.stdout.write(`Fetching ${name}… `);
   const res = await fetch(url, {
     headers: {
-      "User-Agent": "florida-property-due-diligence/0.1 (snapshot refresh)",
+      // Keep in sync with lib/http/user-agent.ts (honest product UA — never spoof a browser).
+      "User-Agent":
+        "florida-property-due-diligence/0.1 (+https://github.com/TommyJackson85/florida-property-due-diligence) (snapshot refresh)",
       Accept: "text/csv,text/plain,*/*",
     },
   });

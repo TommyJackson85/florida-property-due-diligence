@@ -3,6 +3,7 @@ import {
   type EsriGeometry,
   type MapPolygonGeoJson,
 } from "@/lib/map/esri-geojson";
+import { appUserAgent } from "@/lib/http/user-agent";
 
 const WETLANDS_MAP_SERVER =
   "https://fwspublicservices.wim.usgs.gov/wetlandsmapservice/rest/services/Wetlands/MapServer";
@@ -64,7 +65,7 @@ async function fetchWithTimeout(
   try {
     return await fetch(url, {
       signal: controller.signal,
-      headers: { "User-Agent": "florida-property-due-diligence/0.1" },
+      headers: { "User-Agent": appUserAgent() },
     });
   } catch (error) {
     if (error instanceof Error && error.name === "AbortError") {

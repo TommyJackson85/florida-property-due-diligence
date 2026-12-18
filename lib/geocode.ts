@@ -1,3 +1,5 @@
+import { appUserAgent } from "@/lib/http/user-agent";
+
 const CENSUS_GEOCODER_URL =
   "https://geocoding.geo.census.gov/geocoder/locations/onelineaddress";
 
@@ -30,7 +32,7 @@ async function fetchWithTimeout(
     return await fetch(url, {
       signal: controller.signal,
       headers: {
-        "User-Agent": "florida-property-due-diligence/0.1 (geocode)",
+        "User-Agent": appUserAgent("geocode"),
       },
     });
   } catch (error) {
