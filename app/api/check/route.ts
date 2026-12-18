@@ -7,6 +7,7 @@ import {
   assertFloridaScreeningTarget,
   FloridaGuardError,
 } from "@/lib/guardrails/florida";
+import { clientKeyFromRequest } from "@/lib/guardrails/client-key";
 import {
   consumeRateLimit,
   RateLimitError,
@@ -208,11 +209,10 @@ export async function POST(request: Request) {
   }
 
   try {
-    const forwarded = request.headers.get("x-forwarded-for");
-    const clientKey = forwarded
-      ? `ip:${forwarded.split(",")[0]?.trim() || "anonymous"}`
-      : `ip:${request.headers.get("x-real-ip")?.trim() || "anonymous"}`;
-    consumeRateLimit(clientKey, { limit: 30, windowMs: 60_000 });
+    consumeRateLimit(clientKeyFromRequest(request), {
+      limit: 30,
+      windowMs: 60_000,
+    });
   } catch (error) {
     if (error instanceof RateLimitError) {
       return NextResponse.json<CheckError>(
