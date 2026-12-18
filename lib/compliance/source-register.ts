@@ -63,12 +63,13 @@ export const SOURCE_REGISTER: readonly SourceRegisterEntry[] = [
     redistribution: "raw_snapshot_in_repo",
     risk: "red",
     codeRefs: [
+      "data/NOTICE.md",
       "data/dbpr/condo/",
       "lib/providers/dbpr/condo-registry.ts",
       "scripts/refresh-dbpr-condo-snapshots.mjs",
     ],
     notes:
-      "Committed CSVs under data/dbpr/condo. Refresh uses identifying UA only; manual browser download if Cloudflare blocks automation. Do not spoof browser headers.",
+      "Committed CSVs under data/dbpr/condo — see data/NOTICE.md (redistribution uncleared). Refresh uses identifying UA only; manual browser download if Cloudflare blocks automation. Do not spoof browser headers.",
   },
   {
     id: "dbpr-sirs",
@@ -82,12 +83,13 @@ export const SOURCE_REGISTER: readonly SourceRegisterEntry[] = [
     redistribution: "raw_snapshot_in_repo",
     risk: "amber",
     codeRefs: [
+      "data/NOTICE.md",
       "data/dbpr/sirs/",
       "lib/providers/dbpr/sirs.ts",
       "scripts/refresh-dbpr-sirs-snapshot.mjs",
     ],
     notes:
-      "Manual Qlik export into data/dbpr/sirs (Cloudflare-gated portal). Runtime reads local JSON only.",
+      "Manual Qlik export into data/dbpr/sirs (Cloudflare-gated portal). Runtime reads local JSON only. Redistribution uncleared — see data/NOTICE.md.",
   },
   {
     id: "sunbiz-quarterly",
@@ -101,12 +103,13 @@ export const SOURCE_REGISTER: readonly SourceRegisterEntry[] = [
     redistribution: "raw_snapshot_in_repo",
     risk: "amber",
     codeRefs: [
+      "data/NOTICE.md",
       "data/sunbiz/",
       "lib/providers/sunbiz/standing.ts",
       "scripts/refresh-sunbiz-standing.py",
     ],
     notes:
-      "SFTP npcordata.zip filtered to DBPR-related entity names; officers omitted. Prefer SUNBIZ_SFTP_USER/PASS env. Live search.sunbiz.org HTML is not scraped.",
+      "SFTP npcordata.zip filtered to DBPR-related entity names; officers omitted. Prefer SUNBIZ_SFTP_USER/PASS env. Live search.sunbiz.org HTML is not scraped. Redistribution uncleared — see data/NOTICE.md.",
   },
   {
     id: "fema-nfhl",
