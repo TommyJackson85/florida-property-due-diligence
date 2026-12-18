@@ -76,13 +76,16 @@ Numbers are **GitHub pull request** numbers (not a separate sequence).
 | 95 | Compare: content hash metric | Done |
 | 96 | Print-friendly compare | Done |
 | 104 | Source compliance register (technical inventory) | Done |
-| 105 | Report map on Leaflet only (drop Hippocratic react-leaflet) | In progress |
+| 105 | Report map on Leaflet only (drop Hippocratic react-leaflet) | Done |
+| 106 | Snapshot redistribution notice (`data/NOTICE.md`) | In progress |
 
 **Data rules:** every field is `found`, `not_found`, or `unknown`. Missing data is never treated as safe. Each finding stores `value`, `source`, `sourceUrl`, and `retrievedAt`. Providers live under `lib/providers/*`; scoring under `lib/rules/*` (pure, no network).
 
 **Source compliance:** `lib/compliance/source-register.ts` lists each upstream feed (access method, auth, redistribution mode, recorded terms URL if any, commercial-use status). Values default to `unknown` until counsel verifies — this is a technical inventory, not legal advice.
 
 **Map licensing:** the report map uses Leaflet (`BSD-2-Clause`) directly. `react-leaflet` (Hippocratic-2.1) is not a dependency.
+
+**Committed extracts:** `data/NOTICE.md` + `lib/compliance/snapshot-redistribution.ts` flag DBPR/Sunbiz raw snapshots as **not cleared** for commercial redistribution until counsel updates the register.
 
 **FDEP GIS layers:** further FDEP layer PRs remain **paused** for condo screening. A collapsed “Environmental context” section on `/report` reuses a high-signal subset (cleanup/brownfield, tanks, wetlands, sinkhole, CCCL). Full multi-layer GIS lives on [`/gis`](./app/gis/page.tsx); [`/`](./app/page.tsx) is the condo screening entry.
 
