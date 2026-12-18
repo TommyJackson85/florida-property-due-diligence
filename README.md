@@ -83,13 +83,16 @@ Numbers are **GitHub pull request** numbers (not a separate sequence).
 | 109 | Compliance notes on report audit trail | Done |
 | 110 | Export compliance notes in PDF + CSV | Done |
 | 111 | Compare: compliance notes (UI + CSV) | Done |
-| 112 | Compliance open-items register (counsel / do-not-merge) | In progress |
+| 112 | Compliance open-items register (counsel / do-not-merge) | Done |
+| 113 | Shared User-Agent module + anti-spoof script guard | In progress |
 
 **Data rules:** every field is `found`, `not_found`, or `unknown`. Missing data is never treated as safe. Each finding stores `value`, `source`, `sourceUrl`, and `retrievedAt`. Providers live under `lib/providers/*`; scoring under `lib/rules/*` (pure, no network).
 
 **Source compliance:** `lib/compliance/source-register.ts` lists each upstream feed (access method, auth, redistribution mode, recorded terms URL if any, commercial-use status). Values default to `unknown` until counsel verifies — this is a technical inventory, not legal advice.
 
 **Open compliance items:** `lib/compliance/open-items.ts` tracks what is still `needs_counsel` (snapshot redistribution / terms URLs) or `do_not_merge` (PR #98 browser-UA spoof). Not legal advice.
+
+**Upstream User-Agent:** `lib/http/user-agent.shared.mjs` is the single string for app fetches and `scripts/refresh-dbpr-condo-snapshots.mjs`. Tests reject browser UA spoofs in refresh scripts.
 
 **Map licensing:** the report map uses Leaflet (`BSD-2-Clause`) directly. `react-leaflet` (Hippocratic-2.1) is not a dependency.
 
@@ -128,7 +131,7 @@ Numbers are **GitHub pull request** numbers (not a separate sequence).
 - Providers: `lib/providers/dbpr/condo-registry.ts`, `lib/providers/dbpr/sirs.ts`
 - Pure mapper: `lib/rules/dbpr-findings.ts` → `dbpr_condo_project`, `sirs_filing`
 - Refresh: `npm run refresh:dbpr-condo` (identifying UA only — if Cloudflare returns 403, **download the CSVs manually** in a browser from the DBPR public-records page and re-run; do not spoof browser headers) / browser export into `data/dbpr/sirs` then `npm run refresh:dbpr-sirs`
-- Upstream fetches share `lib/http/user-agent.ts` (`florida-property-due-diligence/0.1 (+repo URL)`) — honest product identity, never a forged browser UA
+- Upstream fetches share `lib/http/user-agent.shared.mjs` / `lib/http/user-agent.ts` (`florida-property-due-diligence/0.1 (+repo URL)`) — honest product identity, never a forged browser UA
 - Matching: house number + street-core tokens (directional + street name + type; trailing city ignored). Directionals and street names must agree when present — blocks false hits like `100 SE 2nd St` → Romont Gardens on `NW 204th`. Ambiguous multi-project addresses → `unknown`. SIRS prefers project number when present, else name/city (phase tokens required). Empty SIRS snapshots stay `unknown` (never treated as “not filed”). Wording for absence: “not found in the DBPR database” — never “non-compliant”.
 
 ## Milestone due-date estimate (PR 4)

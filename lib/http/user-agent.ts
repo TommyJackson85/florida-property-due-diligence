@@ -1,15 +1,10 @@
 /**
  * Identifying User-Agent for upstream public-data fetches.
- * Honest product string + repo URL so providers can contact the operator.
- * Do not spoof browser Chrome/Firefox strings to bypass bot protection.
+ * Re-exports the shared ESM module used by refresh scripts so the string
+ * cannot drift. Do not spoof browser Chrome/Firefox strings.
  */
 
-export const APP_USER_AGENT =
-  "florida-property-due-diligence/0.1 (+https://github.com/TommyJackson85/florida-property-due-diligence)";
-
-/** Optional purpose tag, e.g. `geocode`, `nfhl`, `snapshot refresh`. */
-export function appUserAgent(purpose?: string): string {
-  const tag = purpose?.trim();
-  if (!tag) return APP_USER_AGENT;
-  return `${APP_USER_AGENT} (${tag})`;
-}
+export {
+  APP_USER_AGENT,
+  appUserAgent,
+} from "./user-agent.shared.mjs";
