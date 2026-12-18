@@ -78,13 +78,16 @@ Numbers are **GitHub pull request** numbers (not a separate sequence).
 | 104 | Source compliance register (technical inventory) | Done |
 | 105 | Report map on Leaflet only (drop Hippocratic react-leaflet) | Done |
 | 106 | Snapshot redistribution notice (`data/NOTICE.md`) | Done |
-| 107 | Drop unused SIRS `*.raw.csv` from the repo | In progress |
+| 107 | Drop unused SIRS `*.raw.csv` from the repo | Done |
+| 108 | Runtime npm dependency licence inventory | In progress |
 
 **Data rules:** every field is `found`, `not_found`, or `unknown`. Missing data is never treated as safe. Each finding stores `value`, `source`, `sourceUrl`, and `retrievedAt`. Providers live under `lib/providers/*`; scoring under `lib/rules/*` (pure, no network).
 
 **Source compliance:** `lib/compliance/source-register.ts` lists each upstream feed (access method, auth, redistribution mode, recorded terms URL if any, commercial-use status). Values default to `unknown` until counsel verifies — this is a technical inventory, not legal advice.
 
 **Map licensing:** the report map uses Leaflet (`BSD-2-Clause`) directly. `react-leaflet` (Hippocratic-2.1) is not a dependency.
+
+**Dependency licences:** `lib/compliance/dependency-licences.ts` inventories direct `package.json` runtime deps (SPDX + purpose) and forbids re-adding `react-leaflet`.
 
 **Committed extracts:** `data/NOTICE.md` + `lib/compliance/snapshot-redistribution.ts` flag DBPR/Sunbiz raw snapshots as **not cleared** for commercial redistribution until counsel updates the register. SIRS keeps JSON only — intermediate `*.raw.csv` are gitignored.
 
