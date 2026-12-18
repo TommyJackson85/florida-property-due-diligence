@@ -87,7 +87,8 @@ Numbers are **GitHub pull request** numbers (not a separate sequence).
 | 113 | Shared User-Agent module + anti-spoof script guard | Done |
 | 114 | Open items on audit compliance notes | Done |
 | 115 | `/compliance` operator handoff page | Done |
-| 116 | `/api/compliance` JSON + audit trail link | In progress |
+| 116 | `/api/compliance` JSON + audit trail link | Done |
+| 117 | Compare: Snapshots dates metric (table + headers) | In progress |
 
 **Data rules:** every field is `found`, `not_found`, or `unknown`. Missing data is never treated as safe. Each finding stores `value`, `source`, `sourceUrl`, and `retrievedAt`. Providers live under `lib/providers/*`; scoring under `lib/rules/*` (pure, no network).
 

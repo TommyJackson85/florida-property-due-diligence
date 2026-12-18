@@ -208,6 +208,13 @@ export function buildCompareRows(
       differs: left.contentHash !== right.contentHash,
     },
     {
+      key: "snapshots",
+      label: "Snapshots",
+      left: left.snapshotsLine,
+      right: right.snapshotsLine,
+      differs: left.snapshotsLine !== right.snapshotsLine,
+    },
+    {
       key: "geocode_match",
       label: "Geocode match",
       left: left.geocodeMatch.label,
