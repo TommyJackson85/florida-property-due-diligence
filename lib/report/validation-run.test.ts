@@ -30,10 +30,9 @@ describe.runIf(shouldRun)("condo screening validation suite", () => {
         "utf8",
       );
       await writeFile(path.join(outDir, "latest.md"), markdown, "utf8");
-      // eslint-disable-next-line no-console
-      console.log(`Wrote data/validation/latest.json and latest.md`);
-      // eslint-disable-next-line no-console
-      console.log(markdown);
+      process.stdout.write(
+        `Wrote data/validation/latest.json and latest.md\n${markdown}\n`,
+      );
     }
 
     if (report.failedCount > 0) {
