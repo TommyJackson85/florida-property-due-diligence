@@ -15,7 +15,7 @@ const fraunces = Fraunces({
 export const metadata: Metadata = {
   title: "Florida Property Due Diligence — Condo Screening",
   description:
-    "Florida condo due-diligence screening: public-records findings with continue / hold / pass outcome and a document-request checklist. Informational only — not legal, financial, or insurance advice. Legacy GIS property check remains available.",
+    "Florida condo due-diligence screening: public-records findings with a screening outcome label and a document-request checklist. Informational only — not legal, financial, or insurance advice. Legacy GIS property check remains available.",
 };
 
 const DISCLAIMER =

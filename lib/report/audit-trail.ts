@@ -13,8 +13,8 @@ import type {
   ScreeningOutcome,
 } from "@/lib/types/report";
 
-/** Bump when continue / hold / pass gates or evidence guards change. */
-export const RULES_VERSION = "1.1.0";
+/** Bump when continue / hold / pass gates, labels, or evidence guards change. */
+export const RULES_VERSION = "1.2.0";
 
 export const EMPTY_SNAPSHOTS: ReportDataSnapshots = {
   dbprCondo: null,

@@ -283,7 +283,7 @@ function drawOutcomeScan(ctx: DrawCtx, report: Report): ScanSummary {
   ctx.y -= 4;
   drawParagraph(
     ctx,
-    "Screening only — Continue is not a clean bill of health. Continue / Hold / Pass is not legal, financial, or insurance advice.",
+    "Screening only — “No hard blockers on this screen” is not a clean bill of health. Outcome labels are not legal, financial, or insurance advice.",
     { size: 9, color: COLOR.muted },
   );
   drawRule(ctx);

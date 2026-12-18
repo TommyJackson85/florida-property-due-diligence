@@ -1,6 +1,6 @@
 # Florida Property Due Diligence — Condo Screening
 
-Florida condo due-diligence **screening** tool for property flippers: public-records findings with a continue / hold / pass outcome and a document-request checklist. Informational only — not legal, financial, or insurance advice.
+Florida condo due-diligence **screening** tool for property flippers: public-records findings with a screening outcome label (no hard blockers / needs document review / material blockers) and a document-request checklist. Informational only — not legal, financial, or insurance advice.
 
 **Stack:** Next.js (App Router) + TypeScript + Tailwind. No database, auth, or payments yet.
 
@@ -272,7 +272,7 @@ Numbers are **GitHub pull request** numbers (not a separate sequence).
 - **pass** on any `red_flag` (e.g. inactive Sunbiz, VE flood)
 - **hold** on material watches/gaps (SFHA flood, missing flood/identity/standing, SIRS not found for condos, hard unknowns)
 - **continue** only when gates pass; soft unknowns (dues, insurance, litigation assist, etc.) stay on the checklist
-- Missing evidence is never treated as safe; Continue is not a clean bill of health
+- Missing evidence is never treated as safe; “No hard blockers on this screen” is not a clean bill of health
 
 ## Guardrails and hardening (PR 10)
 

@@ -8,16 +8,16 @@ describe("compare-print", () => {
   it("builds print masthead and provenance lines", () => {
     const left = {
       address: "A St, Miami, FL",
-      outcomeLabel: "Hold",
+      outcomeLabel: "Needs document review",
       reportId: "scr_a",
     };
     const right = {
       address: "B St, Miami, FL",
-      outcomeLabel: "Continue",
+      outcomeLabel: "No hard blockers on this screen",
       reportId: "scr_b",
     };
     expect(buildComparePrintHeadline(left, right)).toBe(
-      "Compare: Hold (A St, Miami, FL) vs Continue (B St, Miami, FL)",
+      "Compare: Needs document review (A St, Miami, FL) vs No hard blockers on this screen (B St, Miami, FL)",
     );
     expect(buildComparePrintProvenance(left, right)).toContain("scr_a");
     expect(buildComparePrintProvenance(left, right)).toContain("scr_b");

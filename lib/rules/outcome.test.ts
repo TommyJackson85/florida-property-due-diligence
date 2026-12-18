@@ -133,7 +133,7 @@ describe("evaluateScreeningOutcome", () => {
     }
     const result = evaluateScreeningOutcome(findings);
     expect(result.outcome).toBe("continue");
-    expect(result.reasons[0]?.toLowerCase()).toContain("continue");
+    expect(result.reasons[0]?.toLowerCase()).toContain("no hard blockers");
   });
 
   it("holds when condo standing is not found", () => {

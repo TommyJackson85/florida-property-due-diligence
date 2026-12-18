@@ -48,10 +48,11 @@ export function ScreeningDisclaimerAck({
         <p className="font-medium text-foreground">Before you run a screening</p>
         <p className="mt-2 leading-relaxed">
           This tool shows public-record findings for Florida addresses only. It
-          is informational — not legal, financial, or insurance advice. Continue /
-          Hold / Pass are screening labels, not clearance or underwriting. FEMA
-          and other agencies do not endorse this tool. Verify results with a
-          licensed professional.
+          is informational — not legal, financial, or insurance advice. Outcome
+          labels (no hard blockers / needs document review / material blockers)
+          are screening labels, not clearance or underwriting. FEMA and other
+          agencies do not endorse this tool. Verify results with a licensed
+          professional.
         </p>
         <label className="mt-4 flex items-start gap-2 text-foreground">
           <input

@@ -101,8 +101,8 @@ export function OutcomeSummary({ summary }: OutcomeSummaryProps) {
       ) : null}
 
       <p className="mt-2 text-xs text-muted">
-        Screening only — Continue is not a clean bill of health. Continue /
-        Hold / Pass is not legal, financial, or insurance advice.
+        Screening only — “No hard blockers on this screen” is not a clean bill
+        of health. These labels are not legal, financial, or insurance advice.
       </p>
     </div>
   );

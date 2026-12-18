@@ -36,7 +36,7 @@ export function EnvironmentalSection({ findings }: EnvironmentalSectionProps) {
         </span>
         <p className="mt-1 mb-2 text-xs font-normal text-muted">
           Legacy FDEP / USFWS GIS layers for context only. These do not alone
-          change continue / hold / pass. Expand for details.
+          change the screening outcome label. Expand for details.
         </p>
       </summary>
       <ul className="mt-2 space-y-2">

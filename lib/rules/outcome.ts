@@ -264,7 +264,7 @@ export function evaluateScreeningOutcome(
   }
 
   const continueReasons = [
-    "Continue: no red-flag blockers and no soft unknowns on this public-record screen; flood zone and property identity returned data",
+    "No hard blockers on this screen: no red-flag blockers and no soft unknowns; flood zone and property identity returned data",
   ];
   const continueTriggers: OutcomeTrigger[] = [
     trigger(
@@ -285,7 +285,7 @@ export function evaluateScreeningOutcome(
     );
   }
   continueReasons.push(
-    "Screening only — Continue is not a clean bill of health; complete the document checklist",
+    "Screening only — “No hard blockers on this screen” is not a clean bill of health; complete the document checklist",
   );
 
   return {

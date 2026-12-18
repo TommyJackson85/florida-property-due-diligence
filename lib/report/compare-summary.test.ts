@@ -86,8 +86,8 @@ describe("compare-summary", () => {
       }),
     );
 
-    expect(left.outcomeLabel).toBe("Hold");
-    expect(right.outcomeLabel).toBe("Pass");
+    expect(left.outcomeLabel).toBe("Needs document review");
+    expect(right.outcomeLabel).toBe("Material blockers on this screen");
     expect(left.reportId).toBe("scr_test_compare");
     expect(left.rulesVersion).toBe("1.0.0");
     expect(left.contentHash).toBe("0".repeat(64));

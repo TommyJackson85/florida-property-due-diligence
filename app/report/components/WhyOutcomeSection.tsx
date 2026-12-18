@@ -5,7 +5,7 @@ type WhyOutcomeSectionProps = {
 };
 
 /**
- * Lists the exact rules / findings that drove continue / hold / pass.
+ * Lists the exact rules / findings that drove the screening outcome label.
  * Factual only — no advice.
  */
 export function WhyOutcomeSection({ triggers }: WhyOutcomeSectionProps) {
@@ -17,7 +17,7 @@ export function WhyOutcomeSection({ triggers }: WhyOutcomeSectionProps) {
         Why this outcome
       </p>
       <p className="mt-1 text-xs text-muted">
-        Rules and findings that produced this continue / hold / pass result.
+        Rules and findings that produced this screening outcome label.
         Screening only — not legal, financial, or insurance advice.
       </p>
       <ul className="mt-2 list-disc space-y-1.5 pl-5 text-sm text-foreground">
