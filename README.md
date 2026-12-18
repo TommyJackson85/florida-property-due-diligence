@@ -91,7 +91,8 @@ Numbers are **GitHub pull request** numbers (not a separate sequence).
 | 117 | Compare: Snapshots dates metric (table + headers) | Done |
 | 118 | Rate-limit `/api/compliance` + shared client key | Done |
 | 119 | Mark #97 superseded + compliance nav on compare/report | Done |
-| 120 | Clear recurring CI lint annotations | In progress |
+| 120 | Clear recurring CI lint annotations | Done |
+| 121 | CI: checkout/setup-node v5 (Node 24 actions runtime) | In progress |
 
 **Data rules:** every field is `found`, `not_found`, or `unknown`. Missing data is never treated as safe. Each finding stores `value`, `source`, `sourceUrl`, and `retrievedAt`. Providers live under `lib/providers/*`; scoring under `lib/rules/*` (pure, no network).
 
