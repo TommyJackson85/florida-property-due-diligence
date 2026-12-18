@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { headers } from "next/headers";
+import { clientKeyFromHeaders } from "@/lib/guardrails/client-key";
 import {
   consumeRateLimit,
   RateLimitError,
@@ -17,17 +18,6 @@ import { CompareResults } from "./components/CompareResults";
 type ComparePageProps = {
   searchParams: Promise<{ a?: string; b?: string }>;
 };
-
-function clientKeyFromHeaders(headerList: Headers): string {
-  const forwarded = headerList.get("x-forwarded-for");
-  if (forwarded) {
-    const first = forwarded.split(",")[0]?.trim();
-    if (first) return `ip:${first}`;
-  }
-  const realIp = headerList.get("x-real-ip")?.trim();
-  if (realIp) return `ip:${realIp}`;
-  return "ip:anonymous";
-}
 
 type SideResult =
   | { ok: true; summary: ReturnType<typeof buildCompareSideSummary> }

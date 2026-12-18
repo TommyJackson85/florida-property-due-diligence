@@ -3,6 +3,7 @@ import {
   AddressGuardError,
   normalizeAddressInput,
 } from "@/lib/guardrails/address";
+import { clientKeyFromRequest } from "@/lib/guardrails/client-key";
 import {
   consumeRateLimit,
   RateLimitError,
@@ -14,17 +15,6 @@ import {
 } from "@/lib/report/render-pdf";
 
 export const runtime = "nodejs";
-
-function clientKeyFromRequest(request: Request): string {
-  const forwarded = request.headers.get("x-forwarded-for");
-  if (forwarded) {
-    const first = forwarded.split(",")[0]?.trim();
-    if (first) return `pdf:${first}`;
-  }
-  const realIp = request.headers.get("x-real-ip")?.trim();
-  if (realIp) return `pdf:${realIp}`;
-  return "pdf:anonymous";
-}
 
 /**
  * GET /api/report/pdf?address=...
@@ -44,7 +34,7 @@ export async function GET(request: Request) {
   }
 
   try {
-    consumeRateLimit(clientKeyFromRequest(request), {
+    consumeRateLimit(clientKeyFromRequest(request, "pdf"), {
       limit: 20,
       windowMs: 60_000,
     });
