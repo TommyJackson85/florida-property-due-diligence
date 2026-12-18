@@ -77,7 +77,8 @@ Numbers are **GitHub pull request** numbers (not a separate sequence).
 | 96 | Print-friendly compare | Done |
 | 104 | Source compliance register (technical inventory) | Done |
 | 105 | Report map on Leaflet only (drop Hippocratic react-leaflet) | Done |
-| 106 | Snapshot redistribution notice (`data/NOTICE.md`) | In progress |
+| 106 | Snapshot redistribution notice (`data/NOTICE.md`) | Done |
+| 107 | Drop unused SIRS `*.raw.csv` from the repo | In progress |
 
 **Data rules:** every field is `found`, `not_found`, or `unknown`. Missing data is never treated as safe. Each finding stores `value`, `source`, `sourceUrl`, and `retrievedAt`. Providers live under `lib/providers/*`; scoring under `lib/rules/*` (pure, no network).
 
@@ -85,7 +86,7 @@ Numbers are **GitHub pull request** numbers (not a separate sequence).
 
 **Map licensing:** the report map uses Leaflet (`BSD-2-Clause`) directly. `react-leaflet` (Hippocratic-2.1) is not a dependency.
 
-**Committed extracts:** `data/NOTICE.md` + `lib/compliance/snapshot-redistribution.ts` flag DBPR/Sunbiz raw snapshots as **not cleared** for commercial redistribution until counsel updates the register.
+**Committed extracts:** `data/NOTICE.md` + `lib/compliance/snapshot-redistribution.ts` flag DBPR/Sunbiz raw snapshots as **not cleared** for commercial redistribution until counsel updates the register. SIRS keeps JSON only — intermediate `*.raw.csv` are gitignored.
 
 **FDEP GIS layers:** further FDEP layer PRs remain **paused** for condo screening. A collapsed “Environmental context” section on `/report` reuses a high-signal subset (cleanup/brownfield, tanks, wetlands, sinkhole, CCCL). Full multi-layer GIS lives on [`/gis`](./app/gis/page.tsx); [`/`](./app/page.tsx) is the condo screening entry.
 

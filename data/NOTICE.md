@@ -8,7 +8,7 @@ This tree holds **raw upstream extracts** used so the condo screener can run off
 | Path | Upstream (see also `lib/compliance/source-register.ts`) |
 | --- | --- |
 | `data/dbpr/condo/` | Florida DBPR condominium regional CSVs |
-| `data/dbpr/sirs/` | Florida DBPR SIRS reporting list exports |
+| `data/dbpr/sirs/` | Florida DBPR SIRS reporting list exports (JSON only; intermediate `*.raw.csv` not committed) |
 | `data/sunbiz/` | Florida DOS Sunbiz quarterly nonprofit dump (filtered) |
 
 ## What this repo does **not** claim
