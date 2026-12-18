@@ -103,6 +103,7 @@ describe("compare-summary", () => {
     const reportId = rows.find((r) => r.key === "report_id");
     const rulesVersion = rows.find((r) => r.key === "rules_version");
     const contentHash = rows.find((r) => r.key === "content_hash");
+    const snapshots = rows.find((r) => r.key === "snapshots");
     const needsConfirm = rows.find((r) => r.key === "needs_confirmation");
     const needsAttention = rows.find((r) => r.key === "needs_attention");
     const snapshotAlerts = rows.find((r) => r.key === "snapshot_alerts");
@@ -116,6 +117,9 @@ describe("compare-summary", () => {
     expect(rulesVersion?.differs).toBe(false);
     expect(contentHash?.left).toBe(shortenContentHash("0".repeat(64)));
     expect(contentHash?.differs).toBe(false);
+    expect(snapshots?.left).toBe("none recorded");
+    expect(snapshots?.right).toBe("none recorded");
+    expect(snapshots?.differs).toBe(false);
     expect(needsConfirm?.left).toBe("0");
     expect(needsAttention?.left).toBe("1");
     expect(needsAttention?.right).toBe("0");
@@ -259,6 +263,43 @@ describe("compare-summary", () => {
       }),
     );
     expect(side.complianceNotes).toEqual([note]);
+  });
+
+  it("marks Snapshots metric when as-of lines differ", () => {
+    const left = buildCompareSideSummary(
+      report({
+        address: "A St, Miami, FL",
+        audit: {
+          rulesVersion: "1.0.0",
+          snapshots: {
+            dbprCondo: "2026-12-01T00:00:00.000Z",
+            dbprSirs: null,
+            sunbiz: null,
+          },
+          contentHash: "0".repeat(64),
+          generatedAt: "2026-12-16T00:00:00.000Z",
+        },
+      }),
+    );
+    const right = buildCompareSideSummary(
+      report({
+        address: "B St, Miami, FL",
+        audit: {
+          rulesVersion: "1.0.0",
+          snapshots: {
+            dbprCondo: "2026-11-01T00:00:00.000Z",
+            dbprSirs: null,
+            sunbiz: null,
+          },
+          contentHash: "1".repeat(64),
+          generatedAt: "2026-12-16T00:00:00.000Z",
+        },
+      }),
+    );
+    const row = buildCompareRows(left, right).find((r) => r.key === "snapshots");
+    expect(row?.left).toContain("DBPR condo 2026-12-01");
+    expect(row?.right).toContain("DBPR condo 2026-11-01");
+    expect(row?.differs).toBe(true);
   });
 
   it("flags geocode query vs match differences on compare sides", () => {
