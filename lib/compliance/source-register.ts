@@ -283,8 +283,14 @@ export const SOURCE_REGISTER: readonly SourceRegisterEntry[] = [
     commercialUse: "unknown",
     redistribution: "tiles_rendered",
     risk: "amber",
-    codeRefs: ["lib/map/tiles.ts", "lib/map/static-basemap.ts", ".env.example"],
-    notes: "Leaflet tiles + optional PDF basemap export. Attribution string configurable.",
+    codeRefs: [
+      "lib/map/tiles.ts",
+      "lib/map/static-basemap.ts",
+      "app/report/components/ReportMapInner.tsx",
+      ".env.example",
+    ],
+    notes:
+      "Leaflet (BSD-2-Clause) tiles + optional PDF basemap export — no react-leaflet (Hippocratic-2.1). Attribution string configurable.",
   },
   {
     id: "litigation-assist",
