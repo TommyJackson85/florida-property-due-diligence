@@ -82,11 +82,14 @@ Numbers are **GitHub pull request** numbers (not a separate sequence).
 | 108 | Runtime npm dependency licence inventory | Done |
 | 109 | Compliance notes on report audit trail | Done |
 | 110 | Export compliance notes in PDF + CSV | Done |
-| 111 | Compare: compliance notes (UI + CSV) | In progress |
+| 111 | Compare: compliance notes (UI + CSV) | Done |
+| 112 | Compliance open-items register (counsel / do-not-merge) | In progress |
 
 **Data rules:** every field is `found`, `not_found`, or `unknown`. Missing data is never treated as safe. Each finding stores `value`, `source`, `sourceUrl`, and `retrievedAt`. Providers live under `lib/providers/*`; scoring under `lib/rules/*` (pure, no network).
 
 **Source compliance:** `lib/compliance/source-register.ts` lists each upstream feed (access method, auth, redistribution mode, recorded terms URL if any, commercial-use status). Values default to `unknown` until counsel verifies — this is a technical inventory, not legal advice.
+
+**Open compliance items:** `lib/compliance/open-items.ts` tracks what is still `needs_counsel` (snapshot redistribution / terms URLs) or `do_not_merge` (PR #98 browser-UA spoof). Not legal advice.
 
 **Map licensing:** the report map uses Leaflet (`BSD-2-Clause`) directly. `react-leaflet` (Hippocratic-2.1) is not a dependency.
 
