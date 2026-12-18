@@ -29,7 +29,7 @@ describe("createPlaceholderFinding", () => {
   it("does not treat unknown as safe or OK", () => {
     const finding = createPlaceholderFinding({
       key: "milestone_inspection",
-      label: "Milestone inspection status",
+      label: "Milestone inspection estimate",
       category: "structure",
       status: "unknown",
     });

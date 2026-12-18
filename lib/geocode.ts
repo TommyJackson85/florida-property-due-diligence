@@ -27,7 +27,12 @@ async function fetchWithTimeout(
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
-    return await fetch(url, { signal: controller.signal });
+    return await fetch(url, {
+      signal: controller.signal,
+      headers: {
+        "User-Agent": "florida-property-due-diligence/0.1 (geocode)",
+      },
+    });
   } catch (error) {
     if (error instanceof Error && error.name === "AbortError") {
       throw new GeocodeError(

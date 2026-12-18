@@ -22,7 +22,7 @@ export function RiskSummary({ items }: RiskSummaryProps) {
         <p className="text-xs text-muted">
           {attentionCount > 0
             ? `${attentionCount} item${attentionCount === 1 ? "" : "s"} to review`
-            : "No high-signal flags"}
+            : "No attention-scored items on this pass — not a clean bill of health"}
         </p>
       </div>
       <ul className="grid gap-2 sm:grid-cols-2">

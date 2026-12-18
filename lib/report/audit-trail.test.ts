@@ -196,11 +196,11 @@ describe("outcome triggers", () => {
     ).toBe(true);
   });
 
-  it("soft unknowns alone do not force hold when gates are clear", () => {
+  it("soft unknowns alone force hold when gates are otherwise clear", () => {
     const findings = condoReadyBase();
     const scored = evaluateScreeningOutcome(findings);
-    expect(scored.outcome).toBe("continue");
-    expect(scored.triggers.some((t) => t.ruleId === "continue_gates_clear")).toBe(
+    expect(scored.outcome).toBe("hold");
+    expect(scored.triggers.some((t) => t.ruleId === "hold_soft_unknowns")).toBe(
       true,
     );
   });
