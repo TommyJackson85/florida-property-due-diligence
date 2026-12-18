@@ -93,6 +93,13 @@ function SideHeader({ side }: { side: CompareSideSummary }) {
           ))}
         </ul>
       ) : null}
+      {side.complianceNotes.length > 0 ? (
+        <ul className="mt-2 list-disc space-y-1 pl-5 text-xs text-muted">
+          {side.complianceNotes.map((note) => (
+            <li key={note}>{note}</li>
+          ))}
+        </ul>
+      ) : null}
       {href ? (
         <p className="mt-1 text-sm print-hide">
           <Link

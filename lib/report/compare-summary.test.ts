@@ -243,6 +243,24 @@ describe("compare-summary", () => {
     expect(side.lowConfidenceCount).toBe(1);
   });
 
+  it("passes audit compliance notes through to compare sides", () => {
+    const note =
+      "Local DBPR / Sunbiz extracts: commercial redistribution not cleared — see data/NOTICE.md (not legal advice).";
+    const side = buildCompareSideSummary(
+      report({
+        address: "A St, Miami, FL",
+        audit: {
+          rulesVersion: "1.0.0",
+          snapshots: { dbprCondo: null, dbprSirs: null, sunbiz: null },
+          contentHash: "0".repeat(64),
+          generatedAt: "2026-12-16T00:00:00.000Z",
+          complianceNotes: [note],
+        },
+      }),
+    );
+    expect(side.complianceNotes).toEqual([note]);
+  });
+
   it("flags geocode query vs match differences on compare sides", () => {
     const side = buildCompareSideSummary(
       report({
