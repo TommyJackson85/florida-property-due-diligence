@@ -85,13 +85,14 @@ Numbers are **GitHub pull request** numbers (not a separate sequence).
 | 111 | Compare: compliance notes (UI + CSV) | Done |
 | 112 | Compliance open-items register (counsel / do-not-merge) | Done |
 | 113 | Shared User-Agent module + anti-spoof script guard | Done |
-| 114 | Open items on audit compliance notes | In progress |
+| 114 | Open items on audit compliance notes | Done |
+| 115 | `/compliance` operator handoff page | In progress |
 
 **Data rules:** every field is `found`, `not_found`, or `unknown`. Missing data is never treated as safe. Each finding stores `value`, `source`, `sourceUrl`, and `retrievedAt`. Providers live under `lib/providers/*`; scoring under `lib/rules/*` (pure, no network).
 
 **Source compliance:** `lib/compliance/source-register.ts` lists each upstream feed (access method, auth, redistribution mode, recorded terms URL if any, commercial-use status). Values default to `unknown` until counsel verifies — this is a technical inventory, not legal advice.
 
-**Open compliance items:** `lib/compliance/open-items.ts` tracks what is still `needs_counsel` (snapshot redistribution / terms URLs) or `do_not_merge` (PR #98 browser-UA spoof). Not legal advice. Those statuses also appear on `report.audit.complianceNotes`.
+**Open compliance items:** `lib/compliance/open-items.ts` tracks what is still `needs_counsel` (snapshot redistribution / terms URLs) or `do_not_merge` (PR #98 browser-UA spoof). Not legal advice. Those statuses also appear on `report.audit.complianceNotes`. Operator handoff UI: [`/compliance`](./app/compliance/page.tsx).
 
 **Upstream User-Agent:** `lib/http/user-agent.shared.mjs` is the single string for app fetches and `scripts/refresh-dbpr-condo-snapshots.mjs`. Tests reject browser UA spoofs in refresh scripts.
 

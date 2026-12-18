@@ -35,6 +35,12 @@ export default function Home() {
         >
           Property GIS layers →
         </Link>
+        <Link
+          href="/compliance"
+          className="font-medium text-muted underline-offset-2 hover:underline hover:text-accent"
+        >
+          Compliance inventory
+        </Link>
       </p>
 
       <ScreeningDisclaimerAck>
