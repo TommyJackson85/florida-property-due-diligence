@@ -89,7 +89,7 @@ export const SOURCE_REGISTER: readonly SourceRegisterEntry[] = [
       "scripts/refresh-dbpr-sirs-snapshot.mjs",
     ],
     notes:
-      "Manual Qlik export into data/dbpr/sirs (Cloudflare-gated portal). Runtime reads local JSON only. Redistribution uncleared — see data/NOTICE.md.",
+      "Manual Qlik export into data/dbpr/sirs JSON (Cloudflare-gated portal). Intermediate *.raw.csv are gitignored — not committed. Runtime reads local JSON only. Redistribution uncleared — see data/NOTICE.md.",
   },
   {
     id: "sunbiz-quarterly",

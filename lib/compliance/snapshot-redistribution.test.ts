@@ -26,4 +26,14 @@ describe("snapshot redistribution", () => {
     const abs = resolve(process.cwd(), SNAPSHOT_REDISTRIBUTION_NOTICE_PATH);
     expect(existsSync(abs)).toBe(true);
   });
+
+  it("does not commit SIRS intermediate raw CSV exports", () => {
+    const sirsDir = resolve(process.cwd(), "data/dbpr/sirs");
+    expect(existsSync(resolve(sirsDir, "pre_july_2025.raw.csv"))).toBe(false);
+    expect(existsSync(resolve(sirsDir, "july_2025_onward.raw.csv"))).toBe(
+      false,
+    );
+    expect(existsSync(resolve(sirsDir, "pre_july_2025.json"))).toBe(true);
+    expect(existsSync(resolve(sirsDir, "july_2025_onward.json"))).toBe(true);
+  });
 });

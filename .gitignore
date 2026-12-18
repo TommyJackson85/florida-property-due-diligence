@@ -40,3 +40,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Local SIRS Qlik export intermediates — commit JSON only (see data/NOTICE.md)
+data/dbpr/sirs/*.raw.csv
