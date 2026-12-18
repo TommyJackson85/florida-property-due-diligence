@@ -1,9 +1,11 @@
 /**
  * Pure snapshot freshness checks for local DBPR / Sunbiz extracts.
  * Missing or stale snapshots are surfaced — never treated as “up to date.”
+ * Stale/missing extracts also gate scoring: Continue is not allowed.
  */
 
-import type { ReportDataSnapshots } from "@/lib/types/report";
+import type { OutcomeEvaluation } from "@/lib/rules/outcome";
+import type { OutcomeTrigger, ReportDataSnapshots } from "@/lib/types/report";
 
 export type SnapshotFreshnessLevel = "ok" | "stale" | "missing";
 
@@ -104,7 +106,7 @@ export function evaluateSnapshotFreshness(
         asOf,
         level: "stale" as const,
         ageDays,
-        detail: `${label} snapshot is ${ageDays} day${ageDays === 1 ? "" : "s"} old (stale after ${limit}) — refresh recommended`,
+        detail: `${label} snapshot is ${ageDays} day${ageDays === 1 ? "" : "s"} old (stale after ${limit}) — refresh before relying on this screen`,
       };
     }
 
@@ -127,4 +129,53 @@ export function snapshotFreshnessAlerts(
   return evaluateSnapshotFreshness(snapshots, now).filter(
     (item) => item.level !== "ok",
   );
+}
+
+function freshnessTrigger(detail: string): OutcomeTrigger {
+  return {
+    ruleId: "hold_stale_snapshots",
+    detail,
+  };
+}
+
+/**
+ * Fail closed on missing/stale local extracts: never allow Continue.
+ * Pass (material blockers) is preserved; Hold gains an explicit freshness reason.
+ */
+export function applySnapshotFreshnessGate(
+  scored: OutcomeEvaluation,
+  snapshots: ReportDataSnapshots,
+  now: Date = new Date(),
+): OutcomeEvaluation {
+  const alerts = snapshotFreshnessAlerts(snapshots, now);
+  if (alerts.length === 0) return scored;
+
+  const labels = alerts.map((item) => item.label).join(", ");
+  const detail = `Local extracts missing or stale (${labels}) — refresh before treating this screen as current`;
+  const trigger = freshnessTrigger(detail);
+
+  if (scored.outcome === "pass") {
+    return {
+      ...scored,
+      reasons: [...scored.reasons, `Also note: ${detail}`],
+      triggers: [...scored.triggers, trigger],
+    };
+  }
+
+  if (scored.outcome === "continue") {
+    return {
+      outcome: "hold",
+      reasons: [
+        `Hold: ${detail}`,
+        "Screening only — stale or missing snapshots are never treated as current",
+      ],
+      triggers: [trigger],
+    };
+  }
+
+  return {
+    outcome: "hold",
+    reasons: [`Hold: ${detail}`, ...scored.reasons],
+    triggers: [trigger, ...scored.triggers],
+  };
 }

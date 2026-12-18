@@ -14,7 +14,7 @@ import type {
 } from "@/lib/types/report";
 
 /** Bump when continue / hold / pass gates, labels, or evidence guards change. */
-export const RULES_VERSION = "1.2.0";
+export const RULES_VERSION = "1.3.0";
 
 export const EMPTY_SNAPSHOTS: ReportDataSnapshots = {
   dbprCondo: null,
