@@ -18,8 +18,8 @@ export default function Home() {
         Florida Property Due Diligence
       </h1>
       <p className="mt-3 max-w-lg text-base text-muted">
-        Screen a Florida condo address for public-record findings, a continue /
-        hold / pass outcome, and a document-request checklist. Missing data stays
+        Screen a Florida condo address for public-record findings, a screening
+        outcome label, and a document-request checklist. Missing data stays
         unknown or not found — never treated as safe.
       </p>
       <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm">

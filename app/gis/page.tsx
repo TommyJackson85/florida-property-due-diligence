@@ -122,7 +122,7 @@ export default function Home() {
       <p className="mt-3 max-w-lg text-base text-muted">
         Layer-by-layer Florida GIS scan across flood, parcel, storm, sea level
         rise, environmental, and land-use sources. For condo flip screening with
-        continue / hold / pass, use the condo screening report.
+        a scored screening outcome, use the condo screening report.
       </p>
       <p className="mt-2 text-sm">
         <Link

@@ -100,7 +100,7 @@ export default async function ReportPage({ searchParams }: ReportPageProps) {
           Screening report
         </h1>
         <p className="mt-3 max-w-lg text-base text-muted">
-          Public-record findings score to continue / hold / pass, with a
+          Public-record findings score to a screening outcome label, with a
           findings-based document checklist. Missing fields stay unknown or not
           found — never shown as safe. Florida addresses only.
         </p>

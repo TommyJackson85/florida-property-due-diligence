@@ -79,7 +79,7 @@ describe("table-export", () => {
     expect(csv.startsWith("\uFEFF")).toBe(true);
     expect(csv).toContain("flood_zone");
     expect(csv).toContain("estoppel");
-    expect(csv).toContain("# Outcome: Hold");
+    expect(csv).toContain("# Outcome: Needs document review");
     expect(csv).toContain("# Report ID: scr_test_table");
     expect(csv).toContain("# Rules version: 1.1.0");
     expect(csv).toContain("# Content hash:");

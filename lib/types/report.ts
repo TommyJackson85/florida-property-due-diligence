@@ -173,8 +173,12 @@ export const CATEGORY_LABELS: Record<FindingCategory, string> = {
   environmental: "Environmental context",
 };
 
+/**
+ * User-facing screening labels — not clearance, underwriting, or advice.
+ * Machine keys stay continue / hold / pass.
+ */
 export const OUTCOME_LABELS: Record<ScreeningOutcome, string> = {
-  continue: "Continue",
-  hold: "Hold",
-  pass: "Pass",
+  continue: "No hard blockers on this screen",
+  hold: "Needs document review",
+  pass: "Material blockers on this screen",
 };

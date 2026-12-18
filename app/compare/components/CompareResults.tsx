@@ -134,8 +134,9 @@ export function CompareResults({ left, right, rows }: CompareResultsProps) {
         <p className="mt-2 text-xs leading-relaxed text-muted">
           Screening result based on public records for Florida addresses only.
           Informational only — not legal, financial, or insurance advice.
-          Continue / Hold / Pass are screening labels, not underwriting. Not
-          endorsed by FEMA, FDOR, DBPR, or the Florida Division of Corporations.
+          Outcome labels are screening labels only, not underwriting or
+          clearance. Not endorsed by FEMA, FDOR, DBPR, or the Florida Division
+          of Corporations.
         </p>
       </div>
 
