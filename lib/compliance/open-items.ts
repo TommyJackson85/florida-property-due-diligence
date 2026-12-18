@@ -57,6 +57,18 @@ export const COMPLIANCE_OPEN_ITEMS: readonly ComplianceOpenItem[] = [
       "README.md",
     ],
   },
+  {
+    id: "compare-snapshots-metric-pr-97",
+    status: "product_decision",
+    title: "Close superseded compare Snapshots PR #97",
+    detail:
+      "PR #97 (compare snapshots dates metric) is superseded by merged #117. Owner may close #97; do not merge the stale branch.",
+    pr: 97,
+    refs: [
+      "lib/report/compare-summary.ts",
+      "app/compare/components/CompareResults.tsx",
+    ],
+  },
 ] as const;
 
 export function complianceOpenItemsByStatus(
