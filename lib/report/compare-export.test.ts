@@ -11,6 +11,7 @@ function side(
     contentHash: "abc",
     snapshotsLine: "none recorded",
     freshnessAlerts: [],
+    complianceNotes: [],
     geocodeMatch: {
       label: "matched (not a survey)",
       differs: false,
@@ -40,6 +41,9 @@ describe("compare-export", () => {
       lowConfidenceCount: 1,
       snapshotsLine: "DBPR condo 2026-12-01",
       freshnessAlerts: ["DBPR SIRS snapshot not loaded — refresh local extracts"],
+      complianceNotes: [
+        "Local DBPR / Sunbiz extracts: commercial redistribution not cleared — see data/NOTICE.md (not legal advice).",
+      ],
       attentionLabels: ["SIRS filing", "Flood zone"],
     });
     const right = side({
@@ -48,6 +52,9 @@ describe("compare-export", () => {
       outcome: "continue",
       outcomeLabel: "Continue",
       contentHash: "hash_b",
+      complianceNotes: [
+        "Report map uses Leaflet (BSD-2-Clause) only — react-leaflet (Hippocratic-2.1) is not a dependency.",
+      ],
     });
     const rows: CompareRow[] = [
       {
@@ -76,6 +83,8 @@ describe("compare-export", () => {
     expect(csv).toContain("# Snapshot alerts A: 1");
     expect(csv).toContain("# Geocode match A: matched (not a survey)");
     expect(csv).toContain("# Snapshots A: DBPR condo 2026-12-01");
+    expect(csv).toContain("# Compliance A: Local DBPR / Sunbiz extracts");
+    expect(csv).toContain("# Compliance B: Report map uses Leaflet");
     expect(csv).toContain("key,label,address_a,address_b,differs");
     expect(csv).toContain("outcome,Outcome,Hold,Continue,true");
     expect(csv).toContain("AE · needs confirmation");

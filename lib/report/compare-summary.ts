@@ -41,6 +41,8 @@ export type CompareSideSummary = {
   snapshotsLine: string;
   /** Missing / stale local extract alerts — never treated as current. */
   freshnessAlerts: string[];
+  /** Operator compliance flags from report audit (not clearance). */
+  complianceNotes: string[];
   /**
    * Geocode confirmation for this side.
    * `label` is table/CSV cell text; lines are UI detail (never title-verified).
@@ -156,6 +158,7 @@ export function buildCompareSideSummary(
     contentHash: report.audit.contentHash,
     snapshotsLine: snapshotsLine(report),
     freshnessAlerts,
+    complianceNotes: report.audit.complianceNotes ?? [],
     geocodeMatch,
     outcome: scan.outcome,
     outcomeLabel: OUTCOME_LABELS[scan.outcome],
