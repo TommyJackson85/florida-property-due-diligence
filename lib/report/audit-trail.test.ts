@@ -127,6 +127,10 @@ describe("audit trail reproducibility", () => {
     expect(auditA.audit.contentHash).toBe(auditB.audit.contentHash);
     expect(auditA.audit.rulesVersion).toBe(RULES_VERSION);
     expect(auditA.whyOutcome.length).toBeGreaterThan(0);
+    expect(auditA.audit.complianceNotes?.length).toBeGreaterThan(0);
+    expect(
+      auditA.audit.complianceNotes?.some((n) => n.includes("NOTICE.md")),
+    ).toBe(true);
   });
 
   it("changing a finding status changes the content hash", () => {

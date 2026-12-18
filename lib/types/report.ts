@@ -88,6 +88,11 @@ export type ReportAudit = {
   contentHash: string;
   /** Display timestamp; not part of contentHash. */
   generatedAt: string;
+  /**
+   * Operator compliance flags (licence / redistribution notices).
+   * Not part of contentHash — product-policy text, not screening inputs.
+   */
+  complianceNotes?: string[];
 };
 
 /** Machine-readable rule trigger that contributed to continue / hold / pass. */
