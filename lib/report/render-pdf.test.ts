@@ -117,6 +117,8 @@ describe("renderReportPdf", () => {
     expect(asText).toContain("Needs attention");
     expect(asText).toContain("Why this outcome");
     expect(asText).toContain("Audit trail");
+    expect(asText).toContain("Compliance:");
+    expect(asText).toContain("NOTICE.md");
     expect(asText).toContain("Document-request checklist");
     expect(asText).toContain("FEMA flood zone");
     // Scan parity: counts line + short Hold (not a raw statute dump).

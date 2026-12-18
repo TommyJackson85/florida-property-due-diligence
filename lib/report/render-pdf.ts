@@ -350,6 +350,12 @@ function drawOutcomeScan(ctx: DrawCtx, report: Report): ScanSummary {
       color: COLOR.hold,
     });
   }
+  for (const note of report.audit.complianceNotes ?? []) {
+    drawParagraph(ctx, `Compliance: ${note}`, {
+      size: 8,
+      color: COLOR.muted,
+    });
+  }
   drawParagraph(ctx, `Content hash: ${report.audit.contentHash}`, {
     size: 8,
     color: COLOR.muted,
