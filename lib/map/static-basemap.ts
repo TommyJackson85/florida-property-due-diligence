@@ -1,4 +1,5 @@
 import type { LonLatBbox } from "./bbox";
+import { appUserAgent } from "@/lib/http/user-agent";
 
 const DEFAULT_TILE_SERVICE =
   "https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/export";
@@ -50,7 +51,7 @@ export async function fetchStaticBasemapPng(
     try {
       const response = await fetch(url.toString(), {
         signal: controller.signal,
-        headers: { "User-Agent": "florida-property-due-diligence/0.1" },
+        headers: { "User-Agent": appUserAgent() },
       });
       if (!response.ok) return null;
       const contentType = response.headers.get("content-type") ?? "";

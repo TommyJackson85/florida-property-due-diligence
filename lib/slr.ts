@@ -1,3 +1,5 @@
+import { appUserAgent } from "@/lib/http/user-agent";
+
 const SLR_SERVICE_ROOT =
   "https://taurus.at.geoplan.ufl.edu/arcgis/rest/services/SLR";
 
@@ -51,7 +53,7 @@ async function fetchWithTimeout(
   try {
     return await fetch(url, {
       signal: controller.signal,
-      headers: { "User-Agent": "florida-property-due-diligence/0.1" },
+      headers: { "User-Agent": appUserAgent() },
     });
   } catch (error) {
     if (error instanceof Error && error.name === "AbortError") {

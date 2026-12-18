@@ -1,4 +1,6 @@
 /** FGDL / ASCE 7-22 Risk Category II wind contour FeatureServer. */
+import { appUserAgent } from "@/lib/http/user-agent";
+
 export const WIND_DESIGN_FEATURE_SERVER =
   "https://services1.arcgis.com/ZWOoUZbtaYePLlPw/arcgis/rest/services/windzones_cat2_asce7_22_jun21/FeatureServer";
 
@@ -50,7 +52,7 @@ async function fetchWithTimeout(
   try {
     return await fetch(url, {
       signal: controller.signal,
-      headers: { "User-Agent": "florida-property-due-diligence/0.1" },
+      headers: { "User-Agent": appUserAgent() },
     });
   } catch (error) {
     if (error instanceof Error && error.name === "AbortError") {

@@ -6,6 +6,7 @@
 
 import { FemaError, lookupFloodHazard } from "@/lib/fema";
 import { floodZoneNote } from "@/lib/glossaries";
+import { appUserAgent } from "@/lib/http/user-agent";
 
 const DEFAULT_TIMEOUT_MS = 12_000;
 
@@ -88,7 +89,7 @@ async function fetchWithTimeout(
       signal: controller.signal,
       headers: {
         Accept: "application/json",
-        "User-Agent": "florida-property-due-diligence/0.1",
+        "User-Agent": appUserAgent(),
       },
     });
   } finally {

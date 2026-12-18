@@ -1,3 +1,5 @@
+import { appUserAgent } from "@/lib/http/user-agent";
+
 const SURGE_FEATURE_SERVER =
   "https://services.arcgis.com/3wFbqsFPLeKqOlIK/ArcGIS/rest/services/Storm_Surge_Zones_FeatureLayer/FeatureServer";
 
@@ -44,7 +46,7 @@ async function fetchWithTimeout(
   try {
     return await fetch(url, {
       signal: controller.signal,
-      headers: { "User-Agent": "florida-property-due-diligence/0.1" },
+      headers: { "User-Agent": appUserAgent() },
     });
   } catch (error) {
     if (error instanceof Error && error.name === "AbortError") {

@@ -1,3 +1,5 @@
+import { appUserAgent } from "@/lib/http/user-agent";
+
 const ICR_MAP_SERVER =
   "https://ca.dep.state.fl.us/arcgis/rest/services/OpenData/DWM_WASTE_ICR_BACKG/MapServer";
 
@@ -80,7 +82,7 @@ async function fetchWithTimeout(
   try {
     return await fetch(url, {
       signal: controller.signal,
-      headers: { "User-Agent": "florida-property-due-diligence/0.1" },
+      headers: { "User-Agent": appUserAgent() },
     });
   } catch (error) {
     if (error instanceof Error && error.name === "AbortError") {
