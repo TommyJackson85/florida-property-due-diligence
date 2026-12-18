@@ -1,0 +1,71 @@
+/**
+ * Remaining compliance / product decisions after the legal-risk hardening stack.
+ * Technical checklist only — not legal advice. Do not invent licence conclusions here.
+ */
+
+export type OpenItemStatus =
+  | "needs_counsel"
+  | "do_not_merge"
+  | "product_decision";
+
+export type ComplianceOpenItem = {
+  id: string;
+  status: OpenItemStatus;
+  title: string;
+  detail: string;
+  /** Related GitHub PR number when applicable. */
+  pr?: number;
+  /** Source-register / code anchors. */
+  refs: string[];
+};
+
+/**
+ * Items still blocked on counsel or an explicit product decision.
+ * Remove or retarget when counsel clears / the PR is closed by the owner.
+ */
+export const COMPLIANCE_OPEN_ITEMS: readonly ComplianceOpenItem[] = [
+  {
+    id: "snapshot-commercial-redistribution",
+    status: "needs_counsel",
+    title: "DBPR / Sunbiz snapshot commercial redistribution",
+    detail:
+      "Committed extracts under data/dbpr and data/sunbiz remain commercialUse=unknown. data/NOTICE.md states redistribution is not cleared. Counsel must verify terms before charging customers or re-hosting raw files.",
+    refs: [
+      "data/NOTICE.md",
+      "lib/compliance/source-register.ts",
+      "lib/compliance/snapshot-redistribution.ts",
+    ],
+  },
+  {
+    id: "source-terms-urls",
+    status: "needs_counsel",
+    title: "Record verified terms URLs on the source register",
+    detail:
+      "Most SOURCE_REGISTER entries have termsUrl=null. Counsel should supply canonical terms / licence landing pages; engineers can then fill termsUrl and revisit commercialUse.",
+    refs: ["lib/compliance/source-register.ts"],
+  },
+  {
+    id: "dbpr-cloudflare-browser-ua-spoof",
+    status: "do_not_merge",
+    title: "DBPR Cloudflare browser-UA spoof refresh PR",
+    detail:
+      "PR #98 refreshes condo CSVs using browser-like User-Agent / Referer to bypass Cloudflare. Rejected approach — prefer manual browser download + identifying product UA only. Leave the PR open until the owner closes it; do not merge.",
+    pr: 98,
+    refs: [
+      "scripts/refresh-dbpr-condo-snapshots.mjs",
+      "lib/http/user-agent.ts",
+      "README.md",
+    ],
+  },
+] as const;
+
+export function complianceOpenItemsByStatus(
+  status: OpenItemStatus,
+): ComplianceOpenItem[] {
+  return COMPLIANCE_OPEN_ITEMS.filter((item) => item.status === status);
+}
+
+/** Items that still need attorney review before commercial claims. */
+export function complianceItemsNeedingCounsel(): ComplianceOpenItem[] {
+  return complianceOpenItemsByStatus("needs_counsel");
+}
