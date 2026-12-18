@@ -121,6 +121,7 @@ import {
   EMPTY_SNAPSHOTS,
   finalizeReportAudit,
 } from "@/lib/report/audit-trail";
+import { applySnapshotFreshnessGate } from "@/lib/report/snapshot-freshness";
 import type {
   Finding,
   Report,
@@ -622,12 +623,15 @@ async function assembleCoreParcelReport(
   findings = applyEvidenceGuards(findings);
 
   const checklist = buildDocumentChecklist(findings);
-  const scored = evaluateScreeningOutcome(findings);
   const snapshots: ReportDataSnapshots = {
     dbprCondo: condo.snapshotAsOf,
     dbprSirs: sirs.snapshotAsOf,
     sunbiz: sunbizResult.ok ? sunbizResult.value.snapshotAsOf : null,
   };
+  const scored = applySnapshotFreshnessGate(
+    evaluateScreeningOutcome(findings),
+    snapshots,
+  );
   const auditFields = finalizeReportAudit({
     address: geo.address,
     findings,
@@ -718,8 +722,11 @@ export async function buildParcelReport(
     }
     findings = applyEvidenceGuards(findings);
     const checklist = buildDocumentChecklist(findings);
-    const scored = evaluateScreeningOutcome(findings);
     const snapshots = core.snapshots ?? EMPTY_SNAPSHOTS;
+    const scored = applySnapshotFreshnessGate(
+      evaluateScreeningOutcome(findings),
+      snapshots,
+    );
     const auditFields = finalizeReportAudit({
       address: core.report.address,
       findings,

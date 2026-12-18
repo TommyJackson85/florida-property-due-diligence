@@ -159,6 +159,7 @@ Numbers are **GitHub pull request** numbers (not a separate sequence).
 - Pure helper: `lib/report/snapshot-freshness.ts` — missing / unparsable / stale local extracts (DBPR condo 21d, SIRS 45d, Sunbiz 120d)
 - Never implies snapshots are current when dates are absent
 - Audit trail UI + PDF list freshness alerts under Snapshots
+- Scoring gate: `applySnapshotFreshnessGate` — missing/stale extracts **cannot** yield Continue (`hold_stale_snapshots`); Pass is preserved with a note
 
 ## Table / CSV evidence + audit (GH #84)
 
