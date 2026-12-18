@@ -21,6 +21,9 @@ export default function CompliancePage() {
   const doNotMerge = COMPLIANCE_OPEN_ITEMS.filter(
     (i) => i.status === "do_not_merge",
   );
+  const productDecisions = COMPLIANCE_OPEN_ITEMS.filter(
+    (i) => i.status === "product_decision",
+  );
 
   return (
     <div className="animate-fade-up">
@@ -76,6 +79,24 @@ export default function CompliancePage() {
               {counsel.map((item) => (
                 <li key={item.id}>
                   <p className="font-medium">{item.title}</p>
+                  <p className="mt-0.5 text-muted">{item.detail}</p>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
+        {productDecisions.length > 0 ? (
+          <div className="mt-6">
+            <h3 className="text-sm font-medium uppercase tracking-wide text-muted">
+              Product decisions
+            </h3>
+            <ul className="mt-2 space-y-3 text-sm text-foreground">
+              {productDecisions.map((item) => (
+                <li key={item.id}>
+                  <p className="font-medium">
+                    {item.title}
+                    {item.pr != null ? ` (PR #${item.pr})` : ""}
+                  </p>
                   <p className="mt-0.5 text-muted">{item.detail}</p>
                 </li>
               ))}

@@ -89,7 +89,8 @@ Numbers are **GitHub pull request** numbers (not a separate sequence).
 | 115 | `/compliance` operator handoff page | Done |
 | 116 | `/api/compliance` JSON + audit trail link | Done |
 | 117 | Compare: Snapshots dates metric (table + headers) | Done |
-| 118 | Rate-limit `/api/compliance` + shared client key | In progress |
+| 118 | Rate-limit `/api/compliance` + shared client key | Done |
+| 119 | Mark #97 superseded + compliance nav on compare/report | In progress |
 
 **Data rules:** every field is `found`, `not_found`, or `unknown`. Missing data is never treated as safe. Each finding stores `value`, `source`, `sourceUrl`, and `retrievedAt`. Providers live under `lib/providers/*`; scoring under `lib/rules/*` (pure, no network).
 

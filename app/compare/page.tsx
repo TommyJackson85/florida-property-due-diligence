@@ -102,6 +102,12 @@ export default async function ComparePage({ searchParams }: ComparePageProps) {
         >
           Single report
         </Link>
+        <Link
+          href="/compliance"
+          className="font-medium text-muted underline-offset-2 hover:underline hover:text-accent"
+        >
+          Compliance inventory
+        </Link>
       </p>
 
       <ScreeningDisclaimerAck>

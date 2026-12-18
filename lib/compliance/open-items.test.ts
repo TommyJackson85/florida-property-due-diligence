@@ -24,6 +24,11 @@ describe("COMPLIANCE_OPEN_ITEMS", () => {
     );
     expect(spoof?.status).toBe("do_not_merge");
     expect(spoof?.pr).toBe(98);
+    const superseded = COMPLIANCE_OPEN_ITEMS.find(
+      (i) => i.id === "compare-snapshots-metric-pr-97",
+    );
+    expect(superseded?.status).toBe("product_decision");
+    expect(superseded?.pr).toBe(97);
   });
 
   it("separates needs_counsel from do_not_merge", () => {
@@ -32,6 +37,9 @@ describe("COMPLIANCE_OPEN_ITEMS", () => {
       complianceOpenItemsByStatus("do_not_merge").every(
         (i) => i.status === "do_not_merge",
       ),
+    ).toBe(true);
+    expect(
+      complianceOpenItemsByStatus("product_decision").some((i) => i.pr === 97),
     ).toBe(true);
   });
 });
