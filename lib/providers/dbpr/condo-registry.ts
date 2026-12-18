@@ -340,12 +340,28 @@ export async function lookupDbprCondoProject(
     };
   }
 
-  const { houseNumber: _h, addressTokens: _t, countyKey: _c, ...match } =
-    best.project;
   return {
     ...base,
     status: "found",
-    match,
+    match: stripIndexFields(best.project),
     regionLoaded: true,
+  };
+}
+
+/** Drop matcher-only index fields before returning a public project row. */
+function stripIndexFields(project: IndexedProject): DbprCondoProject {
+  return {
+    projectNumber: project.projectNumber,
+    fileNumber: project.fileNumber,
+    condoName: project.condoName,
+    county: project.county,
+    streetCityStateZip: project.streetCityStateZip,
+    units: project.units,
+    recordedDate: project.recordedDate,
+    primaryStatus: project.primaryStatus,
+    secondaryStatus: project.secondaryStatus,
+    managingEntityNumber: project.managingEntityNumber,
+    managingEntityName: project.managingEntityName,
+    regionFile: project.regionFile,
   };
 }
