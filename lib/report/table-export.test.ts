@@ -44,6 +44,9 @@ const sampleReport: Report = {
     },
     contentHash: "0".repeat(64),
     generatedAt: "2026-12-17T00:00:00.000Z",
+    complianceNotes: [
+      "Local DBPR / Sunbiz extracts: commercial redistribution not cleared — see data/NOTICE.md (not legal advice).",
+    ],
   },
   checklist: [{ id: "estoppel", label: "Estoppel", reason: "Always request" }],
   findings: [
@@ -83,6 +86,7 @@ describe("table-export", () => {
     expect(csv).toContain("# Report ID: scr_test_table");
     expect(csv).toContain("# Rules version: 1.1.0");
     expect(csv).toContain("# Content hash:");
+    expect(csv).toContain("# Compliance: Local DBPR / Sunbiz extracts");
     expect(csv).toContain("matchConfidence");
     expect(csv).toContain("high");
     expect(csv).toContain("point-in-polygon (FEMA NFHL)");

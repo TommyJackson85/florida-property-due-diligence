@@ -80,7 +80,8 @@ Numbers are **GitHub pull request** numbers (not a separate sequence).
 | 106 | Snapshot redistribution notice (`data/NOTICE.md`) | Done |
 | 107 | Drop unused SIRS `*.raw.csv` from the repo | Done |
 | 108 | Runtime npm dependency licence inventory | Done |
-| 109 | Compliance notes on report audit trail | In progress |
+| 109 | Compliance notes on report audit trail | Done |
+| 110 | Export compliance notes in PDF + CSV | In progress |
 
 **Data rules:** every field is `found`, `not_found`, or `unknown`. Missing data is never treated as safe. Each finding stores `value`, `source`, `sourceUrl`, and `retrievedAt`. Providers live under `lib/providers/*`; scoring under `lib/rules/*` (pure, no network).
 
@@ -90,7 +91,7 @@ Numbers are **GitHub pull request** numbers (not a separate sequence).
 
 **Dependency licences:** `lib/compliance/dependency-licences.ts` inventories direct `package.json` runtime deps (SPDX + purpose) and forbids re-adding `react-leaflet`.
 
-**Audit compliance notes:** `lib/compliance/compliance-notes.ts` attaches operator flags (uncleared snapshot redistribution, Leaflet-only map) to `report.audit.complianceNotes` (not part of contentHash).
+**Audit compliance notes:** `lib/compliance/compliance-notes.ts` attaches operator flags (uncleared snapshot redistribution, Leaflet-only map) to `report.audit.complianceNotes` (not part of contentHash). PDF audit section and CSV `# Compliance:` comment rows echo the same notes.
 
 **Committed extracts:** `data/NOTICE.md` + `lib/compliance/snapshot-redistribution.ts` flag DBPR/Sunbiz raw snapshots as **not cleared** for commercial redistribution until counsel updates the register. SIRS keeps JSON only — intermediate `*.raw.csv` are gitignored.
 

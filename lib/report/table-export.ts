@@ -111,6 +111,7 @@ export type ReportCsvMeta = {
   rulesVersion?: string;
   contentHash?: string;
   snapshotsLine?: string;
+  complianceNotes?: string[];
 };
 
 export function buildReportCsvMeta(report: Report): ReportCsvMeta {
@@ -129,6 +130,7 @@ export function buildReportCsvMeta(report: Report): ReportCsvMeta {
     contentHash: report.audit.contentHash,
     snapshotsLine:
       snapBits.length > 0 ? snapBits.join(" · ") : "none recorded",
+    complianceNotes: report.audit.complianceNotes ?? [],
   };
 }
 
@@ -149,6 +151,7 @@ export function serializeReportCsv(
     `# Rules version: ${meta.rulesVersion ?? "(none)"}`,
     `# Content hash: ${meta.contentHash ?? "(none)"}`,
     `# Snapshots: ${meta.snapshotsLine ?? "(none)"}`,
+    ...(meta.complianceNotes ?? []).map((note) => `# Compliance: ${note}`),
     `# Note: unknown / not found / request are never clearance; low confidence needs confirmation`,
     CSV_HEADERS.join(","),
   ];
