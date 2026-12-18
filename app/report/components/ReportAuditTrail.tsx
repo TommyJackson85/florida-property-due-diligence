@@ -22,6 +22,7 @@ function snapshotLine(report: Report): string {
  */
 export function ReportAuditTrail({ report }: ReportAuditTrailProps) {
   const freshnessAlerts = snapshotFreshnessAlerts(report.audit.snapshots);
+  const complianceNotes = report.audit.complianceNotes ?? [];
 
   return (
     <div className="mt-4 rounded-md border border-border/70 bg-background/30 px-3 py-2 text-xs text-muted">
@@ -57,6 +58,13 @@ export function ReportAuditTrail({ report }: ReportAuditTrailProps) {
         <ul className="mt-2 space-y-1 border-t border-border/50 pt-2 text-accent">
           {freshnessAlerts.map((item) => (
             <li key={item.key}>{item.detail}</li>
+          ))}
+        </ul>
+      ) : null}
+      {complianceNotes.length > 0 ? (
+        <ul className="mt-2 space-y-1 border-t border-border/50 pt-2 text-muted">
+          {complianceNotes.map((note) => (
+            <li key={note}>{note}</li>
           ))}
         </ul>
       ) : null}

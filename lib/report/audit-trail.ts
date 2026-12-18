@@ -4,6 +4,7 @@
  */
 
 import { createHash } from "node:crypto";
+import { complianceNoteDetails } from "@/lib/compliance/compliance-notes";
 import type {
   Finding,
   OutcomeTrigger,
@@ -121,6 +122,7 @@ export function finalizeReportAudit(
     snapshots: { ...input.snapshots },
     contentHash,
     generatedAt: input.generatedAt ?? new Date().toISOString(),
+    complianceNotes: complianceNoteDetails(),
   };
   return {
     reportId: buildReportId(contentHash),
