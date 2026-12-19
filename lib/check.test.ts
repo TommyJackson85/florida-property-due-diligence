@@ -39,6 +39,10 @@ describe("address property check", () => {
     expect(typeof flood.inSpecialFloodHazardArea).toBe("boolean");
     expect(flood.source).toBe("FEMA National Flood Hazard Layer");
     expect(Number.isNaN(Date.parse(flood.retrievedAt))).toBe(false);
+    expect(
+      flood.firmPanelEffectiveDate === null ||
+        /^\d{4}-\d{2}-\d{2}$/.test(flood.firmPanelEffectiveDate),
+    ).toBe(true);
 
     const parcel = await lookupParcel(geo.lat, geo.lon);
 

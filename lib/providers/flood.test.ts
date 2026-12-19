@@ -41,5 +41,10 @@ describe("lookupFloodForReport", () => {
     expect(result.floodZone).toBeTruthy();
     expect(typeof result.inSpecialFloodHazardArea).toBe("boolean");
     expect(result.source).toBe("FEMA National Flood Hazard Layer");
+    expect(
+      result.firmPanelEffectiveDate === null ||
+        /^\d{4}-\d{2}-\d{2}$/.test(result.firmPanelEffectiveDate),
+    ).toBe(true);
+    expect(result.communityEndpoint).toContain("/api/open/v1/");
   }, 30_000);
 });

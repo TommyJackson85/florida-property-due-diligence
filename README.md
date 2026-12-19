@@ -97,6 +97,7 @@ Numbers are **GitHub pull request** numbers (not a separate sequence).
 | 123 | Source register: recorded terms URLs pending counsel | Done |
 | 124 | Keep raw DBPR / Sunbiz extracts out of the public repo | Done |
 | 125 | Outcome wording: no “hard blockers”; drop Hold: reasons | Done |
+| 126 | Source attribution notices for OpenFEMA, Census, and NFHL | Done |
 
 **Data rules:** every field is `found`, `not_found`, or `unknown`. Missing data is never treated as safe. Each finding stores `value`, `source`, `sourceUrl`, and `retrievedAt`. Providers live under `lib/providers/*`; scoring under `lib/rules/*` (pure, no network).
 
@@ -170,6 +171,7 @@ Numbers are **GitHub pull request** numbers (not a separate sequence).
 - Pure mapper: `lib/rules/flood-findings.ts` → `flood_zone` (plain-language zone note; VE → red_flag, SFHA/A-zones → watch)
 - Reuses `lib/fema.ts` + `floodZoneNote` from `lib/glossaries.ts`
 - Missing NFHL data stays `unknown` / `not_found` — never treated as “no flood risk”
+- Attribution module: `lib/report/attribution.ts` — exact OpenFEMA notice, Census notice beside geocoder-derived data, and `Source: FEMA National Flood Hazard Layer` plus FIRM panel effective date (or unknown). Shown on the site footer, report page, PDF, CSV, screening JSON helper, and `/api/check`. Census Data API terms applicability to the geocoder remains unconfirmed. No FEMA, DHS, FDEM, or State of Florida logos or seals.
 
 ## Reproducibility / audit trail (GH #80)
 

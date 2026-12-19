@@ -1,4 +1,5 @@
 import type { ReportGeocode } from "@/lib/types/report";
+import { CENSUS_NOTICE } from "@/lib/report/attribution";
 import { geocodeConfirmationLines } from "@/lib/report/geocode-match";
 
 type GeocodeMatchNoteProps = {
@@ -31,6 +32,7 @@ export function GeocodeMatchNote({ geocode }: GeocodeMatchNoteProps) {
           {geocode.source}
         </a>
       </p>
+      <p>{CENSUS_NOTICE}</p>
     </div>
   );
 }

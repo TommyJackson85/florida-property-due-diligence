@@ -12,6 +12,7 @@ function side(
     snapshotsLine: "none recorded",
     freshnessAlerts: [],
     complianceNotes: [],
+    attributionNotices: [],
     geocodeMatch: {
       label: "matched (not a survey)",
       differs: false,

@@ -3,6 +3,7 @@
  * CSV opens in Excel; unknown / not found stay explicit — never cleared.
  */
 
+import { attributionNoticesForReport } from "@/lib/report/attribution";
 import {
   CATEGORY_LABELS,
   FINDING_CATEGORIES,
@@ -112,6 +113,7 @@ export type ReportCsvMeta = {
   contentHash?: string;
   snapshotsLine?: string;
   complianceNotes?: string[];
+  attributionNotices?: string[];
 };
 
 export function buildReportCsvMeta(report: Report): ReportCsvMeta {
@@ -131,6 +133,7 @@ export function buildReportCsvMeta(report: Report): ReportCsvMeta {
     snapshotsLine:
       snapBits.length > 0 ? snapBits.join(" · ") : "none recorded",
     complianceNotes: report.audit.complianceNotes ?? [],
+    attributionNotices: attributionNoticesForReport(report),
   };
 }
 
@@ -152,6 +155,7 @@ export function serializeReportCsv(
     `# Content hash: ${meta.contentHash ?? "(none)"}`,
     `# Snapshots: ${meta.snapshotsLine ?? "(none)"}`,
     ...(meta.complianceNotes ?? []).map((note) => `# Compliance: ${note}`),
+    ...(meta.attributionNotices ?? []).map((note) => `# Attribution: ${note}`),
     `# Note: unknown / not found / request are never clearance; low confidence needs confirmation`,
     CSV_HEADERS.join(","),
   ];

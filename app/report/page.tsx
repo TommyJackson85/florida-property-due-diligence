@@ -7,6 +7,7 @@ import {
 } from "@/lib/guardrails/rate-limit";
 import { buildParcelReport } from "@/lib/report/build-parcel-report";
 import { buildSkeletonReport } from "@/lib/report/fixture";
+import { attributionNoticesForReport } from "@/lib/report/attribution";
 import { buildScanSummary } from "@/lib/report/scan-summary";
 import { groupFindingsByCategory } from "@/lib/rules/placeholders";
 import {
@@ -224,7 +225,7 @@ export default async function ReportPage({ searchParams }: ReportPageProps) {
                     <EnvironmentalSection findings={grouped.environmental} />
                   </div>
 
-                  <ReportFooter />
+                  <ReportFooter notices={attributionNoticesForReport(report)} />
                 </>
               }
             />

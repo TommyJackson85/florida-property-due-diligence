@@ -155,7 +155,8 @@ export const SOURCE_REGISTER: readonly SourceRegisterEntry[] = [
     redistribution: "derived_findings",
     risk: "amber",
     codeRefs: ["lib/fema.ts", "lib/providers/flood.ts"],
-    notes: "Point-in-polygon flood zone. Attribution / non-endorsement via report disclaimer.",
+    notes:
+      "Point-in-polygon flood zone. Notice: Source: FEMA National Flood Hazard Layer plus FIRM panel effective date when returned.",
     reviewedOn: REVIEWED_ON,
     reviewedBy: REVIEWED_BY,
   },
@@ -173,7 +174,8 @@ export const SOURCE_REGISTER: readonly SourceRegisterEntry[] = [
     redistribution: "derived_findings",
     risk: "amber",
     codeRefs: ["lib/providers/flood.ts"],
-    notes: "Soft-fail community participation / CRS context.",
+    notes:
+      "Soft-fail community participation / CRS context. Required OpenFEMA notice, endpoint, and access date shown with OpenFEMA data.",
     reviewedOn: REVIEWED_ON,
     reviewedBy: REVIEWED_BY,
   },
@@ -334,7 +336,8 @@ export const SOURCE_REGISTER: readonly SourceRegisterEntry[] = [
     redistribution: "derived_findings",
     risk: "amber",
     codeRefs: ["lib/geocode.ts", "lib/report/geocode-match.ts"],
-    notes: "Matched address shown on report; share links encode address query only.",
+    notes:
+      "Matched address shown on report; share links encode address query only. Requested Census notice is shown with geocoder-derived data; Data API terms applicability remains unconfirmed.",
     reviewedOn: REVIEWED_ON,
     reviewedBy: REVIEWED_BY,
   },
