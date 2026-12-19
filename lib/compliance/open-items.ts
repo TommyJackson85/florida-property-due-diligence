@@ -58,6 +58,14 @@ export const COMPLIANCE_OPEN_ITEMS: readonly ComplianceOpenItem[] = [
     ],
   },
   {
+    id: "draft-product-terms",
+    status: "needs_counsel",
+    title: "Draft product terms pending counsel review",
+    detail:
+      "/terms is a draft headed DRAFT: pending counsel review. Bracketed placeholders remain for company name, address, venue, contact, privacy summary, effective date, and data handling. Server acceptance records a session id, terms version, timestamp, and IP hash when TERMS_ACCEPTANCE_PEPPER is set. This is not legal advice.",
+    refs: ["app/terms/page.tsx", "lib/terms/document.ts", "lib/terms/acceptance.ts"],
+  },
+  {
     id: "compare-snapshots-metric-pr-97",
     status: "product_decision",
     title: "Close superseded compare Snapshots PR #97",

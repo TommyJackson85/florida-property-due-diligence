@@ -13,6 +13,7 @@ import {
   pdfFilenameForReport,
   renderReportPdf,
 } from "@/lib/report/render-pdf";
+import { requestHasAcceptedTerms, TERMS_REQUIRED_ERROR } from "@/lib/terms/gate";
 
 export const runtime = "nodejs";
 
@@ -21,6 +22,10 @@ export const runtime = "nodejs";
  * Builds a live screening report and returns an application/pdf download.
  */
 export async function GET(request: Request) {
+  if (!(await requestHasAcceptedTerms(request))) {
+    return NextResponse.json({ error: TERMS_REQUIRED_ERROR }, { status: 403 });
+  }
+
   const url = new URL(request.url);
   let address: string;
   try {

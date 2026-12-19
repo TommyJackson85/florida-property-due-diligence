@@ -10,6 +10,7 @@ import {
   SOURCE_REGISTER,
   sourceRegisterPriorityReview,
 } from "./source-register";
+import { TERMS_DRAFT_HEADING, TERMS_PATH, TERMS_VERSION } from "@/lib/terms/document";
 
 export type ComplianceInventoryPayload = {
   disclaimer: string;
@@ -21,6 +22,11 @@ export type ComplianceInventoryPayload = {
   runtimeDependencies: typeof RUNTIME_DEPENDENCY_LICENCES;
   complianceNotes: string[];
   uiPath: "/compliance";
+  terms: {
+    version: string;
+    path: string;
+    draftHeading: string;
+  };
 };
 
 export function buildComplianceInventoryPayload(
@@ -37,5 +43,10 @@ export function buildComplianceInventoryPayload(
     runtimeDependencies: RUNTIME_DEPENDENCY_LICENCES,
     complianceNotes: buildComplianceNotes().map((n) => n.detail),
     uiPath: "/compliance",
+    terms: {
+      version: TERMS_VERSION,
+      path: TERMS_PATH,
+      draftHeading: TERMS_DRAFT_HEADING,
+    },
   };
 }

@@ -36,6 +36,12 @@ export default function Home() {
           Property GIS layers →
         </Link>
         <Link
+          href="/terms"
+          className="font-medium text-muted underline-offset-2 hover:underline hover:text-accent"
+        >
+          Draft terms
+        </Link>
+        <Link
           href="/compliance"
           className="font-medium text-muted underline-offset-2 hover:underline hover:text-accent"
         >

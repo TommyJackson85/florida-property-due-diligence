@@ -48,3 +48,5 @@ data/dbpr/condo/*.csv
 data/dbpr/sirs/*.json
 data/dbpr/sirs/*.raw.csv
 data/sunbiz/entities.json
+# Server-recorded draft-terms acceptances stay local.
+data/terms/
