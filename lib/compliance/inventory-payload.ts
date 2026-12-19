@@ -16,6 +16,7 @@ export type ComplianceInventoryPayload = {
   generatedAt: string;
   openItems: typeof COMPLIANCE_OPEN_ITEMS;
   prioritySources: ReturnType<typeof sourceRegisterPriorityReview>;
+  sourceRegister: typeof SOURCE_REGISTER;
   sourceRegisterCount: number;
   runtimeDependencies: typeof RUNTIME_DEPENDENCY_LICENCES;
   complianceNotes: string[];
@@ -31,6 +32,7 @@ export function buildComplianceInventoryPayload(
     generatedAt,
     openItems: COMPLIANCE_OPEN_ITEMS,
     prioritySources: sourceRegisterPriorityReview(),
+    sourceRegister: SOURCE_REGISTER,
     sourceRegisterCount: SOURCE_REGISTER.length,
     runtimeDependencies: RUNTIME_DEPENDENCY_LICENCES,
     complianceNotes: buildComplianceNotes().map((n) => n.detail),

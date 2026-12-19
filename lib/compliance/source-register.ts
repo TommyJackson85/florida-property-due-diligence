@@ -3,7 +3,8 @@
  *
  * Technical inventory only — not legal advice. `commercialUse` / `termsUrl`
  * fields are what the repo currently records; counsel must verify each source
- * before charging customers.
+ * before charging customers. Recorded terms notes are an AI summary pending
+ * counsel — they do not clear commercial use.
  */
 
 export type SourceAccessMethod =
@@ -28,6 +29,9 @@ export type RedistributionMode =
 
 export type SourceRiskBand = "green" | "amber" | "red";
 
+/** One recorded terms URL, or several when a source has more than one page. */
+export type SourceTermsUrl = string | readonly string[] | null;
+
 export type SourceRegisterEntry = {
   id: string;
   name: string;
@@ -38,14 +42,29 @@ export type SourceRegisterEntry = {
   /** True when the product path avoids live HTML scraping / captcha portals. */
   avoidsLiveHtmlScrape: boolean;
   /** Terms or licence URL recorded in-repo (null = not recorded). */
-  termsUrl: string | null;
+  termsUrl: SourceTermsUrl;
+  /** Short summary of the recorded terms page(s). Not a licence clearance. */
+  termsNotes: string;
   commercialUse: CommercialUseStatus;
   redistribution: RedistributionMode;
   risk: SourceRiskBand;
   /** Code / data anchors for auditors. */
   codeRefs: string[];
   notes: string;
+  /** ISO date of the in-repo terms reading. */
+  reviewedOn: string;
+  /** Who recorded the terms reading. */
+  reviewedBy: string;
 };
+
+const REVIEWED_ON = "2026-12-19";
+const REVIEWED_BY = "AI summary, pending counsel";
+const NOT_YET_REVIEWED = "Not yet reviewed";
+
+const DBPR_TERMS_URL =
+  "https://www2.myfloridalicense.com/public-records-read-medisclaimer/";
+const DBPR_TERMS_NOTES =
+  "Free download under Ch. 119; liability disclaimer; silent on commercial use/redistribution.";
 
 /**
  * Canonical register of external sources. Keep in sync when adding providers.
@@ -58,7 +77,8 @@ export const SOURCE_REGISTER: readonly SourceRegisterEntry[] = [
     accessMethod: "official_download",
     auth: "none",
     avoidsLiveHtmlScrape: true,
-    termsUrl: null,
+    termsUrl: DBPR_TERMS_URL,
+    termsNotes: DBPR_TERMS_NOTES,
     commercialUse: "unknown",
     redistribution: "raw_snapshot_in_repo",
     risk: "red",
@@ -70,6 +90,8 @@ export const SOURCE_REGISTER: readonly SourceRegisterEntry[] = [
     ],
     notes:
       "Committed CSVs under data/dbpr/condo — see data/NOTICE.md (redistribution uncleared). Refresh uses identifying UA only; manual browser download if Cloudflare blocks automation. Do not spoof browser headers.",
+    reviewedOn: REVIEWED_ON,
+    reviewedBy: REVIEWED_BY,
   },
   {
     id: "dbpr-sirs",
@@ -78,7 +100,8 @@ export const SOURCE_REGISTER: readonly SourceRegisterEntry[] = [
     accessMethod: "local_snapshot",
     auth: "none",
     avoidsLiveHtmlScrape: true,
-    termsUrl: null,
+    termsUrl: DBPR_TERMS_URL,
+    termsNotes: DBPR_TERMS_NOTES,
     commercialUse: "unknown",
     redistribution: "raw_snapshot_in_repo",
     risk: "amber",
@@ -90,6 +113,8 @@ export const SOURCE_REGISTER: readonly SourceRegisterEntry[] = [
     ],
     notes:
       "Manual Qlik export into data/dbpr/sirs JSON (Cloudflare-gated portal). Intermediate *.raw.csv are gitignored — not committed. Runtime reads local JSON only. Redistribution uncleared — see data/NOTICE.md.",
+    reviewedOn: REVIEWED_ON,
+    reviewedBy: REVIEWED_BY,
   },
   {
     id: "sunbiz-quarterly",
@@ -98,7 +123,9 @@ export const SOURCE_REGISTER: readonly SourceRegisterEntry[] = [
     accessMethod: "official_download",
     auth: "public_sftp",
     avoidsLiveHtmlScrape: true,
-    termsUrl: null,
+    termsUrl:
+      "https://dos.fl.gov/sunbiz/other-services/data-downloads/data-usage-guide/",
+    termsNotes: "As-is; no commercial terms seen.",
     commercialUse: "unknown",
     redistribution: "raw_snapshot_in_repo",
     risk: "amber",
@@ -110,6 +137,8 @@ export const SOURCE_REGISTER: readonly SourceRegisterEntry[] = [
     ],
     notes:
       "SFTP npcordata.zip filtered to DBPR-related entity names; officers omitted. Prefer SUNBIZ_SFTP_USER/PASS env. Live search.sunbiz.org HTML is not scraped. Redistribution uncleared — see data/NOTICE.md.",
+    reviewedOn: REVIEWED_ON,
+    reviewedBy: REVIEWED_BY,
   },
   {
     id: "fema-nfhl",
@@ -118,12 +147,16 @@ export const SOURCE_REGISTER: readonly SourceRegisterEntry[] = [
     accessMethod: "arcgis_rest",
     auth: "none",
     avoidsLiveHtmlScrape: true,
-    termsUrl: null,
+    termsUrl: "https://www.fema.gov/flood-maps/national-flood-hazard-layer",
+    termsNotes:
+      "NFHL GIS services can be incorporated into websites and GIS applications, and combined with basemaps and other reference data. Not an official flood determination. Page does not explicitly allow commercial use.",
     commercialUse: "unknown",
     redistribution: "derived_findings",
     risk: "amber",
     codeRefs: ["lib/fema.ts", "lib/providers/flood.ts"],
     notes: "Point-in-polygon flood zone. Attribution / non-endorsement via report disclaimer.",
+    reviewedOn: REVIEWED_ON,
+    reviewedBy: REVIEWED_BY,
   },
   {
     id: "openfema-csb",
@@ -132,12 +165,16 @@ export const SOURCE_REGISTER: readonly SourceRegisterEntry[] = [
     accessMethod: "documented_api",
     auth: "none",
     avoidsLiveHtmlScrape: true,
-    termsUrl: null,
+    termsUrl: "https://www.fema.gov/about/openfema/terms-conditions",
+    termsNotes:
+      "Required notice wording; cite endpoint + access date; no FEMA/DHS logos; statistical research or reporting record; FEMA may require cessation.",
     commercialUse: "unknown",
     redistribution: "derived_findings",
     risk: "amber",
     codeRefs: ["lib/providers/flood.ts"],
     notes: "Soft-fail community participation / CRS context.",
+    reviewedOn: REVIEWED_ON,
+    reviewedBy: REVIEWED_BY,
   },
   {
     id: "fdem-evac",
@@ -147,11 +184,14 @@ export const SOURCE_REGISTER: readonly SourceRegisterEntry[] = [
     auth: "none",
     avoidsLiveHtmlScrape: true,
     termsUrl: null,
+    termsNotes: NOT_YET_REVIEWED,
     commercialUse: "unknown",
     redistribution: "derived_findings",
     risk: "amber",
     codeRefs: ["lib/evac.ts", "lib/rules/evac-findings.ts"],
     notes: "FeatureServer Evacuation_Zones_20230608.",
+    reviewedOn: REVIEWED_ON,
+    reviewedBy: REVIEWED_BY,
   },
   {
     id: "fdem-surge",
@@ -161,11 +201,14 @@ export const SOURCE_REGISTER: readonly SourceRegisterEntry[] = [
     auth: "none",
     avoidsLiveHtmlScrape: true,
     termsUrl: null,
+    termsNotes: NOT_YET_REVIEWED,
     commercialUse: "unknown",
     redistribution: "derived_findings",
     risk: "amber",
     codeRefs: ["lib/surge.ts"],
     notes: "SLOSH MOM category bands.",
+    reviewedOn: REVIEWED_ON,
+    reviewedBy: REVIEWED_BY,
   },
   {
     id: "fgdl-wind",
@@ -175,11 +218,14 @@ export const SOURCE_REGISTER: readonly SourceRegisterEntry[] = [
     auth: "none",
     avoidsLiveHtmlScrape: true,
     termsUrl: null,
+    termsNotes: NOT_YET_REVIEWED,
     commercialUse: "unknown",
     redistribution: "derived_findings",
     risk: "amber",
     codeRefs: ["lib/wind.ts", "lib/rules/wind-findings.ts"],
     notes: "Wind design mph + HVHZ helpers.",
+    reviewedOn: REVIEWED_ON,
+    reviewedBy: REVIEWED_BY,
   },
   {
     id: "fdor-cadastral",
@@ -189,12 +235,15 @@ export const SOURCE_REGISTER: readonly SourceRegisterEntry[] = [
     auth: "none",
     avoidsLiveHtmlScrape: true,
     termsUrl: null,
+    termsNotes: NOT_YET_REVIEWED,
     commercialUse: "unknown",
     redistribution: "derived_findings",
     risk: "amber",
     codeRefs: ["lib/providers/parcel.ts", "lib/parcel.ts"],
     notes:
       "Screening path omits owner names. GIS parcel client also omits OWN_NAME from queries.",
+    reviewedOn: REVIEWED_ON,
+    reviewedBy: REVIEWED_BY,
   },
   {
     id: "fdep-opendata",
@@ -204,6 +253,7 @@ export const SOURCE_REGISTER: readonly SourceRegisterEntry[] = [
     auth: "none",
     avoidsLiveHtmlScrape: true,
     termsUrl: null,
+    termsNotes: NOT_YET_REVIEWED,
     commercialUse: "unknown",
     redistribution: "derived_findings",
     risk: "amber",
@@ -232,6 +282,8 @@ export const SOURCE_REGISTER: readonly SourceRegisterEntry[] = [
       "lib/sinkhole.ts",
     ],
     notes: "Many MapServers under OpenData; findings cite geodata.dep about pages where used.",
+    reviewedOn: REVIEWED_ON,
+    reviewedBy: REVIEWED_BY,
   },
   {
     id: "usfws-nwi",
@@ -241,11 +293,14 @@ export const SOURCE_REGISTER: readonly SourceRegisterEntry[] = [
     auth: "none",
     avoidsLiveHtmlScrape: true,
     termsUrl: null,
+    termsNotes: NOT_YET_REVIEWED,
     commercialUse: "unknown",
     redistribution: "derived_findings",
     risk: "amber",
     codeRefs: ["lib/wetlands.ts"],
     notes: "PIP + nearby wetlands.",
+    reviewedOn: REVIEWED_ON,
+    reviewedBy: REVIEWED_BY,
   },
   {
     id: "noaa-slr-uf",
@@ -255,11 +310,14 @@ export const SOURCE_REGISTER: readonly SourceRegisterEntry[] = [
     auth: "none",
     avoidsLiveHtmlScrape: true,
     termsUrl: null,
+    termsNotes: NOT_YET_REVIEWED,
     commercialUse: "unknown",
     redistribution: "derived_findings",
     risk: "amber",
     codeRefs: ["lib/slr.ts"],
     notes: "MapServer identify for selected inundation depths.",
+    reviewedOn: REVIEWED_ON,
+    reviewedBy: REVIEWED_BY,
   },
   {
     id: "census-geocoder",
@@ -268,12 +326,16 @@ export const SOURCE_REGISTER: readonly SourceRegisterEntry[] = [
     accessMethod: "documented_api",
     auth: "none",
     avoidsLiveHtmlScrape: true,
-    termsUrl: null,
+    termsUrl: "https://www.census.gov/data/developers/about/terms-of-service.html",
+    termsNotes:
+      "Recorded page is the Census Data API terms and includes required notice wording. Geocoding Services API docs do not say those Data API terms apply to the geocoder — applicability unconfirmed.",
     commercialUse: "unknown",
     redistribution: "derived_findings",
     risk: "amber",
     codeRefs: ["lib/geocode.ts", "lib/report/geocode-match.ts"],
     notes: "Matched address shown on report; share links encode address query only.",
+    reviewedOn: REVIEWED_ON,
+    reviewedBy: REVIEWED_BY,
   },
   {
     id: "esri-world-street-map",
@@ -282,7 +344,12 @@ export const SOURCE_REGISTER: readonly SourceRegisterEntry[] = [
     accessMethod: "map_tiles",
     auth: "none",
     avoidsLiveHtmlScrape: true,
-    termsUrl: "https://www.esri.com/",
+    termsUrl: [
+      "https://doc.arcgis.com/en/arcgis-online/reference/static-maps.htm",
+      "https://doc.arcgis.com/en/arcgis-online/reference/access-use-constraints.htm",
+    ],
+    termsNotes:
+      "Commercial monetisation and resale need Esri permission; free ArcGIS Online content is typically non-commercial.",
     commercialUse: "unknown",
     redistribution: "tiles_rendered",
     risk: "amber",
@@ -294,6 +361,8 @@ export const SOURCE_REGISTER: readonly SourceRegisterEntry[] = [
     ],
     notes:
       "Leaflet (BSD-2-Clause) tiles + optional PDF basemap export — no react-leaflet (Hippocratic-2.1). Attribution string configurable.",
+    reviewedOn: REVIEWED_ON,
+    reviewedBy: REVIEWED_BY,
   },
   {
     id: "litigation-assist",
@@ -303,11 +372,14 @@ export const SOURCE_REGISTER: readonly SourceRegisterEntry[] = [
     auth: "none",
     avoidsLiveHtmlScrape: true,
     termsUrl: null,
+    termsNotes: NOT_YET_REVIEWED,
     commercialUse: "unknown",
     redistribution: "links_only",
     risk: "green",
     codeRefs: ["lib/providers/litigation/assist.ts"],
     notes: "No docket scraping; curated search landing links only.",
+    reviewedOn: REVIEWED_ON,
+    reviewedBy: REVIEWED_BY,
   },
   {
     id: "document-assist",
@@ -317,11 +389,14 @@ export const SOURCE_REGISTER: readonly SourceRegisterEntry[] = [
     auth: "none",
     avoidsLiveHtmlScrape: true,
     termsUrl: null,
+    termsNotes: NOT_YET_REVIEWED,
     commercialUse: "unknown",
     redistribution: "links_only",
     risk: "green",
     codeRefs: ["lib/providers/documents/assist.ts"],
     notes: "Checklist assist links only — no portal scraping.",
+    reviewedOn: REVIEWED_ON,
+    reviewedBy: REVIEWED_BY,
   },
   {
     id: "milestone-statute",
@@ -331,11 +406,14 @@ export const SOURCE_REGISTER: readonly SourceRegisterEntry[] = [
     auth: "none",
     avoidsLiveHtmlScrape: true,
     termsUrl: null,
+    termsNotes: NOT_YET_REVIEWED,
     commercialUse: "unknown",
     redistribution: "derived_findings",
     risk: "amber",
     codeRefs: ["lib/rules/milestone.ts"],
     notes: "Estimate-only finding; CO not verified.",
+    reviewedOn: REVIEWED_ON,
+    reviewedBy: REVIEWED_BY,
   },
 ] as const;
 
@@ -345,12 +423,25 @@ export function sourceRegisterById(
   return SOURCE_REGISTER.find((entry) => entry.id === id);
 }
 
+/** Recorded terms URLs as a list (empty when none are recorded). */
+export function sourceTermsUrls(entry: SourceRegisterEntry): string[] {
+  if (entry.termsUrl == null) return [];
+  if (typeof entry.termsUrl === "string") {
+    return entry.termsUrl.trim() ? [entry.termsUrl] : [];
+  }
+  return entry.termsUrl.filter((url) => url.trim().length > 0);
+}
+
+export function sourceTermsUrlMissing(entry: SourceRegisterEntry): boolean {
+  return sourceTermsUrls(entry).length === 0;
+}
+
 /** Entries counsel should review first (red / amber with redistribution). */
 export function sourceRegisterPriorityReview(): SourceRegisterEntry[] {
   return SOURCE_REGISTER.filter(
     (entry) =>
       entry.risk === "red" ||
       entry.redistribution === "raw_snapshot_in_repo" ||
-      entry.termsUrl == null,
+      sourceTermsUrlMissing(entry),
   );
 }
