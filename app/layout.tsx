@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { DM_Sans, Fraunces } from "next/font/google";
+import { AttributionNotices } from "@/app/components/AttributionNotices";
+import { SITE_ATTRIBUTION_NOTICES } from "@/lib/report/attribution";
 import "./globals.css";
 
 const dmSans = DM_Sans({
@@ -34,7 +36,11 @@ export default function RootLayout({
         <div className="mx-auto flex min-h-screen max-w-2xl flex-col px-5 py-10 sm:px-8 print:max-w-none print:px-0 print:py-0">
           <main className="flex-1">{children}</main>
           <footer className="mt-12 border-t border-border pt-5 text-center text-xs leading-relaxed text-muted print:mt-6">
-            {DISCLAIMER}
+            <p>{DISCLAIMER}</p>
+            <AttributionNotices
+              notices={SITE_ATTRIBUTION_NOTICES}
+              className="mt-3 space-y-1 text-xs leading-relaxed text-muted"
+            />
           </footer>
         </div>
       </body>

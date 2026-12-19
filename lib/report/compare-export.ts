@@ -20,6 +20,7 @@ export type CompareCsvSideMeta = Pick<
   | "snapshotsLine"
   | "freshnessAlerts"
   | "complianceNotes"
+  | "attributionNotices"
   | "attentionLabels"
   | "geocodeMatch"
   | "outcomeLabel"
@@ -56,6 +57,10 @@ export function serializeCompareCsv(
     `# Snapshot alerts B: ${right.freshnessAlerts.length}`,
     ...left.complianceNotes.map((note) => `# Compliance A: ${note}`),
     ...right.complianceNotes.map((note) => `# Compliance B: ${note}`),
+    ...(left.attributionNotices ?? []).map((note) => `# Attribution A: ${note}`),
+    ...(right.attributionNotices ?? []).map(
+      (note) => `# Attribution B: ${note}`,
+    ),
     `# Geocode match A: ${left.geocodeMatch.label}`,
     `# Geocode match B: ${right.geocodeMatch.label}`,
     `# Note: unknown / not found never count as safe; needs attention includes low confidence and other scan flags; stale/missing snapshots are not current; geocode is not a title survey; differs=true highlights mismatches only`,

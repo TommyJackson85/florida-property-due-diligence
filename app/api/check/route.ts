@@ -14,6 +14,7 @@ import {
 } from "@/lib/guardrails/rate-limit";
 import { geocodeAddress, GeocodeError } from "@/lib/geocode";
 import { lookupFloodHazard, FemaError } from "@/lib/fema";
+import { attributionNoticesForCheck } from "@/lib/report/attribution";
 import { lookupParcel, ParcelError, type ParcelResult } from "@/lib/parcel";
 import {
   lookupEvacuationZone,
@@ -103,6 +104,8 @@ export type CheckSuccess = {
   inSpecialFloodHazardArea: boolean;
   source: "FEMA National Flood Hazard Layer";
   retrievedAt: string;
+  firmPanelEffectiveDate: string | null;
+  attributions: string[];
   parcel: ParcelResult | null;
   parcelError: string | null;
   evacuation: EvacuationResult | null;
@@ -425,6 +428,10 @@ export async function POST(request: Request) {
       inSpecialFloodHazardArea: flood.inSpecialFloodHazardArea,
       source: flood.source,
       retrievedAt: flood.retrievedAt,
+      firmPanelEffectiveDate: flood.firmPanelEffectiveDate,
+      attributions: attributionNoticesForCheck({
+        firmPanelEffectiveDate: flood.firmPanelEffectiveDate,
+      }),
       parcel: parcelResult.value,
       parcelError: parcelResult.error,
       evacuation: evacuationResult.value,

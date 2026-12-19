@@ -20,6 +20,9 @@ function base(
     communitySource: "OpenFEMA NFIP Community Status Book",
     communitySourceUrl:
       "https://www.fema.gov/openfema-data-page/nfip-community-status-book-v1",
+    communityEndpoint:
+      "https://www.fema.gov/api/open/v1/NfipCommunityStatusBook",
+    firmPanelEffectiveDate: "2024-02-19",
     retrievedAt,
     ...overrides,
   };
@@ -57,6 +60,13 @@ describe("buildFloodFinding", () => {
     expect(finding.value).toContain("CRS class 5");
     expect(finding.value).toContain("120651");
     expect(finding.source).toContain("OpenFEMA");
+    expect(finding.value).toContain(
+      "Source: FEMA National Flood Hazard Layer — effective date 2024-02-19",
+    );
+    expect(finding.retrievedAt).toBe(retrievedAt);
+    expect(finding.links?.some((link) => link.url.includes("/api/open/v1/"))).toBe(
+      true,
+    );
   });
 
   it("flags VE as red_flag", () => {

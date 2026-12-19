@@ -4,6 +4,7 @@ import {
   type MapPolygonGeoJson,
 } from "@/lib/map/esri-geojson";
 import { appUserAgent } from "@/lib/http/user-agent";
+import { formatFirmEffectiveDate } from "@/lib/report/attribution";
 
 export { esriPolygonToGeoJson } from "@/lib/map/esri-geojson";
 
@@ -34,7 +35,13 @@ export type FloodHazardResult = {
   inSpecialFloodHazardArea: boolean;
   source: "FEMA National Flood Hazard Layer";
   retrievedAt: string;
+  /** FIRM panel EFF_DATE as YYYY-MM-DD, or null when the panel query has no date. */
+  firmPanelEffectiveDate: string | null;
 };
+
+const FIRM_PANELS_LAYER_NAME = "FIRM Panels";
+const FIRM_PANELS_LAYER_ID_FALLBACK = 3;
+let cachedFirmPanelsLayerId: number | undefined;
 
 function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -113,6 +120,73 @@ export async function findFloodHazardZonesLayerId(
 
   cachedFloodHazardLayerId = FLOOD_ZONE_LAYER_ID_FALLBACK;
   return FLOOD_ZONE_LAYER_ID_FALLBACK;
+}
+
+async function findFirmPanelsLayerId(
+  timeoutMs = DEFAULT_TIMEOUT_MS,
+): Promise<number> {
+  if (cachedFirmPanelsLayerId != null) {
+    return cachedFirmPanelsLayerId;
+  }
+
+  const url = `${NFHL_MAP_SERVER}?f=json`;
+  try {
+    const response = await fetchWithTimeout(url, timeoutMs);
+    if (response.ok) {
+      const data = (await response.json()) as {
+        layers?: Array<{ id: number; name: string }>;
+      };
+      const layer = data.layers?.find(
+        (item) =>
+          item.name.trim().toLowerCase() === FIRM_PANELS_LAYER_NAME.toLowerCase(),
+      );
+      if (layer) {
+        cachedFirmPanelsLayerId = layer.id;
+        return layer.id;
+      }
+    }
+  } catch {
+    // Fall through to known layer id.
+  }
+
+  cachedFirmPanelsLayerId = FIRM_PANELS_LAYER_ID_FALLBACK;
+  return FIRM_PANELS_LAYER_ID_FALLBACK;
+}
+
+/**
+ * Soft FIRM panel effective-date lookup. Never throws — missing dates stay unknown.
+ */
+export async function lookupFirmPanelEffectiveDate(
+  lat: number,
+  lon: number,
+  timeoutMs = DEFAULT_TIMEOUT_MS,
+): Promise<string | null> {
+  try {
+    const layerId = await findFirmPanelsLayerId(timeoutMs);
+    const url = new URL(`${NFHL_MAP_SERVER}/${layerId}/query`);
+    url.searchParams.set("geometry", `${lon},${lat}`);
+    url.searchParams.set("geometryType", "esriGeometryPoint");
+    url.searchParams.set("inSR", "4326");
+    url.searchParams.set("spatialRel", "esriSpatialRelIntersects");
+    url.searchParams.set("outFields", "EFF_DATE");
+    url.searchParams.set("returnGeometry", "false");
+    url.searchParams.set("f", "json");
+
+    const response = await fetchWithTimeout(url.toString(), timeoutMs);
+    if (!response.ok) return null;
+    const data = (await response.json()) as {
+      error?: unknown;
+      features?: Array<{ attributes?: { EFF_DATE?: unknown } }>;
+    };
+    if (data.error) return null;
+    for (const feature of data.features ?? []) {
+      const formatted = formatFirmEffectiveDate(feature.attributes?.EFF_DATE);
+      if (formatted) return formatted;
+    }
+    return null;
+  } catch {
+    return null;
+  }
 }
 
 /**
@@ -195,11 +269,18 @@ export async function lookupFloodHazard(
   const inSpecialFloodHazardArea =
     sfha === "T" || sfha === "TRUE" || sfha === "Y";
 
+  const firmPanelEffectiveDate = await lookupFirmPanelEffectiveDate(
+    lat,
+    lon,
+    timeoutMs,
+  );
+
   return {
     floodZone,
     inSpecialFloodHazardArea,
     source: "FEMA National Flood Hazard Layer",
     retrievedAt: new Date().toISOString(),
+    firmPanelEffectiveDate,
   };
 }
 

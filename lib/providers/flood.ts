@@ -4,7 +4,11 @@
  * Context: OpenFEMA NFIP Community Status Book (participation + CRS class).
  */
 
-import { FemaError, lookupFloodHazard } from "@/lib/fema";
+import {
+  FemaError,
+  lookupFirmPanelEffectiveDate,
+  lookupFloodHazard,
+} from "@/lib/fema";
 import { floodZoneNote } from "@/lib/glossaries";
 import { appUserAgent } from "@/lib/http/user-agent";
 
@@ -19,8 +23,10 @@ export const FLOOD_OPENFEMA_SOURCE =
 export const FLOOD_OPENFEMA_SOURCE_URL =
   "https://www.fema.gov/openfema-data-page/nfip-community-status-book-v1";
 
-const OPENFEMA_CSB_URL =
+export const FLOOD_OPENFEMA_ENDPOINT =
   "https://www.fema.gov/api/open/v1/NfipCommunityStatusBook";
+
+const OPENFEMA_CSB_URL = FLOOD_OPENFEMA_ENDPOINT;
 
 export class FloodProviderError extends Error {
   constructor(message: string) {
@@ -54,6 +60,10 @@ export type FloodLookupResult = {
   sourceUrl: typeof FLOOD_NFHL_SOURCE_URL;
   communitySource: typeof FLOOD_OPENFEMA_SOURCE;
   communitySourceUrl: typeof FLOOD_OPENFEMA_SOURCE_URL;
+  /** OpenFEMA API endpoint URL cited with the community context. */
+  communityEndpoint: typeof FLOOD_OPENFEMA_ENDPOINT;
+  /** FIRM panel EFF_DATE (YYYY-MM-DD) or null when NFHL did not return one. */
+  firmPanelEffectiveDate: string | null;
   retrievedAt: string;
 };
 
@@ -303,6 +313,7 @@ export async function lookupFloodForReport(input: {
 
   let floodZone: string | null = null;
   let inSpecialFloodHazardArea: boolean | null = null;
+  let firmPanelEffectiveDate: string | null = null;
   let status: FloodLookupResult["status"] = "unknown";
 
   // hazards.fema.gov is intermittently flaky (TLS resets) — retry the whole
@@ -312,6 +323,7 @@ export async function lookupFloodForReport(input: {
       const hazard = await lookupFloodHazard(input.lat, input.lon, timeoutMs);
       floodZone = hazard.floodZone;
       inSpecialFloodHazardArea = hazard.inSpecialFloodHazardArea;
+      firmPanelEffectiveDate = hazard.firmPanelEffectiveDate;
       status = "found";
       break;
     } catch (error) {
@@ -327,6 +339,13 @@ export async function lookupFloodForReport(input: {
   }
 
   const communityResult = await communityPromise;
+  if (!firmPanelEffectiveDate) {
+    firmPanelEffectiveDate = await lookupFirmPanelEffectiveDate(
+      input.lat,
+      input.lon,
+      timeoutMs,
+    );
+  }
 
   return {
     status,
@@ -339,6 +358,8 @@ export async function lookupFloodForReport(input: {
     sourceUrl: FLOOD_NFHL_SOURCE_URL,
     communitySource: FLOOD_OPENFEMA_SOURCE,
     communitySourceUrl: FLOOD_OPENFEMA_SOURCE_URL,
+    communityEndpoint: FLOOD_OPENFEMA_ENDPOINT,
+    firmPanelEffectiveDate,
     retrievedAt,
   };
 }

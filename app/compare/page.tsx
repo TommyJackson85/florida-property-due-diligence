@@ -126,7 +126,14 @@ export default async function ComparePage({ searchParams }: ComparePageProps) {
                   right={right.summary}
                   rows={rows}
                 />
-                <ReportFooter />
+                <ReportFooter
+                  notices={[
+                    ...new Set([
+                      ...(left.summary.attributionNotices ?? []),
+                      ...(right.summary.attributionNotices ?? []),
+                    ]),
+                  ]}
+                />
               </>
             ) : (
               <div className="mt-6 grid gap-4 sm:grid-cols-2">

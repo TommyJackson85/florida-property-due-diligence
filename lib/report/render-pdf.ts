@@ -12,6 +12,7 @@ import {
   type PDFPage,
   type RGB,
 } from "pdf-lib";
+import { attributionNoticesForReport } from "@/lib/report/attribution";
 import {
   OUTCOME_SCREENING_NOTE,
   REPORT_DISCLAIMER,
@@ -751,6 +752,13 @@ export async function renderReportPdf(
     size: 8,
     color: COLOR.muted,
   });
+  for (const notice of attributionNoticesForReport(report)) {
+    ctx.y -= 2;
+    drawParagraph(ctx, notice, {
+      size: 8,
+      color: COLOR.muted,
+    });
+  }
 
   return doc.save();
 }

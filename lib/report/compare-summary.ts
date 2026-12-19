@@ -3,6 +3,7 @@
  * Comparison never treats missing / unknown as safe.
  */
 
+import { attributionNoticesForReport } from "@/lib/report/attribution";
 import { geocodeConfirmationLines } from "@/lib/report/geocode-match";
 import { buildScanSummary, type ScanSummary } from "@/lib/report/scan-summary";
 import { snapshotFreshnessAlerts } from "@/lib/report/snapshot-freshness";
@@ -43,6 +44,8 @@ export type CompareSideSummary = {
   freshnessAlerts: string[];
   /** Operator compliance flags from report audit (not clearance). */
   complianceNotes: string[];
+  /** Exact source notices for the feeds this side used. */
+  attributionNotices: string[];
   /**
    * Geocode confirmation for this side.
    * `label` is table/CSV cell text; lines are UI detail (never title-verified).
@@ -159,6 +162,7 @@ export function buildCompareSideSummary(
     snapshotsLine: snapshotsLine(report),
     freshnessAlerts,
     complianceNotes: report.audit.complianceNotes ?? [],
+    attributionNotices: attributionNoticesForReport(report),
     geocodeMatch,
     outcome: scan.outcome,
     outcomeLabel: OUTCOME_LABELS[scan.outcome],

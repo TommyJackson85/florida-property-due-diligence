@@ -3,6 +3,7 @@
 import { FormEvent, useState } from "react";
 import Link from "next/link";
 import type { CheckError, CheckSuccess } from "@/app/api/check/route";
+import { AttributionNotices } from "@/app/components/AttributionNotices";
 import { ResultSection } from "@/app/components/ResultSection";
 import { RiskSummary } from "@/app/components/RiskSummary";
 import {
@@ -232,6 +233,7 @@ export default function Home() {
                 source={result.source}
                 retrievedAt={result.retrievedAt}
               />
+              <AttributionNotices notices={result.attributions} />
             </ResultSection>
 
             <ResultSection

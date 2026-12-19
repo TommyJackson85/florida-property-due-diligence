@@ -370,6 +370,9 @@ function stubCoreHappyPath(): void {
     sourceUrl: FLOOD_NFHL_SOURCE_URL,
     communitySource: FLOOD_OPENFEMA_SOURCE,
     communitySourceUrl: FLOOD_OPENFEMA_SOURCE_URL,
+    communityEndpoint:
+      "https://www.fema.gov/api/open/v1/NfipCommunityStatusBook",
+    firmPanelEffectiveDate: null,
     retrievedAt,
   });
 
