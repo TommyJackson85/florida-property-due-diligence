@@ -2,6 +2,7 @@ import {
   OUTCOME_LABELS,
   type ScreeningOutcome,
 } from "@/lib/types/report";
+import { OUTCOME_SCREENING_NOTE } from "@/lib/report/disclaimer";
 import {
   shortenOutcomeReason,
   type ScanSummary,
@@ -101,8 +102,7 @@ export function OutcomeSummary({ summary }: OutcomeSummaryProps) {
       ) : null}
 
       <p className="mt-2 text-xs text-muted">
-        Screening only — “No hard blockers on this screen” is not a clean bill
-        of health. These labels are not legal, financial, or insurance advice.
+        {OUTCOME_SCREENING_NOTE}
       </p>
     </div>
   );

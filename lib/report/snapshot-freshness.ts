@@ -166,7 +166,7 @@ export function applySnapshotFreshnessGate(
     return {
       outcome: "hold",
       reasons: [
-        `Hold: ${detail}`,
+        `Needs document review: ${detail}`,
         "Screening only — stale or missing snapshots are never treated as current",
       ],
       triggers: [trigger],
@@ -175,7 +175,7 @@ export function applySnapshotFreshnessGate(
 
   return {
     outcome: "hold",
-    reasons: [`Hold: ${detail}`, ...scored.reasons],
+    reasons: [`Needs document review: ${detail}`, ...scored.reasons],
     triggers: [trigger, ...scored.triggers],
   };
 }

@@ -61,7 +61,7 @@ describe("applySnapshotFreshnessGate", () => {
 
   const continueScore: OutcomeEvaluation = {
     outcome: "continue",
-    reasons: ["No hard blockers on this screen"],
+    reasons: ["No screened issues found in checked sources. Not a clearance."],
     triggers: [{ ruleId: "continue_gates_clear", detail: "clear" }],
   };
 

@@ -27,7 +27,7 @@ function report(overrides: Partial<Report> & { address: string }): Report {
   return {
     findings: [],
     outcome: "hold",
-    outcomeReasons: ["Hold: missing flood confirmation"],
+    outcomeReasons: ["Needs document review: missing flood confirmation"],
     whyOutcome: [
       {
         ruleId: "hold_flood_unconfirmed",

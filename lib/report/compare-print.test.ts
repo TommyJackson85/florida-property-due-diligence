@@ -15,12 +15,12 @@ describe("compare-print", () => {
     };
     const right = {
       address: "B St, Miami, FL",
-      outcomeLabel: "No hard blockers on this screen",
+      outcomeLabel: "No screened issues found in checked sources. Not a clearance.",
       reportId: "scr_b",
       snapshotsLine: "none recorded",
     };
     expect(buildComparePrintHeadline(left, right)).toBe(
-      "Compare: Needs document review (A St, Miami, FL) vs No hard blockers on this screen (B St, Miami, FL)",
+      "Compare: Needs document review (A St, Miami, FL) vs No screened issues found in checked sources. Not a clearance. (B St, Miami, FL)",
     );
     expect(buildComparePrintProvenance(left, right)).toContain("scr_a");
     expect(buildComparePrintProvenance(left, right)).toContain("scr_b");

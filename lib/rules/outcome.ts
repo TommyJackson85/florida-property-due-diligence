@@ -2,7 +2,7 @@
  * Continue / hold / pass screening rules (pure).
  *
  * Labels (product meaning — screening only, not clearance or advice):
- * - continue — no hard blockers and no soft unknowns on this public-record screen
+ * - continue — no screened issues and no soft unknowns on this public-record screen
  * - hold — material gaps, watches, or soft unknowns still need document review
  * - pass — hard red-flag blocker on this screen (not a legal/underwriting decision)
  *
@@ -65,6 +65,9 @@ function isCondoIndicated(map: Map<string, Finding>): boolean {
   return map.get("dbpr_condo_project")?.status === "found";
 }
 
+/** User-facing hold reason prefix. Machine outcome stays `hold`. */
+const HOLD_REASON_PREFIX = "Needs document review: ";
+
 function trigger(
   ruleId: string,
   detail: string,
@@ -118,11 +121,11 @@ export function evaluateScreeningOutcome(
   const flood = map.get("flood_zone");
   if (!flood || flood.status !== "found") {
     const detail = `FEMA flood zone is ${flood?.status ?? "missing"} — confirm NFHL mapping before proceeding`;
-    reasons.push(`Hold: ${detail}`);
+    reasons.push(`${HOLD_REASON_PREFIX}${detail}`);
     triggers.push(trigger("hold_flood_unconfirmed", detail, flood));
   } else if (flood.severity === "watch" || flood.severity === "red_flag") {
     const detail = `${flood.label} is ${flood.severity} (${flood.value ?? flood.status})`;
-    reasons.push(`Hold: ${detail}`);
+    reasons.push(`${HOLD_REASON_PREFIX}${detail}`);
     triggers.push(trigger("hold_flood_severity", detail, flood));
   }
 
@@ -131,11 +134,11 @@ export function evaluateScreeningOutcome(
   if (!identity || identity.status === "unknown") {
     const detail =
       "property / condo identity not confirmed (DBPR project or DOR use)";
-    reasons.push(`Hold: ${detail}`);
+    reasons.push(`${HOLD_REASON_PREFIX}${detail}`);
     triggers.push(trigger("hold_identity_unconfirmed", detail, identity ?? undefined));
   } else if (identity.status === "not_found" && condo) {
     const detail = `${identity.label} not found while condo is indicated`;
-    reasons.push(`Hold: ${detail}`);
+    reasons.push(`${HOLD_REASON_PREFIX}${detail}`);
     triggers.push(trigger("hold_identity_not_found", detail, identity));
   } else if (
     identity.key === "property_use" &&
@@ -144,7 +147,7 @@ export function evaluateScreeningOutcome(
   ) {
     const detail =
       "property use suggests this may not be a condominium — confirm product type";
-    reasons.push(`Hold: ${detail}`);
+    reasons.push(`${HOLD_REASON_PREFIX}${detail}`);
     triggers.push(trigger("hold_property_use_watch", detail, identity));
   }
 
@@ -152,11 +155,11 @@ export function evaluateScreeningOutcome(
     const standing = map.get("association_standing");
     if (!standing || standing.status !== "found") {
       const detail = `association Sunbiz standing is ${standing?.status ?? "missing"}`;
-      reasons.push(`Hold: ${detail}`);
+      reasons.push(`${HOLD_REASON_PREFIX}${detail}`);
       triggers.push(trigger("hold_standing_unconfirmed", detail, standing));
     } else if (standing.severity === "watch") {
       const detail = `association standing watch — ${standing.value ?? standing.status}`;
-      reasons.push(`Hold: ${detail}`);
+      reasons.push(`${HOLD_REASON_PREFIX}${detail}`);
       triggers.push(trigger("hold_standing_watch", detail, standing));
     }
 
@@ -164,11 +167,11 @@ export function evaluateScreeningOutcome(
     if (sirs?.status === "not_found") {
       const detail =
         "SIRS not found in the DBPR database — request the study from the seller";
-      reasons.push(`Hold: ${detail}`);
+      reasons.push(`${HOLD_REASON_PREFIX}${detail}`);
       triggers.push(trigger("hold_sirs_not_found", detail, sirs));
     } else if (sirs?.severity === "watch") {
       const detail = `SIRS filing watch — ${sirs.value ?? sirs.status}`;
-      reasons.push(`Hold: ${detail}`);
+      reasons.push(`${HOLD_REASON_PREFIX}${detail}`);
       triggers.push(trigger("hold_sirs_watch", detail, sirs));
     }
   }
@@ -194,13 +197,13 @@ export function evaluateScreeningOutcome(
       const detail = dueHint
         ? `Milestone inspection estimate is watch — ${dueHint}`
         : "Milestone inspection estimate is watch — request CO / milestone report";
-      reasons.push(`Hold: ${detail}`);
+      reasons.push(`${HOLD_REASON_PREFIX}${detail}`);
       triggers.push(trigger("hold_milestone_watch", detail, finding));
       watchHoldKeys.add(finding.key);
       continue;
     }
     const detail = `${finding.label} is watch (${finding.value ?? finding.status})`;
-    reasons.push(`Hold: ${detail}`);
+    reasons.push(`${HOLD_REASON_PREFIX}${detail}`);
     triggers.push(trigger("hold_watch_key", detail, finding));
     watchHoldKeys.add(finding.key);
   }
@@ -217,7 +220,7 @@ export function evaluateScreeningOutcome(
   );
   for (const f of hardUnknowns) {
     const detail = `${f.label} remains unknown`;
-    reasons.push(`Hold: ${detail}`);
+    reasons.push(`${HOLD_REASON_PREFIX}${detail}`);
     triggers.push(trigger("hold_hard_unknown", detail, f));
   }
 
@@ -237,7 +240,7 @@ export function evaluateScreeningOutcome(
       );
     }
     reasons.push(
-      "Screening only — Hold means investigate / request documents, not a final underwriting decision",
+      "Screening only — Needs document review means investigate / request documents, not a final underwriting decision",
     );
     return { outcome: "hold", reasons, triggers };
   }
@@ -251,8 +254,8 @@ export function evaluateScreeningOutcome(
     return {
       outcome: "hold",
       reasons: [
-        `Hold: document-review items remain unknown — ${softUnknownLabels.join(", ")}`,
-        "Screening only — Hold means fields on this screen are incomplete; not a final underwriting decision",
+        `${HOLD_REASON_PREFIX}document-review items remain unknown — ${softUnknownLabels.join(", ")}`,
+        "Screening only — Needs document review means fields on this screen are incomplete; not a final underwriting decision",
       ],
       triggers: [
         trigger(
@@ -264,7 +267,7 @@ export function evaluateScreeningOutcome(
   }
 
   const continueReasons = [
-    "No hard blockers on this screen: no red-flag blockers and no soft unknowns; flood zone and property identity returned data",
+    "No screened issues found in checked sources. Not a clearance. No red-flag blockers and no soft unknowns; flood zone and property identity returned data",
   ];
   const continueTriggers: OutcomeTrigger[] = [
     trigger(
@@ -285,7 +288,7 @@ export function evaluateScreeningOutcome(
     );
   }
   continueReasons.push(
-    "Screening only — “No hard blockers on this screen” is not a clean bill of health; complete the document checklist",
+    "Screening only — “No screened issues found in checked sources. Not a clearance.” is not a clean bill of health; complete the document checklist",
   );
 
   return {

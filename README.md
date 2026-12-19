@@ -1,6 +1,6 @@
 # Florida Property Due Diligence — Condo Screening
 
-Florida condo due-diligence **screening** tool for property flippers: public-records findings with a screening outcome label (no hard blockers / needs document review / material blockers) and a document-request checklist. Informational only — not legal, financial, or insurance advice.
+Florida condo due-diligence **screening** tool for property flippers: public-records findings with a screening outcome label (no screened issues found in checked sources / needs document review / material blockers) and a document-request checklist. Informational only — not legal, financial, or insurance advice. A continue label is not a clearance.
 
 **Stack:** Next.js (App Router) + TypeScript + Tailwind. No database, auth, or payments yet.
 
@@ -95,7 +95,8 @@ Numbers are **GitHub pull request** numbers (not a separate sequence).
 | 121 | CI: checkout/setup-node v5 (Node 24 actions runtime) | Done |
 | 122 | Compare print: Snapshots as-of lines | Done |
 | 123 | Source register: recorded terms URLs pending counsel | Done |
-| 124 | Keep raw DBPR / Sunbiz extracts out of the public repo | In progress |
+| 124 | Keep raw DBPR / Sunbiz extracts out of the public repo | Done |
+| 125 | Outcome wording: no “hard blockers”; drop Hold: reasons | Done |
 
 **Data rules:** every field is `found`, `not_found`, or `unknown`. Missing data is never treated as safe. Each finding stores `value`, `source`, `sourceUrl`, and `retrievedAt`. Providers live under `lib/providers/*`; scoring under `lib/rules/*` (pure, no network).
 
@@ -309,7 +310,10 @@ Numbers are **GitHub pull request** numbers (not a separate sequence).
 - **pass** on any `red_flag` (e.g. inactive Sunbiz, VE flood)
 - **hold** on material watches/gaps (SFHA flood, missing flood/identity/standing, SIRS not found for condos, hard unknowns)
 - **continue** only when gates pass; soft unknowns (dues, insurance, litigation assist, etc.) stay on the checklist
-- Missing evidence is never treated as safe; “No hard blockers on this screen” is not a clean bill of health
+- Missing evidence is never treated as safe; “No screened issues found in checked sources. Not a clearance.” is not a clean bill of health
+- Hold reasons no longer start with `Hold:`; they start with “Needs document review:”
+- Milestone calendar dates stay labelled `Estimate` in the finding value on the UI, PDF, CSV, and JSON report
+- Snapshot tests cover that wording on UI copy, PDF text, CSV, and JSON
 
 ## Guardrails and hardening (PR 10)
 

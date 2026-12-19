@@ -183,7 +183,7 @@ export const CATEGORY_LABELS: Record<FindingCategory, string> = {
  * Machine keys stay continue / hold / pass.
  */
 export const OUTCOME_LABELS: Record<ScreeningOutcome, string> = {
-  continue: "No hard blockers on this screen",
+  continue: "No screened issues found in checked sources. Not a clearance.",
   hold: "Needs document review",
   pass: "Material blockers on this screen",
 };

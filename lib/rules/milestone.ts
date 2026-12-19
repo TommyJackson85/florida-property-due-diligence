@@ -178,7 +178,7 @@ export function estimateMilestoneInspection(
       status: "unknown",
       severity: "info",
       value:
-        "No year-built or declaration year available to estimate a milestone due date — certificate of occupancy not in this dataset",
+        "No year-built or declaration year available to Estimate a milestone due date — certificate of occupancy not in this dataset",
       occupancyYear: null,
       initialDeadlineYear30: null,
       nextDeadlineYear30: null,
@@ -205,11 +205,11 @@ export function estimateMilestoneInspection(
   /** Compact caveats — keep Finding.value scannable (not a statute dump). */
   const caveats: string[] = [
     `Age basis: ${basis.label} (CO not verified)`,
-    `Statewide 30-year rule (local 25-year option: Dec 31, ${d25.deadlineYear})`,
+    `Estimate: statewide 30-year rule (local 25-year option: Dec 31, ${d25.deadlineYear})`,
   ];
   if (d30.ambiguous2022) {
     caveats.push(
-      "Age 30 in 2022: Dec 31, 2024 if CO before Jul 1, 2022, else Dec 31, 2025",
+      "Estimate: age 30 in 2022: Dec 31, 2024 if CO before Jul 1, 2022, else Dec 31, 2025",
     );
   }
   caveats.push("Does not say whether an inspection was performed");

@@ -21,7 +21,7 @@ describe("formatValidationMarkdown", () => {
           error: null,
           matchedAddress: "40 ALTON RD, MIAMI BEACH, FL, 33139",
           outcome: "hold",
-          outcomeReasons: ["Hold: flood watch"],
+          outcomeReasons: ["Needs document review: flood watch"],
           checklistCount: 3,
           warnings: [],
           findings: [],
