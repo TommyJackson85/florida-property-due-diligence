@@ -228,7 +228,8 @@ export default function CompliancePage() {
 
       <p className="mt-10 text-sm text-muted">
         Also see <code className="text-foreground">data/NOTICE.md</code> for
-        committed snapshot extracts. Machine-readable copy:{" "}
+        local snapshot extracts, which are not committed or publicly served.
+        Machine-readable copy:{" "}
         <Link
           href="/api/compliance"
           className="font-medium text-accent underline-offset-2 hover:underline"

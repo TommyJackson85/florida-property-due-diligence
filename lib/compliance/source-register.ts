@@ -24,6 +24,7 @@ export type RedistributionMode =
   | "none"
   | "derived_findings"
   | "raw_snapshot_in_repo"
+  | "raw_snapshot_local"
   | "tiles_rendered"
   | "links_only";
 
@@ -80,7 +81,7 @@ export const SOURCE_REGISTER: readonly SourceRegisterEntry[] = [
     termsUrl: DBPR_TERMS_URL,
     termsNotes: DBPR_TERMS_NOTES,
     commercialUse: "unknown",
-    redistribution: "raw_snapshot_in_repo",
+    redistribution: "raw_snapshot_local",
     risk: "red",
     codeRefs: [
       "data/NOTICE.md",
@@ -89,7 +90,7 @@ export const SOURCE_REGISTER: readonly SourceRegisterEntry[] = [
       "scripts/refresh-dbpr-condo-snapshots.mjs",
     ],
     notes:
-      "Committed CSVs under data/dbpr/condo — see data/NOTICE.md (redistribution uncleared). Refresh uses identifying UA only; manual browser download if Cloudflare blocks automation. Do not spoof browser headers.",
+      "Local gitignored CSVs under data/dbpr/condo — not committed or publicly served. See data/NOTICE.md (redistribution uncleared). Refresh uses identifying UA only; manual browser download if Cloudflare blocks automation. Do not spoof browser headers. Missing files keep the finding unknown.",
     reviewedOn: REVIEWED_ON,
     reviewedBy: REVIEWED_BY,
   },
@@ -103,7 +104,7 @@ export const SOURCE_REGISTER: readonly SourceRegisterEntry[] = [
     termsUrl: DBPR_TERMS_URL,
     termsNotes: DBPR_TERMS_NOTES,
     commercialUse: "unknown",
-    redistribution: "raw_snapshot_in_repo",
+    redistribution: "raw_snapshot_local",
     risk: "amber",
     codeRefs: [
       "data/NOTICE.md",
@@ -112,7 +113,7 @@ export const SOURCE_REGISTER: readonly SourceRegisterEntry[] = [
       "scripts/refresh-dbpr-sirs-snapshot.mjs",
     ],
     notes:
-      "Manual Qlik export into data/dbpr/sirs JSON (Cloudflare-gated portal). Intermediate *.raw.csv are gitignored — not committed. Runtime reads local JSON only. Redistribution uncleared — see data/NOTICE.md.",
+      "Manual Qlik export into local gitignored data/dbpr/sirs JSON (Cloudflare-gated portal). Intermediate *.raw.csv and the JSON extracts are not committed or publicly served. Runtime reads local JSON only. Missing files keep the finding unknown. Redistribution uncleared — see data/NOTICE.md.",
     reviewedOn: REVIEWED_ON,
     reviewedBy: REVIEWED_BY,
   },
@@ -127,7 +128,7 @@ export const SOURCE_REGISTER: readonly SourceRegisterEntry[] = [
       "https://dos.fl.gov/sunbiz/other-services/data-downloads/data-usage-guide/",
     termsNotes: "As-is; no commercial terms seen.",
     commercialUse: "unknown",
-    redistribution: "raw_snapshot_in_repo",
+    redistribution: "raw_snapshot_local",
     risk: "amber",
     codeRefs: [
       "data/NOTICE.md",
@@ -136,7 +137,7 @@ export const SOURCE_REGISTER: readonly SourceRegisterEntry[] = [
       "scripts/refresh-sunbiz-standing.py",
     ],
     notes:
-      "SFTP npcordata.zip filtered to DBPR-related entity names; officers omitted. Prefer SUNBIZ_SFTP_USER/PASS env. Live search.sunbiz.org HTML is not scraped. Redistribution uncleared — see data/NOTICE.md.",
+      "SFTP npcordata.zip filtered to DBPR-related entity names; officers omitted. Prefer SUNBIZ_SFTP_USER/PASS env. Live search.sunbiz.org HTML is not scraped. Local gitignored entities.json is not committed or publicly served. Missing file keeps the finding unknown. Redistribution uncleared — see data/NOTICE.md.",
     reviewedOn: REVIEWED_ON,
     reviewedBy: REVIEWED_BY,
   },
@@ -442,6 +443,7 @@ export function sourceRegisterPriorityReview(): SourceRegisterEntry[] {
     (entry) =>
       entry.risk === "red" ||
       entry.redistribution === "raw_snapshot_in_repo" ||
+      entry.redistribution === "raw_snapshot_local" ||
       sourceTermsUrlMissing(entry),
   );
 }

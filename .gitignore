@@ -41,5 +41,10 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-# Local SIRS Qlik export intermediates — commit JSON only (see data/NOTICE.md)
+# Raw DBPR / Sunbiz extracts stay local — not committed or publicly served
+# (see data/NOTICE.md). Runtime reads these paths when an operator places
+# the files here; missing files keep findings unknown.
+data/dbpr/condo/*.csv
+data/dbpr/sirs/*.json
 data/dbpr/sirs/*.raw.csv
+data/sunbiz/entities.json

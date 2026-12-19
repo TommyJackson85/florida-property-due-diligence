@@ -33,7 +33,5 @@ describe("snapshot redistribution", () => {
     expect(existsSync(resolve(sirsDir, "july_2025_onward.raw.csv"))).toBe(
       false,
     );
-    expect(existsSync(resolve(sirsDir, "pre_july_2025.json"))).toBe(true);
-    expect(existsSync(resolve(sirsDir, "july_2025_onward.json"))).toBe(true);
   });
 });
