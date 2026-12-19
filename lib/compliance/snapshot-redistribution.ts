@@ -1,6 +1,7 @@
 /**
- * Paths that commit raw upstream extracts (`redistribution: raw_snapshot_in_repo`).
- * Counsel must clear commercial redistribution — see `data/NOTICE.md`.
+ * Paths that use raw upstream extracts (`raw_snapshot_in_repo` or
+ * `raw_snapshot_local`). Counsel must clear commercial redistribution —
+ * see `data/NOTICE.md`. Raw extracts are gitignored and are not served.
  */
 
 import { SOURCE_REGISTER, type SourceRegisterEntry } from "./source-register";
@@ -23,10 +24,12 @@ function dataPathsFromCodeRefs(codeRefs: readonly string[]): string[] {
   );
 }
 
-/** Every register row that ships raw extracts in-repo. */
+/** Every register row that uses raw extracts, in-repo or local-only. */
 export function snapshotRedistributionEntries(): SnapshotRedistributionEntry[] {
   return SOURCE_REGISTER.filter(
-    (entry) => entry.redistribution === "raw_snapshot_in_repo",
+    (entry) =>
+      entry.redistribution === "raw_snapshot_in_repo" ||
+      entry.redistribution === "raw_snapshot_local",
   ).map((entry) => ({
     sourceId: entry.id,
     name: entry.name,

@@ -29,7 +29,7 @@ export const COMPLIANCE_OPEN_ITEMS: readonly ComplianceOpenItem[] = [
     status: "needs_counsel",
     title: "DBPR / Sunbiz snapshot commercial redistribution",
     detail:
-      "Committed extracts under data/dbpr and data/sunbiz remain commercialUse=unknown. data/NOTICE.md states redistribution is not cleared. Counsel must verify terms before charging customers or re-hosting raw files.",
+      "Local DBPR / Sunbiz extracts remain commercialUse=unknown. Raw files are gitignored and not publicly served; earlier public git history still contains copies. data/NOTICE.md states redistribution is not cleared. Counsel must verify terms before charging customers or re-hosting raw files.",
     refs: [
       "data/NOTICE.md",
       "lib/compliance/source-register.ts",

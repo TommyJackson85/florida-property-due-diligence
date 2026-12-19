@@ -94,7 +94,8 @@ Numbers are **GitHub pull request** numbers (not a separate sequence).
 | 120 | Clear recurring CI lint annotations | Done |
 | 121 | CI: checkout/setup-node v5 (Node 24 actions runtime) | Done |
 | 122 | Compare print: Snapshots as-of lines | Done |
-| 123 | Source register: recorded terms URLs pending counsel | In progress |
+| 123 | Source register: recorded terms URLs pending counsel | Done |
+| 124 | Keep raw DBPR / Sunbiz extracts out of the public repo | In progress |
 
 **Data rules:** every field is `found`, `not_found`, or `unknown`. Missing data is never treated as safe. Each finding stores `value`, `source`, `sourceUrl`, and `retrievedAt`. Providers live under `lib/providers/*`; scoring under `lib/rules/*` (pure, no network).
 
@@ -110,7 +111,7 @@ Numbers are **GitHub pull request** numbers (not a separate sequence).
 
 **Audit compliance notes:** `lib/compliance/compliance-notes.ts` attaches operator flags (uncleared snapshot redistribution, Leaflet-only map) to `report.audit.complianceNotes` (not part of contentHash). PDF / report CSV / compare UI + compare CSV echo the same notes.
 
-**Committed extracts:** `data/NOTICE.md` + `lib/compliance/snapshot-redistribution.ts` flag DBPR/Sunbiz raw snapshots as **not cleared** for commercial redistribution until counsel updates the register. SIRS keeps JSON only — intermediate `*.raw.csv` are gitignored.
+**Local extracts:** `data/NOTICE.md` + `lib/compliance/snapshot-redistribution.ts` flag DBPR/Sunbiz raw snapshots as **not cleared** for commercial redistribution until counsel updates the register. Raw condo CSVs, SIRS JSON, and Sunbiz `entities.json` are gitignored and are not served by public routes or exports. Missing local files keep those findings `unknown`. Earlier public git history still contains copies; history is not rewritten here.
 
 **FDEP GIS layers:** further FDEP layer PRs remain **paused** for condo screening. A collapsed “Environmental context” section on `/report` reuses a high-signal subset (cleanup/brownfield, tanks, wetlands, sinkhole, CCCL). Full multi-layer GIS lives on [`/gis`](./app/gis/page.tsx); [`/`](./app/page.tsx) is the condo screening entry.
 
@@ -137,7 +138,7 @@ Numbers are **GitHub pull request** numbers (not a separate sequence).
 
 ## DBPR condo / SIRS (PR 3)
 
-- Snapshots: `data/dbpr/condo/*.csv` (5 regional DBPR extracts, ~weekly) and `data/dbpr/sirs/*.json` (Qlik list exports; ~10.5k rows after Cloudflare-gated pull)
+- Snapshots: local gitignored `data/dbpr/condo/*.csv` (5 regional DBPR extracts, ~weekly) and `data/dbpr/sirs/*.json` (Qlik list exports; ~10.5k rows after Cloudflare-gated pull). Not committed.
 - Providers: `lib/providers/dbpr/condo-registry.ts`, `lib/providers/dbpr/sirs.ts`
 - Pure mapper: `lib/rules/dbpr-findings.ts` → `dbpr_condo_project`, `sirs_filing`
 - Refresh: `npm run refresh:dbpr-condo` (identifying UA only — if Cloudflare returns 403, **download the CSVs manually** in a browser from the DBPR public-records page and re-run; do not spoof browser headers) / browser export into `data/dbpr/sirs` then `npm run refresh:dbpr-sirs`
@@ -155,7 +156,7 @@ Numbers are **GitHub pull request** numbers (not a separate sequence).
 
 ## Association standing / Sunbiz (PR 5)
 
-- Snapshot: `data/sunbiz/entities.json` — active Florida nonprofit corporations from the DOS quarterly `npcordata.zip`, filtered to names that match DBPR managing-entity **or condo project** names (~17k+ rows; officers omitted)
+- Snapshot: local gitignored `data/sunbiz/entities.json` — active Florida nonprofit corporations from the DOS quarterly `npcordata.zip`, filtered to names that match DBPR managing-entity **or condo project** names (~17k+ rows; officers omitted). Not committed.
 - Provider: `lib/providers/sunbiz/standing.ts` — matches managing-entity / condo names (ASSN/ASSOC/ASN ↔ ASSOCIATION; CONDOS ↔ CONDO)
 - Pure mapper: `lib/rules/sunbiz-findings.ts` → `association_standing`
 - Refresh: `npm run refresh:sunbiz` (SFTP `sftp.floridados.gov`; set `SUNBIZ_SFTP_USER` / `SUNBIZ_SFTP_PASS` or use DOS-published public defaults; or `--zip` for a local copy)

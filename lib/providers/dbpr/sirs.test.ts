@@ -116,12 +116,16 @@ describe("lookupSirsFiling", () => {
     expect(result.status).toBe("unknown");
   });
 
-  it("matches Byron Marina from the live Cloudflare-exported snapshot", async () => {
-    const result = await lookupSirsFiling({
-      associationName: "BYRON MARINA ASSN INC",
-      city: "Miami Beach",
-      county: "Miami-Dade",
-    });
+  it("matches Byron Marina from a fixture snapshot", async () => {
+    const root = writeFixtureRoot();
+    const result = await lookupSirsFiling(
+      {
+        associationName: "BYRON MARINA ASSN INC",
+        city: "Miami Beach",
+        county: "Miami-Dade",
+      },
+      root,
+    );
     expect(result.snapshotLoaded).toBe(true);
     expect(result.status).toBe("found");
     expect(result.match?.associationName.toUpperCase()).toContain("BYRON MARINA");

@@ -26,7 +26,7 @@ export function buildComplianceNotes(): ComplianceNote[] {
     notes.push({
       id: "snapshot_redistribution_uncleared",
       detail:
-        "Local DBPR / Sunbiz extracts: commercial redistribution not cleared — see data/NOTICE.md (not legal advice).",
+        "Local DBPR / Sunbiz extracts: commercial redistribution not cleared; raw files are not committed or publicly served — see data/NOTICE.md (not legal advice).",
     });
   }
 
