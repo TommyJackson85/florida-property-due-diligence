@@ -12,7 +12,10 @@ import {
   type PDFPage,
   type RGB,
 } from "pdf-lib";
-import { REPORT_DISCLAIMER } from "@/lib/report/disclaimer";
+import {
+  OUTCOME_SCREENING_NOTE,
+  REPORT_DISCLAIMER,
+} from "@/lib/report/disclaimer";
 import {
   buildMapSnapshot,
   type MapSnapshot,
@@ -283,7 +286,7 @@ function drawOutcomeScan(ctx: DrawCtx, report: Report): ScanSummary {
   ctx.y -= 4;
   drawParagraph(
     ctx,
-    "Screening only — “No hard blockers on this screen” is not a clean bill of health. Outcome labels are not legal, financial, or insurance advice.",
+    OUTCOME_SCREENING_NOTE,
     { size: 9, color: COLOR.muted },
   );
   drawRule(ctx);

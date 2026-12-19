@@ -133,7 +133,9 @@ describe("evaluateScreeningOutcome", () => {
     }
     const result = evaluateScreeningOutcome(findings);
     expect(result.outcome).toBe("continue");
-    expect(result.reasons[0]?.toLowerCase()).toContain("no hard blockers");
+    expect(result.reasons[0]).toContain(
+      "No screened issues found in checked sources. Not a clearance.",
+    );
   });
 
   it("holds when condo standing is not found", () => {
@@ -162,7 +164,9 @@ describe("evaluateScreeningOutcome", () => {
       /milestone/i.test(r),
     );
     expect(milestoneLines).toHaveLength(1);
-    expect(milestoneLines[0]).toMatch(/^Hold: Milestone inspection estimate is watch —/);
+    expect(milestoneLines[0]).toMatch(
+      /^Needs document review: Milestone inspection estimate is watch —/,
+    );
     expect(milestoneLines[0]?.length).toBeLessThan(160);
     expect(result.reasons.some((r) => /remains unknown/i.test(r))).toBe(false);
   });

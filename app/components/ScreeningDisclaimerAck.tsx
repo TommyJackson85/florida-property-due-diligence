@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
+import { OUTCOME_LABELS } from "@/lib/types/report";
 
 const STORAGE_KEY = "fpdd.screeningDisclaimerAck.v1";
 
@@ -49,8 +50,9 @@ export function ScreeningDisclaimerAck({
         <p className="mt-2 leading-relaxed">
           This tool shows public-record findings for Florida addresses only. It
           is informational — not legal, financial, or insurance advice. Outcome
-          labels (no hard blockers / needs document review / material blockers)
-          are screening labels, not clearance or underwriting. FEMA and other
+          labels ({OUTCOME_LABELS.continue} / {OUTCOME_LABELS.hold} /{" "}
+          {OUTCOME_LABELS.pass}) are screening labels, not clearance or
+          underwriting. FEMA and other
           agencies do not endorse this tool. Verify results with a licensed
           professional.
         </p>

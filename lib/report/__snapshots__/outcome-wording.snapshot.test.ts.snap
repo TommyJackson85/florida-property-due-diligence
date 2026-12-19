@@ -1,0 +1,143 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`outcome wording snapshots > snapshots UI copy for outcome labels and disclaimers 1`] = `
+{
+  "disclaimer": "Screening result based on public records for Florida addresses only. Informational only — not legal, financial, or insurance advice. Outcome labels (No screened issues found in checked sources. Not a clearance. / Needs document review / Material blockers on this screen) are screening labels only — not clearance or underwriting. Uses FEMA NFHL, Florida DOR cadastral, DBPR condo/SIRS extracts, and Sunbiz quarterly nonprofit data; not endorsed by FEMA, FDOR, DBPR, or the Florida Division of Corporations. Verify with a licensed professional.",
+  "labels": {
+    "continue": "No screened issues found in checked sources. Not a clearance.",
+    "hold": "Needs document review",
+    "pass": "Material blockers on this screen",
+  },
+  "screeningNote": "Screening only — “No screened issues found in checked sources. Not a clearance.” is not a clean bill of health. These labels are not legal, financial, or insurance advice.",
+}
+`;
+
+exports[`outcome wording snapshots > snapshots continue wording in JSON, CSV, and PDF 1`] = `
+{
+  "milestone": {
+    "key": "milestone_inspection",
+    "retrievedAt": "2026-12-14T12:00:00.000Z",
+    "source": "Fla. Stat. §553.899 (milestone inspections)",
+    "sourceUrl": "https://www.flsenate.gov/Laws/Statutes/2026/0553.899",
+    "status": "found",
+    "value": "Estimate: statutory calendar date Dec 31, 2035 under the statewide 30-year rule (CO not verified; not a determination that an inspection is due or done) · Age basis: DOR year built 2005 (CO not verified) · Estimate: statewide 30-year rule (local 25-year option: Dec 31, 2030) · Does not say whether an inspection was performed",
+  },
+  "outcome": "continue",
+  "outcomeLabel": "No screened issues found in checked sources. Not a clearance.",
+  "outcomeReasons": [
+    "No screened issues found in checked sources. Not a clearance. No red-flag blockers and no soft unknowns; flood zone and property identity returned data",
+    "Condo indicated with active association standing on the Sunbiz snapshot",
+    "Screening only — “No screened issues found in checked sources. Not a clearance.” is not a clean bill of health; complete the document checklist",
+  ],
+}
+`;
+
+exports[`outcome wording snapshots > snapshots continue wording in JSON, CSV, and PDF 2`] = `
+"﻿# Florida condo screening export
+# Address: 40 Alton Road, Miami Beach, FL
+# Outcome: No screened issues found in checked sources. Not a clearance.
+# Reasons: No screened issues found in checked sources. Not a clearance. No red-flag blockers and no soft unknowns; flood zone and property identity returned data | Condo indicated with active association standing on the Sunbiz snapshot | Screening only — “No screened issues found in checked sources. Not a clearance.” is not a clean bill of health; complete the document checklist
+# Report ID: scr_535e82679af279f83ba5
+# Rules version: 1.4.0
+# Content hash: 535e82679af279f83ba5693049b3be66dbab788ee6b51d326ff58ff7c836d6b6
+# Snapshots: DBPR condo 2026-12-14T00:00:00.000Z · DBPR SIRS 2026-12-01T00:00:00.000Z · Sunbiz 2026-11-01
+# Compliance: Local DBPR / Sunbiz extracts: commercial redistribution not cleared; raw files are not committed or publicly served — see data/NOTICE.md (not legal advice).
+# Compliance: Report map uses Leaflet (BSD-2-Clause) only — react-leaflet (Hippocratic-2.1) is not a dependency.
+# Compliance: Do not merge (PR #98): DBPR Cloudflare browser-UA spoof refresh PR — use manual download + identifying UA only.
+# Compliance: 2 compliance item(s) still need counsel review — see lib/compliance/open-items.ts (not legal advice).
+# Note: unknown / not found / request are never clearance; low confidence needs confirmation
+section,category,key,label,status,value,severity,matchConfidence,matchMethod,source,sourceUrl
+finding,Structure,milestone_inspection,Milestone inspection estimate,found,"Estimate: statutory calendar date Dec 31, 2035 under the statewide 30-year rule (CO not verified; not a determination that an inspection is due or done) · Age basis: DOR year built 2005 (CO not verified) · Estimate: statewide 30-year rule (local 25-year option: Dec 31, 2030) · Does not say whether an inspection was performed",info,medium,statewide s.553.899 estimate from occupancy-year proxy + story gate,Fla. Stat. §553.899 (milestone inspections),https://www.flsenate.gov/Laws/Statutes/2026/0553.899
+finding,Structure,year_built,Year built,found,2005,info,,,Not yet queried,
+finding,Structure,stories,Stories,not_found,Not found on this screen,info,,,Not yet queried,
+finding,Structure,property_use,Property use,found,Condominium (DOR UC 004) — condominium,info,,,Not yet queried,
+finding,Structure,wind_design,Wind design / HVHZ,not_found,Not found on this screen,info,,,Not yet queried,
+finding,Reserves,sirs_filing,SIRS filing,found,EXAMPLE ASSN — list: submitted July 2025 or later,info,,,Not yet queried,
+finding,Financial,special_assessment,Special assessments,not_found,Not found on this screen,info,,,Not yet queried,
+finding,Financial,assessed_value,Assessed value (just value),not_found,Not found on this screen,info,,,Not yet queried,
+finding,Financial,last_sale,Last sale,not_found,Not found on this screen,info,,,Not yet queried,
+finding,Financial,association_dues,Current association dues,not_found,Not found on this screen,info,,,Not yet queried,
+finding,Insurance,master_insurance,Master insurance policy,not_found,Not found on this screen,info,,,Not yet queried,
+finding,Litigation,litigation,Association litigation,not_found,Not found on this screen,info,,,Not yet queried,
+finding,Flood,flood_zone,FEMA flood zone,found,Zone X — outside SFHA on the mapped floodplain,info,,,Not yet queried,
+finding,Flood,evacuation_zone,Hurricane evacuation zone,not_found,Not found on this screen,info,,,Not yet queried,
+finding,Entity,dbpr_condo_project,DBPR condo project,found,EXAMPLE CONDO (PR1) — Approved / Recorded,info,,,Not yet queried,
+finding,Entity,association_standing,Association entity standing,found,EXAMPLE ASSOCIATION — ACTIVE — DOMNP — latest annual report 2026,info,,,Not yet queried,
+"
+`;
+
+exports[`outcome wording snapshots > snapshots continue wording in JSON, CSV, and PDF 3`] = `
+{
+  "milestoneValue": "Estimate: statutory calendar date Dec 31, 2035 under the statewide 30-year rule (CO not verified; not a determination that an inspection is due or done) · Age basis: DOR year built 2005 (CO not verified) · Estimate: statewide 30-year rule (local 25-year option: Dec 31, 2030) · Does not say whether an inspection was performed",
+  "outcomeLabel": "No screened issues found in checked sources. Not a clearance.",
+  "primaryReasons": [
+    "No screened issues found in checked sources. Not a clearance. No red-flag blockers and no soft unknowns; flood zone and property identity…",
+    "Condo indicated with active association standing on the Sunbiz snapshot",
+  ],
+  "screeningNote": "Screening only — “No screened issues found in checked sources. Not a clearance.” is not a clean bill of health. These labels are not legal, financial, or insurance advice.",
+}
+`;
+
+exports[`outcome wording snapshots > snapshots hold wording without a Hold: prefix 1`] = `
+{
+  "milestone": {
+    "key": "milestone_inspection",
+    "retrievedAt": "2026-12-14T12:00:00.000Z",
+    "source": "Fla. Stat. §553.899 (milestone inspections)",
+    "sourceUrl": "https://www.flsenate.gov/Laws/Statutes/2026/0553.899",
+    "status": "found",
+    "value": "Estimate: statutory calendar date Dec 31, 2035 under the statewide 30-year rule (CO not verified; not a determination that an inspection is due or done) · Age basis: DOR year built 2005 (CO not verified) · Estimate: statewide 30-year rule (local 25-year option: Dec 31, 2030) · Does not say whether an inspection was performed",
+  },
+  "outcome": "hold",
+  "outcomeLabel": "Needs document review",
+  "outcomeReasons": [
+    "Needs document review: FEMA flood zone is watch (Zone AE — inside Special Flood Hazard Area (SFHA))",
+    "Screening only — Needs document review means investigate / request documents, not a final underwriting decision",
+  ],
+}
+`;
+
+exports[`outcome wording snapshots > snapshots hold wording without a Hold: prefix 2`] = `
+"﻿# Florida condo screening export
+# Address: 40 Alton Road, Miami Beach, FL
+# Outcome: Needs document review
+# Reasons: Needs document review: FEMA flood zone is watch (Zone AE — inside Special Flood Hazard Area (SFHA)) | Screening only — Needs document review means investigate / request documents, not a final underwriting decision
+# Report ID: scr_11bf35fe0af91308da1e
+# Rules version: 1.4.0
+# Content hash: 11bf35fe0af91308da1e76a4b260d389201a0564d2f7c1ba39763d3289583d03
+# Snapshots: DBPR condo 2026-12-14T00:00:00.000Z · DBPR SIRS 2026-12-01T00:00:00.000Z · Sunbiz 2026-11-01
+# Compliance: Local DBPR / Sunbiz extracts: commercial redistribution not cleared; raw files are not committed or publicly served — see data/NOTICE.md (not legal advice).
+# Compliance: Report map uses Leaflet (BSD-2-Clause) only — react-leaflet (Hippocratic-2.1) is not a dependency.
+# Compliance: Do not merge (PR #98): DBPR Cloudflare browser-UA spoof refresh PR — use manual download + identifying UA only.
+# Compliance: 2 compliance item(s) still need counsel review — see lib/compliance/open-items.ts (not legal advice).
+# Note: unknown / not found / request are never clearance; low confidence needs confirmation
+section,category,key,label,status,value,severity,matchConfidence,matchMethod,source,sourceUrl
+finding,Structure,milestone_inspection,Milestone inspection estimate,found,"Estimate: statutory calendar date Dec 31, 2035 under the statewide 30-year rule (CO not verified; not a determination that an inspection is due or done) · Age basis: DOR year built 2005 (CO not verified) · Estimate: statewide 30-year rule (local 25-year option: Dec 31, 2030) · Does not say whether an inspection was performed",info,medium,statewide s.553.899 estimate from occupancy-year proxy + story gate,Fla. Stat. §553.899 (milestone inspections),https://www.flsenate.gov/Laws/Statutes/2026/0553.899
+finding,Structure,year_built,Year built,found,2005,info,,,Not yet queried,
+finding,Structure,stories,Stories,not_found,Not found on this screen,info,,,Not yet queried,
+finding,Structure,property_use,Property use,found,Condominium (DOR UC 004) — condominium,info,,,Not yet queried,
+finding,Structure,wind_design,Wind design / HVHZ,not_found,Not found on this screen,info,,,Not yet queried,
+finding,Reserves,sirs_filing,SIRS filing,found,EXAMPLE ASSN — list: submitted July 2025 or later,info,,,Not yet queried,
+finding,Financial,special_assessment,Special assessments,not_found,Not found on this screen,info,,,Not yet queried,
+finding,Financial,assessed_value,Assessed value (just value),not_found,Not found on this screen,info,,,Not yet queried,
+finding,Financial,last_sale,Last sale,not_found,Not found on this screen,info,,,Not yet queried,
+finding,Financial,association_dues,Current association dues,not_found,Not found on this screen,info,,,Not yet queried,
+finding,Insurance,master_insurance,Master insurance policy,not_found,Not found on this screen,info,,,Not yet queried,
+finding,Litigation,litigation,Association litigation,not_found,Not found on this screen,info,,,Not yet queried,
+finding,Flood,flood_zone,FEMA flood zone,found,Zone AE — inside Special Flood Hazard Area (SFHA),watch,,,Not yet queried,
+finding,Flood,evacuation_zone,Hurricane evacuation zone,not_found,Not found on this screen,info,,,Not yet queried,
+finding,Entity,dbpr_condo_project,DBPR condo project,found,EXAMPLE CONDO (PR1) — Approved / Recorded,info,,,Not yet queried,
+finding,Entity,association_standing,Association entity standing,found,EXAMPLE ASSOCIATION — ACTIVE — DOMNP — latest annual report 2026,info,,,Not yet queried,
+"
+`;
+
+exports[`outcome wording snapshots > snapshots hold wording without a Hold: prefix 3`] = `
+{
+  "milestoneValue": "Estimate: statutory calendar date Dec 31, 2035 under the statewide 30-year rule (CO not verified; not a determination that an inspection is due or done) · Age basis: DOR year built 2005 (CO not verified) · Estimate: statewide 30-year rule (local 25-year option: Dec 31, 2030) · Does not say whether an inspection was performed",
+  "outcomeLabel": "Needs document review",
+  "primaryReasons": [
+    "Needs document review: FEMA flood zone is watch",
+  ],
+  "screeningNote": "Screening only — “No screened issues found in checked sources. Not a clearance.” is not a clean bill of health. These labels are not legal, financial, or insurance advice.",
+}
+`;

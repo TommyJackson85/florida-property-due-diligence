@@ -121,9 +121,11 @@ describe("renderReportPdf", () => {
     expect(asText).toContain("NOTICE.md");
     expect(asText).toContain("Document-request checklist");
     expect(asText).toContain("FEMA flood zone");
-    // Scan parity: counts line + short Hold (not a raw statute dump).
+    // Scan parity: counts line + short review reason (not a raw statute dump).
     expect(asText).toMatch(/watch/i);
-    expect(asText).toContain("Hold: FEMA flood zone is watch");
+    expect(asText).toContain("Needs document review: FEMA flood zone is watch");
+    expect(asText).not.toContain("Hold:");
+    expect(asText).not.toContain("No hard blockers");
   });
 
   it("embeds an illustrative map snapshot when provided", async () => {

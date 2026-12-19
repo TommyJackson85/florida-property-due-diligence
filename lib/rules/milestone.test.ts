@@ -85,6 +85,8 @@ describe("estimateMilestoneInspection", () => {
     // Scannable: no multi-sentence statute dump joined by em dashes.
     expect(est.value.split(" — ").length).toBe(1);
     expect(est.value.toLowerCase()).toContain("estimate");
+    expect(est.value).toMatch(/Estimate:.*Dec 31, 2034/);
+    expect(est.value).toMatch(/Estimate:.*local 25-year option: Dec 31,/);
     expect(est.value.length).toBeLessThan(480);
   });
 
@@ -100,6 +102,8 @@ describe("estimateMilestoneInspection", () => {
     expect(est.nextDeadlineYear30).toBe(2030);
     expect(est.value).toContain("Dec 31, 2030");
     expect(est.value.toLowerCase()).toContain("estimate");
+    expect(est.value).toMatch(/^Estimate:.*Dec 31, 2030/);
+    expect(est.value).toMatch(/Estimate:.*local 25-year option: Dec 31,/);
     expect(est.value.toLowerCase()).toContain("co not verified");
   });
 

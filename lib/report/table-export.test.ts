@@ -25,7 +25,7 @@ function finding(
 const sampleReport: Report = {
   address: "40 Alton Road, Miami Beach, FL",
   outcome: "hold",
-  outcomeReasons: ['Hold: flood zone is "AE"'],
+  outcomeReasons: ['Needs document review: flood zone is "AE"'],
   whyOutcome: [
     {
       ruleId: "hold_flood_severity",

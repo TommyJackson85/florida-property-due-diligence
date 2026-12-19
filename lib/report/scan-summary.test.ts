@@ -24,16 +24,18 @@ function finding(partial: Partial<Finding> & Pick<Finding, "key">): Finding {
 describe("shortenOutcomeReason", () => {
   it("strips long parenthetical detail after the gate phrase", () => {
     const long =
-      "Hold: Milestone inspection status is watch (If the building is three or more habitable stories: Under the statewide 30-year rule…)";
+      "Needs document review: Milestone inspection status is watch (If the building is three or more habitable stories: Under the statewide 30-year rule…)";
     expect(shortenOutcomeReason(long)).toBe(
-      "Hold: Milestone inspection status is watch",
+      "Needs document review: Milestone inspection status is watch",
     );
   });
 
   it("leaves short reasons intact", () => {
-    expect(shortenOutcomeReason("Hold: association Sunbiz standing is not_found")).toBe(
-      "Hold: association Sunbiz standing is not_found",
-    );
+    expect(
+      shortenOutcomeReason(
+        "Needs document review: association Sunbiz standing is not_found",
+      ),
+    ).toBe("Needs document review: association Sunbiz standing is not_found");
   });
 });
 
@@ -81,13 +83,15 @@ describe("isAttentionFinding", () => {
 
 describe("classifyOutcomeReason", () => {
   it("separates soft doc lines from Hold gates", () => {
-    expect(classifyOutcomeReason("Hold: flood watch")).toBe("primary");
+    expect(classifyOutcomeReason("Needs document review: flood watch")).toBe(
+      "primary",
+    );
     expect(
       classifyOutcomeReason("Also request docs for soft unknowns: Stories"),
     ).toBe("soft");
     expect(
       classifyOutcomeReason(
-        "Screening only — Hold means investigate / request documents, not a final underwriting decision",
+        "Screening only — Needs document review means investigate / request documents, not a final underwriting decision",
       ),
     ).toBe("soft");
   });
@@ -99,9 +103,9 @@ describe("buildScanSummary", () => {
       address: "40 Alton Rd",
       outcome: "hold",
       outcomeReasons: [
-        "Hold: FEMA flood zone is watch (Zone AE — inside Special Flood Hazard Area)",
+        "Needs document review: FEMA flood zone is watch (Zone AE — inside Special Flood Hazard Area)",
         "Also request docs for soft unknowns: Stories",
-        "Screening only — Hold means investigate / request documents, not a final underwriting decision",
+        "Screening only — Needs document review means investigate / request documents, not a final underwriting decision",
       ],
       whyOutcome: [
         {
@@ -152,7 +156,7 @@ describe("buildScanSummary", () => {
 
     const summary = buildScanSummary(report);
     expect(summary.primaryReasons).toEqual([
-      "Hold: FEMA flood zone is watch",
+      "Needs document review: FEMA flood zone is watch",
     ]);
     expect(summary.softReasons[0]).toContain("Also request docs");
     expect(summary.watchCount).toBe(2);
