@@ -98,6 +98,9 @@ Numbers are **GitHub pull request** numbers (not a separate sequence).
 | 124 | Keep raw DBPR / Sunbiz extracts out of the public repo | Done |
 | 125 | Outcome wording: no “hard blockers”; drop Hold: reasons | Done |
 | 126 | Source attribution notices for OpenFEMA, Census, and NFHL | Done |
+| 127 | Draft /terms and server-recorded acceptance | Done |
+
+**Draft terms:** no terms page existed, so [`/terms`](./app/terms/page.tsx) was created. It is headed `DRAFT: pending counsel review` and is not legal advice. Screening use is gated on a server-recorded acceptance of the current terms version (`lib/terms/acceptance.ts`). The version is shown on [`/compliance`](./app/compliance/page.tsx).
 
 **Data rules:** every field is `found`, `not_found`, or `unknown`. Missing data is never treated as safe. Each finding stores `value`, `source`, `sourceUrl`, and `retrievedAt`. Providers live under `lib/providers/*`; scoring under `lib/rules/*` (pure, no network).
 

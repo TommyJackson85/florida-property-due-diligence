@@ -7,6 +7,11 @@ import {
   sourceTermsUrls,
   type SourceRegisterEntry,
 } from "@/lib/compliance/source-register";
+import {
+  TERMS_DRAFT_HEADING,
+  TERMS_PATH,
+  TERMS_VERSION,
+} from "@/lib/terms/document";
 
 function TermsUrls({ entry }: { entry: SourceRegisterEntry }) {
   const urls = sourceTermsUrls(entry);
@@ -72,6 +77,21 @@ export default function CompliancePage() {
         <strong className="font-medium text-foreground">not legal advice</strong>{" "}
         and does not clear commercial redistribution or source terms.
       </p>
+
+      <section className="mt-10">
+        <h2 className="text-lg font-semibold text-foreground">Draft terms</h2>
+        <p className="mt-2 text-sm text-muted">
+          {TERMS_DRAFT_HEADING}. Current version{" "}
+          <code className="text-foreground">{TERMS_VERSION}</code>.{" "}
+          <Link
+            href={TERMS_PATH}
+            className="font-medium text-accent underline-offset-2 hover:underline"
+          >
+            Open /terms
+          </Link>
+          . Screening stays blocked until this version is accepted on the server.
+        </p>
+      </section>
 
       <section className="mt-10">
         <h2 className="text-lg font-semibold text-foreground">Open items</h2>

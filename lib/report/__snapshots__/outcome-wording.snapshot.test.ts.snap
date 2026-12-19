@@ -44,7 +44,7 @@ exports[`outcome wording snapshots > snapshots continue wording in JSON, CSV, an
 # Compliance: Local DBPR / Sunbiz extracts: commercial redistribution not cleared; raw files are not committed or publicly served — see data/NOTICE.md (not legal advice).
 # Compliance: Report map uses Leaflet (BSD-2-Clause) only — react-leaflet (Hippocratic-2.1) is not a dependency.
 # Compliance: Do not merge (PR #98): DBPR Cloudflare browser-UA spoof refresh PR — use manual download + identifying UA only.
-# Compliance: 2 compliance item(s) still need counsel review — see lib/compliance/open-items.ts (not legal advice).
+# Compliance: 3 compliance item(s) still need counsel review — see lib/compliance/open-items.ts (not legal advice).
 # Note: unknown / not found / request are never clearance; low confidence needs confirmation
 section,category,key,label,status,value,severity,matchConfidence,matchMethod,source,sourceUrl
 finding,Structure,milestone_inspection,Milestone inspection estimate,found,"Estimate: statutory calendar date Dec 31, 2035 under the statewide 30-year rule (CO not verified; not a determination that an inspection is due or done) · Age basis: DOR year built 2005 (CO not verified) · Estimate: statewide 30-year rule (local 25-year option: Dec 31, 2030) · Does not say whether an inspection was performed",info,medium,statewide s.553.899 estimate from occupancy-year proxy + story gate,Fla. Stat. §553.899 (milestone inspections),https://www.flsenate.gov/Laws/Statutes/2026/0553.899
@@ -109,7 +109,7 @@ exports[`outcome wording snapshots > snapshots hold wording without a Hold: pref
 # Compliance: Local DBPR / Sunbiz extracts: commercial redistribution not cleared; raw files are not committed or publicly served — see data/NOTICE.md (not legal advice).
 # Compliance: Report map uses Leaflet (BSD-2-Clause) only — react-leaflet (Hippocratic-2.1) is not a dependency.
 # Compliance: Do not merge (PR #98): DBPR Cloudflare browser-UA spoof refresh PR — use manual download + identifying UA only.
-# Compliance: 2 compliance item(s) still need counsel review — see lib/compliance/open-items.ts (not legal advice).
+# Compliance: 3 compliance item(s) still need counsel review — see lib/compliance/open-items.ts (not legal advice).
 # Note: unknown / not found / request are never clearance; low confidence needs confirmation
 section,category,key,label,status,value,severity,matchConfidence,matchMethod,source,sourceUrl
 finding,Structure,milestone_inspection,Milestone inspection estimate,found,"Estimate: statutory calendar date Dec 31, 2035 under the statewide 30-year rule (CO not verified; not a determination that an inspection is due or done) · Age basis: DOR year built 2005 (CO not verified) · Estimate: statewide 30-year rule (local 25-year option: Dec 31, 2030) · Does not say whether an inspection was performed",info,medium,statewide s.553.899 estimate from occupancy-year proxy + story gate,Fla. Stat. §553.899 (milestone inspections),https://www.flsenate.gov/Laws/Statutes/2026/0553.899

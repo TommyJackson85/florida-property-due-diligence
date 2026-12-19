@@ -11,6 +11,7 @@ import {
   buildCompareSideSummary,
 } from "@/lib/report/compare-summary";
 import { ScreeningDisclaimerAck } from "@/app/components/ScreeningDisclaimerAck";
+import { requestHasAcceptedTerms, TERMS_REQUIRED_ERROR } from "@/lib/terms/gate";
 import { ReportFooter } from "@/app/report/components/ReportFooter";
 import { CompareLookupShell } from "./components/CompareLookupShell";
 import { CompareResults } from "./components/CompareResults";
@@ -41,7 +42,9 @@ export default async function ComparePage({ searchParams }: ComparePageProps) {
   let right: SideResult | null = null;
   let gateError: string | null = null;
 
-  if (ready) {
+  if (ready && !(await requestHasAcceptedTerms())) {
+    gateError = TERMS_REQUIRED_ERROR;
+  } else if (ready) {
     try {
       const headerList = await headers();
       // Two lookups — count both against the same IP budget.

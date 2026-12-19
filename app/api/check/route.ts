@@ -15,6 +15,7 @@ import {
 import { geocodeAddress, GeocodeError } from "@/lib/geocode";
 import { lookupFloodHazard, FemaError } from "@/lib/fema";
 import { attributionNoticesForCheck } from "@/lib/report/attribution";
+import { requestHasAcceptedTerms, TERMS_REQUIRED_ERROR } from "@/lib/terms/gate";
 import { lookupParcel, ParcelError, type ParcelResult } from "@/lib/parcel";
 import {
   lookupEvacuationZone,
@@ -184,6 +185,13 @@ async function softLookup<T>(
 }
 
 export async function POST(request: Request) {
+  if (!(await requestHasAcceptedTerms(request))) {
+    return NextResponse.json<CheckError>(
+      { error: TERMS_REQUIRED_ERROR },
+      { status: 403 },
+    );
+  }
+
   let body: unknown;
   try {
     body = await request.json();

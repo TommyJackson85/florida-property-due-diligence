@@ -15,6 +15,7 @@ import {
   type Report,
 } from "@/lib/types/report";
 import { ScreeningDisclaimerAck } from "@/app/components/ScreeningDisclaimerAck";
+import { requestHasAcceptedTerms, TERMS_REQUIRED_ERROR } from "@/lib/terms/gate";
 import { AttentionSection } from "./components/AttentionSection";
 import { CategorySection } from "./components/CategorySection";
 import { ChecklistSection } from "./components/ChecklistSection";
@@ -43,7 +44,9 @@ export default async function ReportPage({ searchParams }: ReportPageProps) {
   let lookupError: string | null = null;
   let warnings: string[] = [];
 
-  if (requestedAddress) {
+  if (requestedAddress && !(await requestHasAcceptedTerms())) {
+    lookupError = TERMS_REQUIRED_ERROR;
+  } else if (requestedAddress) {
     try {
       const headerList = await headers();
       consumeRateLimit(clientKeyFromHeaders(headerList), {

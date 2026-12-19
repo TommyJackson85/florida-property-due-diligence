@@ -18,6 +18,9 @@ describe("buildComplianceInventoryPayload", () => {
     );
     expect(payload.complianceNotes.length).toBeGreaterThan(0);
     expect(payload.uiPath).toBe("/compliance");
+    expect(payload.terms.version).toBeTruthy();
+    expect(payload.terms.path).toBe("/terms");
+    expect(payload.terms.draftHeading).toBe("DRAFT: pending counsel review");
   });
 
   it("includes the full source register with terms review fields", () => {

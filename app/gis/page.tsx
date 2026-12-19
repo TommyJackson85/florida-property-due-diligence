@@ -4,6 +4,7 @@ import { FormEvent, useState } from "react";
 import Link from "next/link";
 import type { CheckError, CheckSuccess } from "@/app/api/check/route";
 import { AttributionNotices } from "@/app/components/AttributionNotices";
+import { ScreeningDisclaimerAck } from "@/app/components/ScreeningDisclaimerAck";
 import { ResultSection } from "@/app/components/ResultSection";
 import { RiskSummary } from "@/app/components/RiskSummary";
 import {
@@ -134,6 +135,7 @@ export default function Home() {
         </Link>
       </p>
 
+      <ScreeningDisclaimerAck>
       <form onSubmit={onSubmit} className="mt-8 space-y-4">
         <label className="block">
           <span className="mb-1.5 block text-sm font-medium text-foreground">
@@ -4151,6 +4153,7 @@ export default function Home() {
           </dl>
         </article>
       )}
+      </ScreeningDisclaimerAck>
     </div>
   );
 }
