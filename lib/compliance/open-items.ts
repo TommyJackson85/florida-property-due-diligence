@@ -39,9 +39,9 @@ export const COMPLIANCE_OPEN_ITEMS: readonly ComplianceOpenItem[] = [
   {
     id: "source-terms-urls",
     status: "needs_counsel",
-    title: "Record verified terms URLs on the source register",
+    title: "Counsel review of recorded source terms",
     detail:
-      "Most SOURCE_REGISTER entries have termsUrl=null. Counsel should supply canonical terms / licence landing pages; engineers can then fill termsUrl and revisit commercialUse.",
+      "Some SOURCE_REGISTER rows now record termsUrl, termsNotes, reviewedOn, and reviewedBy (AI summary, pending counsel). Remaining unread sources stay termsUrl=null with termsNotes \"Not yet reviewed\". commercialUse stays unknown until counsel verifies — recording a URL is not clearance.",
     refs: ["lib/compliance/source-register.ts"],
   },
   {

@@ -4,7 +4,33 @@ import { COMPLIANCE_OPEN_ITEMS } from "@/lib/compliance/open-items";
 import {
   SOURCE_REGISTER,
   sourceRegisterPriorityReview,
+  sourceTermsUrls,
+  type SourceRegisterEntry,
 } from "@/lib/compliance/source-register";
+
+function TermsUrls({ entry }: { entry: SourceRegisterEntry }) {
+  const urls = sourceTermsUrls(entry);
+  if (urls.length === 0) {
+    return <span>none recorded</span>;
+  }
+  return (
+    <>
+      {urls.map((url, index) => (
+        <span key={url}>
+          {index > 0 ? " · " : null}
+          <a
+            href={url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-accent underline-offset-2 hover:underline"
+          >
+            {url}
+          </a>
+        </span>
+      ))}
+    </>
+  );
+}
 
 export const metadata = {
   title: "Compliance inventory — Florida Property Due Diligence",
@@ -134,6 +160,43 @@ export default function CompliancePage() {
                 </a>
               </p>
               <p className="mt-1 text-muted">{entry.notes}</p>
+              <p className="mt-1 text-muted">
+                Terms: <TermsUrls entry={entry} />
+              </p>
+              <p className="mt-1 text-muted">{entry.termsNotes}</p>
+              <p className="mt-1 text-muted">
+                Reviewed {entry.reviewedOn} · {entry.reviewedBy}
+              </p>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="mt-10">
+        <h2 className="text-lg font-semibold text-foreground">
+          Full source register
+        </h2>
+        <p className="mt-1 text-sm text-muted">
+          Every recorded source, including terms notes. commercialUse stays
+          unknown until counsel verifies — this is not clearance.
+        </p>
+        <ul className="mt-4 space-y-4 text-sm">
+          {SOURCE_REGISTER.map((entry) => (
+            <li key={entry.id} className="border-t border-border/60 pt-3">
+              <p className="font-medium text-foreground">
+                {entry.name}{" "}
+                <span className="font-normal text-muted">
+                  [{entry.risk} · {entry.redistribution} · commercialUse=
+                  {entry.commercialUse}]
+                </span>
+              </p>
+              <p className="mt-0.5 break-all text-muted">
+                Terms: <TermsUrls entry={entry} />
+              </p>
+              <p className="mt-1 text-muted">{entry.termsNotes}</p>
+              <p className="mt-1 text-muted">
+                Reviewed {entry.reviewedOn} · {entry.reviewedBy}
+              </p>
             </li>
           ))}
         </ul>

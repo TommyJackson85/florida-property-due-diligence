@@ -93,11 +93,12 @@ Numbers are **GitHub pull request** numbers (not a separate sequence).
 | 119 | Mark #97 superseded + compliance nav on compare/report | Done |
 | 120 | Clear recurring CI lint annotations | Done |
 | 121 | CI: checkout/setup-node v5 (Node 24 actions runtime) | Done |
-| 122 | Compare print: Snapshots as-of lines | In progress |
+| 122 | Compare print: Snapshots as-of lines | Done |
+| 123 | Source register: recorded terms URLs pending counsel | In progress |
 
 **Data rules:** every field is `found`, `not_found`, or `unknown`. Missing data is never treated as safe. Each finding stores `value`, `source`, `sourceUrl`, and `retrievedAt`. Providers live under `lib/providers/*`; scoring under `lib/rules/*` (pure, no network).
 
-**Source compliance:** `lib/compliance/source-register.ts` lists each upstream feed (access method, auth, redistribution mode, recorded terms URL if any, commercial-use status). Values default to `unknown` until counsel verifies — this is a technical inventory, not legal advice.
+**Source compliance:** `lib/compliance/source-register.ts` lists each upstream feed (access method, auth, redistribution mode, recorded terms URL if any, commercial-use status). Reviewed rows also carry `termsNotes`, `reviewedOn`, and `reviewedBy` (`AI summary, pending counsel`). Unread sources keep `termsUrl=null` and `termsNotes` “Not yet reviewed”. Values default to `unknown` until counsel verifies — recording a terms URL is not clearance. This is a technical inventory, not legal advice.
 
 **Open compliance items:** `lib/compliance/open-items.ts` tracks what is still `needs_counsel` (snapshot redistribution / terms URLs) or `do_not_merge` (PR #98 browser-UA spoof). Not legal advice. Those statuses also appear on `report.audit.complianceNotes`. Operator handoff: [`/compliance`](./app/compliance/page.tsx) and [`/api/compliance`](./app/api/compliance/route.ts).
 
